@@ -76,7 +76,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><small id="buildHint" style="color:#b5c9be">Выбери элемент</small><button id="closeBuild">ЗАКРЫТЬ</button></div>
 </div>
 <div id="onlineBadge" class="panel" style="position:fixed;top:18px;left:50%;transform:translateX(-50%);padding:8px 12px;font-size:11px;color:#c8e9d7">ОФЛАЙН · 1/4</div>
-<div id="threat" class="panel">УГРОЗА: ЛЕСНОЙ ИЩЕЙКА<div id="enemyHealth"><div></div></div></div>
+<div id="threat" class="panel">УГРОЗА: <span id="threatName">ЛЕСНОЙ ИЩЕЙКА</span><div id="enemyHealth"><div></div></div></div>
 <div id="craftPanel" class="panel">
  <h3>МАСТЕРСКАЯ ПУТНИКА</h3><p>Создавай снаряжение из собранных материалов. Нажми C или Esc, чтобы закрыть.</p>
  <div class="recipe"><div><strong>🗡 Каменный нож</strong><small>3 камня · 2 волокна — повышает урон</small></div><button id="craftKnife">СОЗДАТЬ</button></div>
@@ -206,7 +206,7 @@ $('closeBuild').onclick=()=>openBuild();
 function nearResource(){let best=null,dist=2.8;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
 function gather(){const r=nearResource();if(!r)return toast('Рядом нет ресурсов');const d=r.userData;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}d.active=false;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);}
 function build(){if(inventory.wood<5||inventory.stone<3||inventory.fiber<2)return toast('Нужно: 5 дерева, 3 камня, 2 волокна');const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const x=player.position.x+dir.x*3,z=player.position.z+dir.z*3;if(Math.hypot(x,z)>30)return toast('Нельзя строить за пределами острова');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'place',x,z}));return;}inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;placeShelter(x,z);syncInventory();save();}
-function switchCamera(){third=!third;$('cameraBtn').textContent=third?'ВИД: 3 ЛИЦО [V]':'ВИД: 1 ЛИЦО [V]';}
+function switchCamera(){third=!third;player.visible=third;$('cameraBtn').textContent=third?'ВИД: 3 ЛИЦО [V]':'ВИД: 1 ЛИЦО [V]';cameraUpdate();}
 $('cameraBtn').onclick=switchCamera;$('saveBtn').onclick=save;
 function setStats(){for(const [id,val] of [['hp',hp],['st',stamina],['food',hunger]]){$(id).style.width=Math.max(0,val)+'%';$(id+'Text').textContent=Math.round(val);}}
 const remotePlayers=new Map();
@@ -250,7 +250,7 @@ function syncAnimals(list){
    if(a.kind==='deer')makeDeer(a.x,a.y);else makeStalker(a.x,a.y);
    c=creatures[creatures.length-1];c.id=a.id;
   }
-  c.x=a.x;c.z=a.y;c.hp=a.hp;c.dead=!!a.dead;
+  c.x=a.x;c.z=a.y;c.hp=a.hp;c.dead=!!a.dead;c.name=a.kind==='deer'?'Олень':'Лесной ищейка';
   if(c.dead){island.remove(c.mesh);continue;}
   c.mesh.position.set(c.x,heightAt(c.x,c.z),c.z);
  }
@@ -263,7 +263,7 @@ function connect(){
   ws.onmessage=e=>{
    const m=JSON.parse(e.data);
    if(m.type==='welcome'){
-    online=true;playerId=m.id;
+    online=true;playerId=m.id;syncAnimals(m.animals||[]);
     for(const r of resources){island.remove(r);resourceMeshes.delete(r.userData.id);}
     resources.length=0;resourceMeshes.clear();
     for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);
@@ -273,6 +273,7 @@ function connect(){
     toast('Подключено к общему миру · '+(m.players||[]).length+'/4');
    }
    if(m.type==='state'){
+    syncAnimals(m.animals||[]);
     for(const n of m.nodes){
      const r=resourceMeshes.get(n.id);
      if(r){r.userData.active=n.active;r.visible=n.active;}
@@ -285,7 +286,7 @@ function connect(){
     updateRemotePlayers(m.players||[]);
    }
    if(m.type==='inventory')setServerInventory(m.inventory);
-   if(m.type==='damage'){hp=Math.max(0,hp-(Number(m.amount)||0));setStats();toast('Ищейка атаковала тебя!');}
+   if(m.type==='damage'){hp=Math.max(0,hp-(Number(m.amount)||0));setStats();const attacker=m.attackerName||'Неизвестный монстр';toast(attacker+' атаковал тебя! −'+(Number(m.amount)||0)+' HP');}
    if(m.type==='gathered')toast('Ресурс добавлен в общий инвентарь');
    if(m.type==='error')toast(m.message);
   };
@@ -311,7 +312,7 @@ for(const o of obstacles){const ox=player.position.x-o.x,oz=player.position.z-o.
 if(keys.Space&&grounded){jumpV=6;grounded=false;}jumpV-=16*dt;player.position.y+=jumpV*dt;const floor=heightAt(player.position.x,player.position.z);if(player.position.y<=floor){player.position.y=floor;jumpV=0;grounded=true;}
 hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<100)hp=Math.min(100,hp+.04*dt);
 }
-function cameraUpdate(){const target=player.position.clone();if(third){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.3+pitch*2,Math.cos(yaw)*7);camera.position.copy(target).add(offset);camera.lookAt(target.x,target.y+1.25,target.z);}else{camera.position.set(player.position.x,player.position.y+1.58,player.position.z);const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir));}}
+function cameraUpdate(){player.visible=third;const target=player.position.clone();if(third){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.3+pitch*2,Math.cos(yaw)*7);camera.position.copy(target).add(offset);camera.lookAt(target.x,target.y+1.25,target.z);}else{camera.position.set(player.position.x-Math.sin(yaw)*.12,player.position.y+1.72,player.position.z-Math.cos(yaw)*.12);const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir));}}
 
 // Version 0.3: hostile wildlife, combat, crafting and landmarks.
 let hasKnife=false,hasAxe=false,hasSpear=false,attackPower=18,attackRange=3.2,craftOpen=false;
@@ -323,39 +324,39 @@ function makeStalker(x,z){
  const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),creatureMat);head.position.set(0,.85,1.05);head.castShadow=true;g.add(head);
  for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),creatureEye);eye.position.set(side*.19,.94,1.32);g.add(eye);
  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,.65,7),creatureMat);leg.position.set(side*.36,.28,.2);leg.rotation.x=.25;g.add(leg);}
- island.add(g);creatures.push({id:'a'+creatures.length,mesh:g,x,z,hp:65,maxHp:65,speed:1.8,attack:9,cooldown:1+rand()*2,dead:false,alert:false});
+ island.add(g);creatures.push({id:'a'+creatures.length,name:'Лесной ищейка',mesh:g,x,z,hp:65,maxHp:65,speed:1.8,attack:9,cooldown:1+rand()*2,dead:false,alert:false});
 }
 for(let i=0;i<5;i++){const a=rand()*Math.PI*2,r=17+rand()*10;makeStalker(Math.cos(a)*r,Math.sin(a)*r);}
 function makeDeer(x,z){
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const body=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),hideMat);body.scale.set(.8,1.1,1.65);body.position.y=.95;g.add(body);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),hideMat);head.position.set(0,1.2,1.1);g.add(head);
  for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.72,6),hideMat);leg.position.set(s*.22,.38,.55);g.add(leg);}
- island.add(g);creatures.push({id:'a'+creatures.length,mesh:g,x,z,hp:30,maxHp:30,speed:2.4,attack:0,cooldown:0,dead:false,passive:true,alert:false});
+ island.add(g);creatures.push({id:'a'+creatures.length,name:'Олень',mesh:g,x,z,hp:30,maxHp:30,speed:2.4,attack:0,cooldown:0,dead:false,passive:true,alert:false});
 }
 for(let i=0;i<4;i++){const a=rand()*Math.PI*2,r=9+rand()*17;makeDeer(Math.cos(a)*r,Math.sin(a)*r);}
 function updateCreatures(dt){
- let nearest=null,nearD=999;
+ let nearestHostile=null,hostileD=999;
  if(online){
-  for(const c of creatures){if(c.dead)continue;const d=Math.hypot(player.position.x-c.x,player.position.z-c.z);if(d<nearD){nearD=d;nearest=c;}}
-  const threat=nearest&&!nearest.passive&&nearD<14;
+  for(const c of creatures){if(c.dead||c.passive)continue;const d=Math.hypot(player.position.x-c.x,player.position.z-c.z);if(d<hostileD){hostileD=d;nearestHostile=c;}}
+  const threat=nearestHostile&&hostileD<14;
   $('threat').style.display=threat?'block':'none';
-  if(threat)$('enemyHealth').firstElementChild.style.width=(nearest.hp/nearest.maxHp*100)+'%';
+  if(threat){$('threatName').textContent=nearestHostile.name||'ЛЕСНОЙ ИЩЕЙКА';$('enemyHealth').firstElementChild.style.width=(nearestHostile.hp/nearestHostile.maxHp*100)+'%';}
   return;
  }
  for(const c of creatures){if(c.dead)continue;const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz);
-  if(d<nearD){nearD=d;nearest=c;}
+  if(!c.passive&&d<hostileD){hostileD=d;nearestHostile=c;}
   if(c.passive){if(d<5){c.x-=dx/(d||1)*c.speed*dt;c.z-=dz/(d||1)*c.speed*dt;c.mesh.rotation.y=Math.atan2(-dx,-dz);} }
   else{
    c.alert=d<13;
-   if(c.alert&&d>1.35){c.x+=dx/(d||1)*c.speed*dt;c.z+=dz/(d||1)*c.speed*dt;c.mesh.rotation.y=Math.atan2(dx,dz);}
+   if(c.alert&&d>1.8){c.x+=dx/(d||1)*c.speed*dt;c.z+=dz/(d||1)*c.speed*dt;c.mesh.rotation.y=Math.atan2(dx,dz);}
    c.cooldown-=dt;
-   if(c.alert&&d<1.65&&c.cooldown<=0){hp=Math.max(0,hp-c.attack);c.cooldown=1.35;toast('Ищейка нанесла удар!');}
+   if(c.alert&&d<=1.8&&c.cooldown<=0){hp=Math.max(0,hp-c.attack);c.cooldown=1.35;toast((c.name||'Лесной ищейка')+' атаковал тебя! −'+c.attack+' HP');}
   }
   c.x=Math.max(-30,Math.min(30,c.x));c.z=Math.max(-30,Math.min(30,c.z));c.mesh.position.set(c.x,heightAt(c.x,c.z),c.z);
  }
- const threat=nearest&&!nearest.passive&&nearD<14;
+ const threat=nearestHostile&&hostileD<14;
  $('threat').style.display=threat?'block':'none';
- if(threat)$('enemyHealth').firstElementChild.style.width=(nearest.hp/nearest.maxHp*100)+'%';
+ if(threat){$('threatName').textContent=nearestHostile.name||'ЛЕСНОЙ ИЩЕЙКА';$('enemyHealth').firstElementChild.style.width=(nearestHostile.hp/nearestHostile.maxHp*100)+'%';}
 }
 function attack(){
  if(!playing||attackCooldown>0)return;attackCooldown=.48;stamina=Math.max(0,stamina-5);

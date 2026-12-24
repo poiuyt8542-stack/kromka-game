@@ -82,8 +82,8 @@ setInterval(()=>{
   let nearest=null,d=Infinity;for(const p of targets){const dd=Math.hypot(p.x-a.x,p.y-a.y);if(dd<d){d=dd;nearest=p;}}
   if(a.kind==='stalker'&&nearest&&d<13&&d>1.5){const step=.045;a.x+=(nearest.x-a.x)/d*step;a.y+=(nearest.y-a.y)/d*step;}
   if(a.kind==='deer'&&nearest&&d<5&&d>.1){const step=.08;a.x-=(nearest.x-a.x)/d*step;a.y-=(nearest.y-a.y)/d*step;}
-  if(a.kind==='stalker'&&nearest&&d<1.65){a.attackCooldown-=.25;if(a.attackCooldown<=0){send(nearest.ws,{type:'damage',amount:8});a.attackCooldown=1.35;}}
+  if(a.kind==='stalker'&&nearest&&d<=1.8){a.attackCooldown-=.25;if(a.attackCooldown<=0){send(nearest.ws,{type:'damage',amount:8,attackerId:a.id,attackerName:'Лесной ищейка',distance:Number(d.toFixed(2))});a.attackCooldown=1.35;}}
  }
  broadcast();
 },250);
-server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 0.5 SANDBOX listening on 0.0.0.0:${PORT}`));
+server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 0.7 FIRST-PERSON FIX listening on 0.0.0.0:${PORT}`));

@@ -1,0 +1,16 @@
+{
+  "name": "kromka-island-server",
+  "version": "0.3.1",
+  "private": true,
+  "description": "KROMKA browser survival game prototype with Node.js and WebSocket server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

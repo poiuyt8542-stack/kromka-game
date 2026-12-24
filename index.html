@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>КРОМКА — Затерянный остров</title>
+<style>
+:root{--glass:rgba(8,18,22,.78);--line:rgba(210,240,226,.17);--mint:#a6f2c8;--muted:#a9c2b6}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071318;color:#effaf2;font-family:Inter,system-ui,Segoe UI,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 40px #0005;border-radius:14px}
+#brand{position:fixed;left:18px;top:16px;padding:12px 15px;min-width:190px;pointer-events:none}
+#brand b{letter-spacing:.22em;font-size:18px;color:var(--mint)}#brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:3px}
+#stats{position:fixed;left:18px;top:91px;width:205px;padding:12px}
+.stat{margin:8px 0}.statline{display:flex;justify-content:space-between;font-size:11px;color:#d8e9df;margin-bottom:5px}.track{height:6px;border-radius:8px;background:#ffffff19;overflow:hidden}.fill{height:100%;width:100%;border-radius:8px;transition:width .2s}
+#inventory{position:fixed;right:18px;top:18px;padding:12px 14px;min-width:178px}
+#inventory b{font-size:11px;letter-spacing:.13em;color:var(--mint)}.items{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.item{font-size:12px;color:#dce9e0}.item span{float:right;color:white;font-weight:700}
+#objective{position:fixed;left:18px;bottom:18px;padding:12px 14px;max-width:280px;font-size:12px;color:#dce9e0}#objective strong{display:block;color:var(--mint);font-size:10px;letter-spacing:.14em;margin-bottom:5px}
+#controls{position:fixed;right:18px;bottom:18px;padding:10px 13px;color:#c1d5ca;font-size:10px;line-height:1.8;text-align:right}
+#prompt{position:fixed;left:50%;bottom:20%;transform:translateX(-50%);padding:9px 14px;color:#fff;font-size:12px;opacity:0;transition:opacity .15s;pointer-events:none}
+#crosshair{position:fixed;left:50%;top:50%;width:5px;height:5px;border:1px solid #effff2;border-radius:50%;transform:translate(-50%,-50%);opacity:.65;pointer-events:none}
+#topActions{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-radius:10px;padding:9px 12px;font-weight:650;font-size:11px;cursor:pointer}button:hover{border-color:#9ce9c0;background:#1b3b35}button.primary{background:#b0f1c9;color:#09221a;border:0}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:10px 15px;opacity:0;transition:opacity .2s;pointer-events:none;font-size:12px}
+#menu{position:fixed;inset:0;background:linear-gradient(110deg,#071318ed,#071318a8);display:flex;align-items:center;justify-content:center;z-index:5}
+#menu .card{width:min(520px,calc(100% - 32px));padding:28px}
+#menu h1{font-size:36px;letter-spacing:.22em;margin:0;color:var(--mint)}#menu p{color:#b5c9be;line-height:1.6;font-size:13px}
+.menuBtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}#menu .hint{font-size:10px;color:#8ea69a;margin-top:20px}
+#mapLabel{position:fixed;right:18px;bottom:140px;font-size:10px;color:#bdd3c6;letter-spacing:.12em}
+@media(max-width:700px){#stats{top:86px;width:155px;padding:8px}#inventory{top:auto;bottom:105px;right:10px;min-width:145px;padding:9px}#brand{left:10px;top:10px}#topActions{top:10px;left:auto;right:10px;transform:none}#topActions button{padding:8px;font-size:10px}#controls{display:none}#objective{left:10px;bottom:12px;max-width:190px;font-size:10px}.item{font-size:10px}}
+
+#craftPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100% - 28px));padding:18px;display:none;z-index:4}
+#craftPanel h3{margin:0 0 5px;color:var(--mint);letter-spacing:.12em;font-size:13px}
+#craftPanel p{font-size:11px;color:#a9c2b6;margin:0 0 12px}
+.recipe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.recipe strong{font-size:12px}.recipe small{display:block;color:#9db4a8;font-size:10px;margin-top:3px}
+#threat{position:fixed;left:50%;top:18px;transform:translateX(-50%);width:190px;text-align:center;display:none;padding:8px 12px;font-size:10px;color:#ffd2c9;letter-spacing:.1em}
+#enemyHealth{height:4px;background:#ffffff20;border-radius:4px;margin-top:6px;overflow:hidden}
+#enemyHealth div{height:100%;background:#ef796a;width:100%}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 0.3</small></div>
+<div id="stats" class="panel">
+ <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
+ <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
+ <div class="stat"><div class="statline"><span>СЫТОСТЬ</span><span id="foodText">100</span></div><div class="track"><div id="food" class="fill" style="background:#9be6b8"></div></div></div>
+</div>
+<div id="inventory" class="panel"><b>РЕСУРСЫ</b><div class="items">
+ <div class="item">🪵 Дерево <span id="wood">0</span></div><div class="item">🪨 Камень <span id="stone">0</span></div>
+ <div class="item">🌿 Волокно <span id="fiber">0</span></div><div class="item">🍓 Ягоды <span id="berries">0</span></div>
+</div></div>
+<div id="topActions"><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ</button></div>
+<div id="objective" class="panel"><strong>ПЕРВАЯ ЗАДАЧА</strong><span id="task">Собери ресурсы, создай нож и отбейся от лесных ищeeк.</span></div>
+<div id="controls" class="panel">WASD — движение · SHIFT — бег<br>E — собрать · B — укрытие · C — крафт<br>V — камера · ЛКМ — атака<br>SPACE — прыжок · ESC — курсор</div>
+<div id="prompt" class="panel"></div><div id="crosshair"></div><div id="toast" class="panel"></div><div id="mapLabel">ОСТРОВ · СЕКТОР 01</div>
+<div id="threat" class="panel">УГРОЗА: ЛЕСНОЙ ИЩЕЙКА<div id="enemyHealth"><div></div></div></div>
+<div id="craftPanel" class="panel">
+ <h3>МАСТЕРСКАЯ ПУТНИКА</h3><p>Создавай снаряжение из собранных материалов. Нажми C или Esc, чтобы закрыть.</p>
+ <div class="recipe"><div><strong>🗡 Каменный нож</strong><small>3 камня · 2 волокна — повышает урон</small></div><button id="craftKnife">СОЗДАТЬ</button></div>
+ <div class="recipe"><div><strong>🩹 Лечебная повязка</strong><small>2 волокна · 2 ягоды — +35 здоровья</small></div><button id="craftBandage">СОЗДАТЬ</button></div>
+ <div class="recipe"><div><strong>🍖 Полевой паёк</strong><small>3 ягоды — +30 сытости</small></div><button id="craftFood">СОЗДАТЬ</button></div>
+ <div class="recipe"><div><strong>🪓 Усиленный топор</strong><small>4 дерева · 2 камня — быстрее сбор</small></div><button id="craftAxe">СОЗДАТЬ</button></div>
+</div>
+
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 0.3 — выживание, крафт и опасности острова.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E · B · V · ЛКМ · SPACE · ESC</div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8eb9b1);scene.fog=new THREE.Fog(0x8eb9b1,42,115);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc8e7e3,0x34452c,1.6));
+const sun=new THREE.DirectionalLight(0xffe2b4,2.4);sun.position.set(-35,55,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const sand=mat(0xc6b58a),grass=mat(0x547d4a),darkGrass=mat(0x365d3d),bark=mat(0x60432e),leaf=mat(0x285b3b),leaf2=mat(0x39734a),rockMat=mat(0x737d78),woodMat=mat(0x9b7047),stoneMat=mat(0x929d99),fiberMat=mat(0x9aaf65),berryMat=mat(0xb94f4b);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(240,240,1,1),new THREE.MeshStandardMaterial({color:0x286b78,roughness:.28,metalness:.18,transparent:true,opacity:.94}));water.rotation.x=-Math.PI/2;water.position.y=-.8;scene.add(water);
+const island=new THREE.Group();scene.add(island);
+function heightAt(x,z){const r=Math.hypot(x,z);return Math.max(-.12,Math.min(2.4,(1-r/34)*2.2)) + Math.sin(x*.23)*.23+Math.cos(z*.19)*.19;}
+const geo=new THREE.PlaneGeometry(72,72,100,100);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}geo.computeVertexNormals();const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x658a55,roughness:1}));ground.receiveShadow=true;island.add(ground);
+const beachGeo=new THREE.RingGeometry(28.5,35.5,100);beachGeo.rotateX(-Math.PI/2);const beach=new THREE.Mesh(beachGeo,sand);beach.position.y=-.08;island.add(beach);
+// scatter rocks and vegetation
+let seed=93821;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+const obstacles=[];
+function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.scale.setScalar(scale);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.2,7),bark);trunk.position.y=1.1;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.35-i*.18,2.4,8),i===1?leaf2:leaf);crown.position.y=2.6+i*.65;crown.castShadow=true;g.add(crown);}island.add(g);obstacles.push({x,z,r:.65*scale});}
+for(let i=0;i<145;i++){const a=rand()*Math.PI*2,r=8+rand()*22,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
+function rock(x,z,s=1){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
+for(let i=0;i<42;i++){const a=rand()*Math.PI*2,r=5+rand()*26,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
+function makePlayer(color=0xd6c6a2){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.75,4,8),mat(color,.75));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),mat(0xc99f7c));head.position.y=1.75;g.add(head);const pack=new THREE.Mesh(new THREE.BoxGeometry(.52,.6,.25),mat(0x394b43));pack.position.set(0,1.1,-.3);g.add(pack);return g;}
+const player=makePlayer();player.position.set(0,heightAt(0,8),8);scene.add(player);
+const inventory={wood:0,stone:0,fiber:0,berries:0};let hp=100,stamina=100,hunger=100,third=true,playing=false,locked=false,online=false,ws=null,playerId=null,lastNet=0,day=0,attackCooldown=0,jumpV=0,grounded=true;
+const keys={};let yaw=0,pitch=.12;
+
+// A marked cave mouth and a ruined expedition outpost make the island readable.
+const cave=new THREE.Group();cave.position.set(-19,heightAt(-19,-14),-14);
+const caveRock=mat(0x414c47),caveDark=mat(0x101b1b);
+const arch=new THREE.Mesh(new THREE.TorusGeometry(2.2,.65,8,14,Math.PI),caveRock);arch.rotation.z=Math.PI;arch.position.y=1.8;cave.add(arch);
+const caveVoid=new THREE.Mesh(new THREE.CircleGeometry(1.65,16),caveDark);caveVoid.position.set(0,1.45,-.12);cave.add(caveVoid);island.add(cave);
+const lab=new THREE.Group();lab.position.set(15,heightAt(15,18),18);
+const labBox=new THREE.Mesh(new THREE.BoxGeometry(5,2.7,4),mat(0x68756e));labBox.position.y=1.35;labBox.castShadow=true;lab.add(labBox);
+const labRoof=new THREE.Mesh(new THREE.BoxGeometry(5.3,.25,4.3),mat(0x354a45));labRoof.position.y=2.8;lab.add(labRoof);
+const glow=new THREE.Mesh(new THREE.BoxGeometry(.9,.65,.08),new THREE.MeshStandardMaterial({color:0x8ce5d1,emissive:0x276b60,emissiveIntensity:1.5}));glow.position.set(0,1.6,2.05);lab.add(glow);island.add(lab);
+
+const resources=[];const resourceMeshes=new Map();let structures=[];
+function addResource(id,type,x,z){const group=new THREE.Group();group.position.set(x,heightAt(x,z),z);let mesh;if(type==='wood'){mesh=new THREE.Group();for(let j=0;j<3;j++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.2,7),woodMat);log.rotation.z=Math.PI/2;log.position.set((j-1)*.22,.16,0);mesh.add(log);}}else if(type==='stone'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.43,0),stoneMat);mesh.scale.set(1.1,.8,.9);mesh.position.y=.3;}else if(type==='fiber'){mesh=new THREE.Group();for(let j=0;j<5;j++){const stem=new THREE.Mesh(new THREE.ConeGeometry(.12,.9,5),fiberMat);stem.position.set(Math.cos(j*1.25)*.17,.42,Math.sin(j*1.25)*.17);stem.rotation.z=(rand()-.5)*.6;mesh.add(stem);}}else{mesh=new THREE.Group();const bush=new THREE.Mesh(new THREE.SphereGeometry(.38,8,7),leaf2);bush.position.y=.25;mesh.add(bush);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),berryMat);b.position.set(Math.cos(j*1.25)*.3,.35+rand()*.2,Math.sin(j*1.25)*.3);mesh.add(b);}}group.add(mesh);group.userData={id,type,x,z,active:true};island.add(group);resources.push(group);resourceMeshes.set(id,group);}
+let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*25,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>30)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
+function syncInventory(){for(const k of Object.keys(inventory))$(k).textContent=inventory[k];}
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
+function save(){const data={x:player.position.x,z:player.position.z,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
+function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;player.position.set(d.x,heightAt(d.x,d.z),d.z);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
+function placeShelter(x,z,notify=true){const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const wood=mat(0x815b38);const floor=new THREE.Mesh(new THREE.BoxGeometry(3.2,.22,3.2),wood);floor.position.y=.2;g.add(floor);for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(.18,2.1,.18),wood);p.position.set(i%2?1.45:-1.45,1.25,i<2?1.45:-1.45);g.add(p);}const roof=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.4,4),mat(0x52654b));roof.rotation.y=Math.PI/4;roof.position.y=2.6;g.add(roof);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});island.add(g);structures.push(g);if(notify)toast('Укрытие построено');}
+function nearResource(){let best=null,dist=2.8;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
+function gather(){const r=nearResource();if(!r)return toast('Рядом нет ресурсов');const d=r.userData;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}d.active=false;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);}
+function build(){if(inventory.wood<5||inventory.stone<3||inventory.fiber<2)return toast('Нужно: 5 дерева, 3 камня, 2 волокна');const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const x=player.position.x+dir.x*3,z=player.position.z+dir.z*3;if(Math.hypot(x,z)>30)return toast('Нельзя строить за пределами острова');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'place',x,z}));inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;syncInventory();return;}inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;placeShelter(x,z);syncInventory();save();}
+function switchCamera(){third=!third;$('cameraBtn').textContent=third?'ВИД: 3 ЛИЦО [V]':'ВИД: 1 ЛИЦО [V]';}
+$('cameraBtn').onclick=switchCamera;$('saveBtn').onclick=save;
+function setStats(){for(const [id,val] of [['hp',hp],['st',stamina],['food',hunger]]){$(id).style.width=Math.max(0,val)+'%';$(id+'Text').textContent=Math.round(val);}}
+function connect(){const url=(location.protocol==='https:'?'wss://':'ws://')+location.host;try{ws=new WebSocket(url);ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:'Путник'}));ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='welcome'){online=true;playerId=m.id;for(const r of resources){island.remove(r);resourceMeshes.delete(r.userData.id);}resources.length=0;resourceMeshes.clear();for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);toast('Подключено к общей комнате');}if(m.type==='state'){for(const n of m.nodes){const r=resourceMeshes.get(n.id);if(r){r.userData.active=n.active;r.visible=n.active;}}for(const s of m.shelters){if(!structures.some(x=>x.userData.netId===s.id)){placeShelter(s.x,s.y,false);structures.at(-1).userData.netId=s.id;}}}if(m.type==='error')toast(m.message);};ws.onclose=()=>{online=false;toast('Онлайн отключён — доступен одиночный режим');};}catch{}}
+function start(){playing=true;$('menu').style.display='none';if(location.protocol!=='file:')connect();renderer.domElement.requestPointerLock?.();}
+$('startBtn').onclick=start;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyV')switchCamera();if(e.code==='KeyE'&&playing)gather();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='Escape'&&playing){document.exitPointerLock?.();}});
+addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('click',()=>{if(playing&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();});
+document.addEventListener('pointerlockchange',()=>locked=!!document.pointerLockElement);
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0025;pitch=Math.max(-.55,Math.min(.7,pitch-e.movementY*.0018));}});
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&playing&&!craftOpen)attack();});
+function move(dt){const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+13*dt);
+const r=Math.hypot(player.position.x,player.position.z);if(r>31){player.position.x*=31/r;player.position.z*=31/r;}
+for(const o of obstacles){const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}}
+if(keys.Space&&grounded){jumpV=6;grounded=false;}jumpV-=16*dt;player.position.y+=jumpV*dt;const floor=heightAt(player.position.x,player.position.z);if(player.position.y<=floor){player.position.y=floor;jumpV=0;grounded=true;}
+hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<100)hp=Math.min(100,hp+.04*dt);
+}
+function cameraUpdate(){const target=player.position.clone();if(third){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.3+pitch*2,Math.cos(yaw)*7);camera.position.copy(target).add(offset);camera.lookAt(target.x,target.y+1.25,target.z);}else{camera.position.set(player.position.x,player.position.y+1.58,player.position.z);const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir));}}
+
+// Version 0.3: hostile wildlife, combat, crafting and landmarks.
+let hasKnife=false,hasAxe=false,attackPower=18,attackRange=3.2,craftOpen=false;
+const creatures=[];
+const creatureMat=mat(0x39463d,.85), creatureEye=mat(0xff624e,.3), hideMat=mat(0x78634c);
+function makeStalker(x,z){
+ const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(.58,12,10),creatureMat);torso.scale.set(1.25,.72,1.65);torso.position.y=.72;torso.castShadow=true;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),creatureMat);head.position.set(0,.85,1.05);head.castShadow=true;g.add(head);
+ for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),creatureEye);eye.position.set(side*.19,.94,1.32);g.add(eye);
+ const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,.65,7),creatureMat);leg.position.set(side*.36,.28,.2);leg.rotation.x=.25;g.add(leg);}
+ island.add(g);creatures.push({mesh:g,x,z,hp:65,maxHp:65,speed:1.8,attack:9,cooldown:1+rand()*2,dead:false,alert:false});
+}
+for(let i=0;i<5;i++){const a=rand()*Math.PI*2,r=17+rand()*10;makeStalker(Math.cos(a)*r,Math.sin(a)*r);}
+function makeDeer(x,z){
+ const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const body=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),hideMat);body.scale.set(.8,1.1,1.65);body.position.y=.95;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),hideMat);head.position.set(0,1.2,1.1);g.add(head);
+ for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.72,6),hideMat);leg.position.set(s*.22,.38,.55);g.add(leg);}
+ island.add(g);creatures.push({mesh:g,x,z,hp:30,maxHp:30,speed:2.4,attack:0,cooldown:0,dead:false,passive:true,alert:false});
+}
+for(let i=0;i<4;i++){const a=rand()*Math.PI*2,r=9+rand()*17;makeDeer(Math.cos(a)*r,Math.sin(a)*r);}
+function updateCreatures(dt){
+ let nearest=null,nearD=999;
+ for(const c of creatures){if(c.dead)continue;const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz);
+  if(d<nearD){nearD=d;nearest=c;}
+  if(c.passive){if(d<5){c.x-=dx/(d||1)*c.speed*dt;c.z-=dz/(d||1)*c.speed*dt;c.mesh.rotation.y=Math.atan2(-dx,-dz);} }
+  else{
+   c.alert=d<13;
+   if(c.alert&&d>1.35){c.x+=dx/(d||1)*c.speed*dt;c.z+=dz/(d||1)*c.speed*dt;c.mesh.rotation.y=Math.atan2(dx,dz);}
+   c.cooldown-=dt;
+   if(c.alert&&d<1.65&&c.cooldown<=0){hp=Math.max(0,hp-c.attack);c.cooldown=1.35;toast('Ищейка нанесла удар!');}
+  }
+  c.x=Math.max(-30,Math.min(30,c.x));c.z=Math.max(-30,Math.min(30,c.z));c.mesh.position.set(c.x,heightAt(c.x,c.z),c.z);
+ }
+ const threat=nearest&&!nearest.passive&&nearD<14;
+ $('threat').style.display=threat?'block':'none';
+ if(threat)$('enemyHealth').firstElementChild.style.width=(nearest.hp/nearest.maxHp*100)+'%';
+}
+function attack(){
+ if(!playing||attackCooldown>0)return;attackCooldown=.48;stamina=Math.max(0,stamina-5);
+ let target=null,best=hasKnife?4.1:attackRange;
+ for(const c of creatures){if(c.dead||c.passive)continue;const d=Math.hypot(c.x-player.position.x,c.z-player.position.z);if(d<best){best=d;target=c;}}
+ if(target){target.hp-=hasKnife?34:attackPower;toast(target.hp<=0?'Ищейка повержена':'Попадание!');if(target.hp<=0){target.dead=true;island.remove(target.mesh);inventory.fiber+=2;inventory.berries+=1;syncInventory();toast('Добыча: 2 волокна и ягоды');}}
+ else toast('Удар в пустоту');
+}
+function toggleCraft(){craftOpen=!craftOpen;$('craftPanel').style.display=craftOpen?'block':'none';if(craftOpen)document.exitPointerLock?.();}
+function spend(cost){for(const [k,v] of Object.entries(cost)){if(inventory[k]<v){toast('Недостаточно ресурсов');return false;}}for(const [k,v] of Object.entries(cost))inventory[k]-=v;syncInventory();return true;}
+$('craftKnife').onclick=()=>{if(hasKnife)return toast('Каменный нож уже создан');if(spend({stone:3,fiber:2})){hasKnife=true;$('task').textContent='Каменный нож готов. Исследуй лес и остерегайся красноглазых существ.';toast('Каменный нож создан: урон увеличен');}};
+$('craftBandage').onclick=()=>{if(spend({fiber:2,berries:2})){hp=Math.min(100,hp+35);setStats();toast('Повязка использована: +35 здоровья');}};
+$('craftFood').onclick=()=>{if(spend({berries:3})){hunger=Math.min(100,hunger+30);setStats();toast('Полевой паёк съеден');}};
+$('craftAxe').onclick=()=>{if(hasAxe)return toast('Усиленный топор уже создан');if(spend({wood:4,stone:2})){hasAxe=true;toast('Усиленный топор создан: сбор эффективнее');}};
+
+const clock=new THREE.Clock();let netTimer=0;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(playing){move(dt);updateCreatures(dt);attackCooldown=Math.max(0,attackCooldown-dt);day+=dt*.018;sun.position.set(Math.cos(day)*45,Math.max(10,Math.sin(day)*55),Math.sin(day)*40);sun.intensity=.7+Math.max(0,Math.sin(day))*1.8;scene.background.setHSL(.52,.24,.28+Math.max(0,Math.sin(day))*.27);scene.fog.color.copy(scene.background);cameraUpdate();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y}));netTimer=0;}const n=nearResource();$('prompt').textContent=n?'[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[n.userData.type]):'';$('prompt').style.opacity=n?'1':'0';setStats();}renderer.render(scene,camera);}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body></html>

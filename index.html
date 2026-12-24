@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>КРОМКА — Затерянный остров 0.8 Co-op Smooth</title>
+<title>КРОМКА — Затерянный остров 1.1 Server Equipment</title>
 <style>
 :root{--glass:rgba(8,18,22,.78);--line:rgba(210,240,226,.17);--mint:#a6f2c8;--muted:#a9c2b6}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071318;color:#effaf2;font-family:Inter,system-ui,Segoe UI,sans-serif}
@@ -40,11 +40,22 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 #threat{position:fixed;left:50%;top:18px;transform:translateX(-50%);width:190px;text-align:center;display:none;padding:8px 12px;font-size:10px;color:#ffd2c9;letter-spacing:.1em}
 #enemyHealth{height:4px;background:#ffffff20;border-radius:4px;margin-top:6px;overflow:hidden}
 #enemyHealth div{height:100%;background:#ef796a;width:100%}
+
+#topActions{gap:6px}#topActions button{padding:8px 10px;font-size:10px}
+.manualPanel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(590px,calc(100% - 24px));max-height:min(82vh,760px);overflow:auto;padding:18px;background:rgba(7,19,21,.96);border-color:#b5e7ce55}
+.manualHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.manualHead b{display:block;color:var(--mint);letter-spacing:.13em;font-size:14px}.manualHead small{display:block;color:#8fa99c;font-size:9px;letter-spacing:.12em;margin-top:4px}
+.bagGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+.bagSlot{min-height:92px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;padding:11px;display:grid;grid-template-columns:32px 1fr;align-items:center;gap:4px 8px}
+.bagSlot span{font-size:24px;grid-row:span 2}.bagSlot b{font-size:11px;color:#cfe2d6}.bagSlot strong{font-size:17px;color:var(--mint)}
+.equipment{margin-top:15px;padding:13px;border:1px solid var(--line);border-radius:12px}.equipment>b{font-size:10px;color:var(--mint);letter-spacing:.13em}.equipment div{font-size:12px;color:#d6e6dc;margin-top:8px;line-height:1.7}.manualNote{font-size:10px;color:#8fa99c;line-height:1.5}
+.gearRows{display:grid;gap:7px;margin-top:10px}.gearRows>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:11px}.gearRows button{font-size:9px;padding:6px 8px}.manualBody{padding-top:8px}.manualBody section{padding:9px 2px;border-bottom:1px solid var(--line)}.manualBody h3{font-size:12px;color:var(--mint);margin:3px 0 6px}.manualBody p{font-size:11px;color:#d3e3d9;line-height:1.6;margin:5px 0}.manualBody b{color:#fff}
+@media(max-width:700px){#topActions{top:48px;left:10px;right:10px;transform:none;justify-content:center;flex-wrap:wrap}#topActions button{font-size:9px;padding:7px}.bagGrid{grid-template-columns:repeat(2,1fr)}.manualPanel{top:52%;max-height:78vh}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 0.8 CO-OP SMOOTH</small></div>
+<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 1.0 EQUIPMENT & SURVIVAL</small></div>
 <div id="stats" class="panel">
  <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
  <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
@@ -55,7 +66,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  <div class="item">🌿 Волокно <span id="fiber">0</span></div><div class="item">🍓 Ягоды <span id="berries">0</span></div>
  <div class="item">🥩 Мясо <span id="meat">0</span></div><div class="item">🦌 Шкура <span id="hide">0</span></div>
 </div></div>
-<div id="topActions"><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ</button></div>
+<div id="topActions"><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ</button><button id="bagBtn">🎒 РЮКЗАК [I]</button><button id="bookBtn">📖 СПРАВОЧНИК [H]</button></div>
 <div id="objective" class="panel"><strong>ПЕРВАЯ ЗАДАЧА</strong><span id="task">Собери ресурсы, создай нож и отбейся от лесных ищeeк.</span></div>
 <div id="controls" class="panel">WASD — движение · SHIFT — бег<br>E — собрать · B — укрытие · G — строительство · C — крафт<br>V — камера · ЛКМ — атака<br>SPACE — прыжок · ESC — курсор</div>
 <div id="prompt" class="panel"></div><div id="crosshair"></div><div id="toast" class="panel"></div><div id="mapLabel">ОСТРОВ · СЕКТОР 01</div>
@@ -84,9 +95,41 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  <div class="recipe"><div><strong>🍖 Полевой паёк</strong><small>3 ягоды — +30 сытости</small></div><button id="craftFood">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🪓 Усиленный топор</strong><small>4 дерева · 2 камня — быстрее сбор</small></div><button id="craftAxe">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🗡 Копьё</strong><small>3 дерева · 2 волокна · 1 камень — сильная атака</small></div><button id="craftSpear">СОЗДАТЬ</button></div>
+ <div class="recipe"><div><strong>🛡 Кожаная броня</strong><small>5 шкур · 3 волокна — снижает получаемый урон на 35%</small></div><button id="craftArmor">СОЗДАТЬ</button></div>
+ <div class="recipe"><div><strong>🎒 Усиленный рюкзак</strong><small>4 шкуры · 3 волокна · 2 дерева — быстрее восстанавливает энергию</small></div><button id="craftPack">СОЗДАТЬ</button></div>
+ <div class="recipe"><div><strong>⛑ Кожаный шлем</strong><small>3 шкуры · 2 волокна — снижает урон ещё на 10%</small></div><button id="craftHelmet">СОЗДАТЬ</button></div>
+</div>
+<div id="bagPanel" class="panel manualPanel" style="display:none">
+ <div class="manualHead"><div><b>🎒 РЮКЗАК ПУТНИКА</b><small>СОБРАННЫЕ ПРЕДМЕТЫ И СНАРЯЖЕНИЕ</small></div><button id="closeBag">ЗАКРЫТЬ</button></div>
+ <div class="bagGrid">
+  <div class="bagSlot"><span>🪵</span><b>Дерево</b><strong id="bagWood">0</strong></div><div class="bagSlot"><span>🪨</span><b>Камень</b><strong id="bagStone">0</strong></div>
+  <div class="bagSlot"><span>🌿</span><b>Волокно</b><strong id="bagFiber">0</strong></div><div class="bagSlot"><span>🍓</span><b>Ягоды</b><strong id="bagBerries">0</strong></div>
+  <div class="bagSlot"><span>🥩</span><b>Мясо</b><strong id="bagMeat">0</strong></div><div class="bagSlot"><span>🦌</span><b>Шкура</b><strong id="bagHide">0</strong></div>
+ </div>
+ <div class="equipment"><b>СНАРЯЖЕНИЕ · ЭКИПИРОВКА</b><div id="equipmentList">Пока нет созданного снаряжения.</div>
+  <div class="gearRows">
+   <div><span>🛡 Кожаная броня</span><button id="equipArmor">НАДЕТЬ</button></div>
+   <div><span>🎒 Усиленный рюкзак</span><button id="equipPack">НАДЕТЬ</button></div>
+   <div><span>⛑ Кожаный шлем</span><button id="equipHelmet">НАДЕТЬ</button></div>
+  </div>
+  <p class="manualNote" id="gearStatus">Экипировка пока не создана.</p>
+ </div>
+ <p class="manualNote">Предметы и ресурсы сохраняются в текущем мире. В кооперативе общий запас ресурсов отображается у всех игроков.</p>
+</div>
+<div id="bookPanel" class="panel manualPanel" style="display:none">
+ <div class="manualHead"><div><b>📖 ПОЛЕВОЙ СПРАВОЧНИК</b><small>КРАТКОЕ РУКОВОДСТВО ВЫЖИВШЕГО</small></div><button id="closeBook">ЗАКРЫТЬ</button></div>
+ <div class="manualBody">
+  <section><h3>⌨ Управление</h3><p><b>W A S D</b> — движение · <b>Shift</b> — бег · <b>Space</b> — прыжок · <b>V</b> — смена камеры.</p><p><b>E</b> — собрать ближайший ресурс · <b>ЛКМ</b> — удар · <b>G</b> — меню строительства · <b>C</b> — мастерская · <b>I</b> — рюкзак · <b>H</b> — эта книга.</p></section>
+  <section><h3>🌲 Сбор ресурсов</h3><p>Подойди к дереву, камню, кусту или ягодам. Когда появится подсказка внизу экрана, нажми <b>E</b>. Ресурсы пополняют общий запас команды в сетевой игре.</p></section>
+  <section><h3>🛠 Создание предметов</h3><p>Нажми <b>C</b>, чтобы открыть мастерскую. Нож и копьё усиливают атаки, топор ускоряет сбор дерева, повязка восстанавливает здоровье, паёк — сытость. Для рецептов нужны указанные материалы.</p></section>
+  <section><h3>🏕 Строительство</h3><p>Нажми <b>G</b>, выбери фундамент, пол, стену, дверь, окно, крышу, лестницу, забор или костёр. Затем наведи взгляд на место перед собой и нажми <b>ЛКМ</b>. Если материалов не хватает, сначала собери их.</p></section>
+  <section><h3>🎒 Экипировка</h3><p>Открой рюкзак клавишей <b>I</b>. В мастерской (C) создай кожаную броню, усиленный рюкзак или шлем из шкур и волокна. В рюкзаке нажми <b>НАДЕТЬ</b>. Броня и шлем уменьшают входящий урон, рюкзак ускоряет восстановление энергии.</p></section>
+  <section><h3>🐾 Животные и монстры</h3><p>Олени убегают при приближении. Лесные ищейки опасны: они преследуют игрока, но атакуют только вблизи. Следи за индикатором угрозы и отступай, если здоровье падает.</p></section>
+  <section><h3>❤️ Выживание и кооператив</h3><p>Следи за здоровьем, энергией и сытостью. Игра поддерживает комнату до четырёх игроков: собирайте ресурсы вместе, стройте общий лагерь и помогайте друг другу.</p></section>
+ </div>
 </div>
 
-<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 0.8 — плавное движение игроков в кооперативе.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E · B · V · ЛКМ · SPACE · ESC</div></div></div>
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 0.9 — меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E · B · V · ЛКМ · SPACE · ESC</div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -126,9 +169,16 @@ for(let i=0;i<13;i++){const c=new THREE.Group();c.position.set((rand()-.5)*150,2
 
 function makePlayer(color=0xd6c6a2){
  const g=new THREE.Group(),skin=mat(0xc99f7c),shirt=mat(color,.75),pants=mat(0x354a48),boots=mat(0x282d2a);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,4,8),shirt);torso.position.y=1.25;torso.castShadow=true;g.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),skin);head.position.y=2.02;head.castShadow=true;g.add(head);
- const pack=new THREE.Mesh(new THREE.BoxGeometry(.52,.6,.25),mat(0x394b43));pack.position.set(0,1.25,-.3);g.add(pack);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,6,12),shirt);torso.position.y=1.25;torso.castShadow=true;g.add(torso);
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(.22,.045,8,16),mat(0xc6d4c9));collar.position.set(0,1.68,.015);collar.rotation.x=Math.PI/2;g.add(collar);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.27,20,16),skin);head.position.y=2.02;head.castShadow=true;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.275,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x44382e));hair.position.set(0,2.12,-.015);hair.castShadow=true;g.add(hair);
+ const eyeMat=mat(0x17201d,.35),browMat=mat(0x594236);
+ for(const ex of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),eyeMat);eye.position.set(ex,2.035,.245);g.add(eye);const brow=new THREE.Mesh(new THREE.BoxGeometry(.085,.018,.025),browMat);brow.position.set(ex,2.085,.245);g.add(brow);}
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),skin);nose.scale.set(.8,1,.7);nose.position.set(0,1.99,.27);g.add(nose);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.52,.6,.25),mat(0x394b43));pack.position.set(0,1.25,-.3);pack.castShadow=true;g.add(pack);
+ const packTop=new THREE.Mesh(new THREE.BoxGeometry(.4,.16,.28),mat(0x566c5d));packTop.position.set(0,1.59,-.3);g.add(packTop);
+ for(const sx of [-1,1]){const strap=new THREE.Mesh(new THREE.BoxGeometry(.07,.58,.045),mat(0x9b9b79));strap.position.set(sx*.25,1.27,.18);strap.rotation.z=-sx*.12;g.add(strap);}
  const limbs=[];
  function limb(radius,length,material,x,y,z){const pivot=new THREE.Group();pivot.position.set(x,y,z);const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,4,8),material);mesh.position.y=-length*.42;mesh.castShadow=true;pivot.add(mesh);g.add(pivot);limbs.push(pivot);return pivot;}
  const leftArm=limb(.13,.58,shirt,-.48,1.72,0),rightArm=limb(.13,.58,shirt,.48,1.72,0);
@@ -136,11 +186,20 @@ function makePlayer(color=0xd6c6a2){
  for(const x of [-.2,.2]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.23,.16,.38),boots);foot.position.set(x,.12,.08);g.add(foot);}
  for(const x of [-.48,.48]){const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),skin);hand.position.set(x,1.12,.02);g.add(hand);}
  const weapon=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.35,7),mat(0x815b38));shaft.rotation.x=Math.PI/2;shaft.position.z=.55;weapon.add(shaft);const tip=new THREE.Mesh(new THREE.ConeGeometry(.11,.35,7),mat(0x9ba5a0));tip.rotation.x=Math.PI/2;tip.position.z=1.35;weapon.add(tip);weapon.position.set(.55,1.3,.1);weapon.visible=false;g.add(weapon);g.userData.weapon=weapon;
+ const armor=new THREE.Group();const vest=new THREE.Mesh(new THREE.CapsuleGeometry(.405,.75,5,10),mat(0x76513b));vest.position.y=1.27;vest.scale.set(1.05,1,.96);armor.add(vest);for(const sx of [-1,1]){const pad=new THREE.Mesh(new THREE.BoxGeometry(.22,.16,.34),mat(0x98704d));pad.position.set(sx*.38,1.69,0);armor.add(pad);}g.add(armor);g.userData.armorVisual=armor;armor.visible=false;
+ const packVisual=new THREE.Group();const packBody=new THREE.Mesh(new THREE.BoxGeometry(.67,.76,.34),mat(0x5b4933));packBody.position.set(0,1.28,-.43);packVisual.add(packBody);const flap=new THREE.Mesh(new THREE.BoxGeometry(.58,.2,.37),mat(0x8b6b42));flap.position.set(0,1.68,-.43);packVisual.add(flap);for(const sx of [-1,1]){const side=new THREE.Mesh(new THREE.BoxGeometry(.13,.36,.27),mat(0x3e5949));side.position.set(sx*.37,1.25,-.42);packVisual.add(side);}g.add(packVisual);g.userData.packVisual=packVisual;packVisual.visible=false;
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12,0,Math.PI*2,0,Math.PI*.58),mat(0x8a6848));helmet.position.set(0,2.18,0);g.add(helmet);g.userData.helmetVisual=helmet;helmet.visible=false;
  g.userData.limbs=limbs;g.userData.leftArm=leftArm;g.userData.rightArm=rightArm;g.userData.leftLeg=leftLeg;g.userData.rightLeg=rightLeg;
  return g;
 }
 const player=makePlayer();player.position.set(0,heightAt(0,8),8);scene.add(player);
-const inventory={wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0};let hp=100,stamina=100,hunger=100,third=true,playing=false,locked=false,online=false,ws=null,playerId=null,lastNet=0,day=0,attackCooldown=0,jumpV=0,grounded=true;
+function applyEquipment(target=player,gear=null){if(!target?.userData)return;const e=gear?.equipped||gear||{armor:equippedArmor,pack:equippedPack,helmet:equippedHelmet};if(target.userData.armorVisual)target.userData.armorVisual.visible=!!e.armor;if(target.userData.packVisual)target.userData.packVisual.visible=!!e.pack;if(target.userData.helmetVisual)target.userData.helmetVisual.visible=!!e.helmet;}
+function updateGearUI(){const rows=[['equipArmor',hasArmor,equippedArmor],['equipPack',hasPack,equippedPack],['equipHelmet',hasHelmet,equippedHelmet]];for(const [id,owned,on] of rows){const b=$(id);if(b){b.disabled=!owned;b.textContent=!owned?'НЕТ':on?'СНЯТЬ':'НАДЕТЬ';}}const status=[];if(equippedArmor)status.push('броня: −35% урона');if(equippedHelmet)status.push('шлем: −10% урона');if(equippedPack)status.push('рюкзак: +25% восстановления энергии');$('gearStatus').textContent=status.length?'Надето: '+status.join(' · '):'Экипировка пока не надета.';}
+function toggleGear(key){const owned=key==='armor'?hasArmor:key==='pack'?hasPack:hasHelmet;const on=key==='armor'?equippedArmor:key==='pack'?equippedPack:equippedHelmet;if(!owned)return toast('Сначала создай этот предмет в мастерской');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'equipGear',key,equipped:!on}));return;}if(key==='armor')equippedArmor=!equippedArmor;else if(key==='pack')equippedPack=!equippedPack;else equippedHelmet=!equippedHelmet;applyEquipment(player);updateGearUI();save();toast(on?'Экипировка снята':'Экипировка надета');}
+function setServerGear(g){if(!g)return;hasArmor=!!g.armor;hasPack=!!g.pack;hasHelmet=!!g.helmet;equippedArmor=!!g.equipped?.armor;equippedPack=!!g.equipped?.pack;equippedHelmet=!!g.equipped?.helmet;applyEquipment(player);updateGearUI();syncInventory();}
+$('equipArmor').onclick=()=>toggleGear('armor');$('equipPack').onclick=()=>toggleGear('pack');$('equipHelmet').onclick=()=>toggleGear('helmet');
+
+const inventory={wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0};let hasArmor=false,hasPack=false,hasHelmet=false,equippedArmor=false,equippedPack=false,equippedHelmet=false;let hp=100,stamina=100,hunger=100,third=true,playing=false,locked=false,online=false,ws=null,playerId=null,lastNet=0,day=0,attackCooldown=0,jumpV=0,grounded=true;
 const keys={};let yaw=0,pitch=.12;
 
 // A marked cave mouth and a ruined expedition outpost make the island readable.
@@ -162,10 +221,10 @@ const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xd5e8bb,si
 const resources=[];const resourceMeshes=new Map();let structures=[];
 function addResource(id,type,x,z){const group=new THREE.Group();group.position.set(x,heightAt(x,z),z);let mesh;if(type==='wood'){mesh=new THREE.Group();for(let j=0;j<3;j++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.2,7),woodMat);log.rotation.z=Math.PI/2;log.position.set((j-1)*.22,.16,0);mesh.add(log);}}else if(type==='stone'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.43,0),stoneMat);mesh.scale.set(1.1,.8,.9);mesh.position.y=.3;}else if(type==='fiber'){mesh=new THREE.Group();for(let j=0;j<5;j++){const stem=new THREE.Mesh(new THREE.ConeGeometry(.12,.9,5),fiberMat);stem.position.set(Math.cos(j*1.25)*.17,.42,Math.sin(j*1.25)*.17);stem.rotation.z=(rand()-.5)*.6;mesh.add(stem);}}else{mesh=new THREE.Group();const bush=new THREE.Mesh(new THREE.SphereGeometry(.38,8,7),leaf2);bush.position.y=.25;mesh.add(bush);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),berryMat);b.position.set(Math.cos(j*1.25)*.3,.35+rand()*.2,Math.sin(j*1.25)*.3);mesh.add(b);}}group.add(mesh);group.userData={id,type,x,z,active:true};island.add(group);resources.push(group);resourceMeshes.set(id,group);}
 let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*25,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>30)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
-function syncInventory(){for(const k of Object.keys(inventory))$(k).textContent=inventory[k];}
+function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasSpear)eq.push('🔱 Копьё');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();}
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
-function save(){const data={x:player.position.x,z:player.position.z,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
-function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;player.position.set(d.x,heightAt(d.x,d.z),d.z);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
+function save(){const data={x:player.position.x,z:player.position.z,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
+function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;player.position.set(d.x,heightAt(d.x,d.z),d.z);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
 function placeShelter(x,z,notify=true){const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const wood=mat(0x815b38);const floor=new THREE.Mesh(new THREE.BoxGeometry(3.2,.22,3.2),wood);floor.position.y=.2;g.add(floor);for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(.18,2.1,.18),wood);p.position.set(i%2?1.45:-1.45,1.25,i<2?1.45:-1.45);g.add(p);}const roof=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.4,4),mat(0x52654b));roof.rotation.y=Math.PI/4;roof.position.y=2.6;g.add(roof);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});island.add(g);structures.push(g);if(notify)toast('Укрытие построено');}
 
 const buildCosts={
@@ -208,6 +267,8 @@ function gather(){const r=nearResource();if(!r)return toast('Рядом нет �
 function build(){if(inventory.wood<5||inventory.stone<3||inventory.fiber<2)return toast('Нужно: 5 дерева, 3 камня, 2 волокна');const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const x=player.position.x+dir.x*3,z=player.position.z+dir.z*3;if(Math.hypot(x,z)>30)return toast('Нельзя строить за пределами острова');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'place',x,z}));return;}inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;placeShelter(x,z);syncInventory();save();}
 function switchCamera(){third=!third;player.visible=third;$('cameraBtn').textContent=third?'ВИД: 3 ЛИЦО [V]':'ВИД: 1 ЛИЦО [V]';cameraUpdate();}
 $('cameraBtn').onclick=switchCamera;$('saveBtn').onclick=save;
+function togglePanel(id){const el=$(id),open=el.style.display!=='block';$('bagPanel').style.display='none';$('bookPanel').style.display='none';if(open){el.style.display='block';document.exitPointerLock?.();}else if(playing)renderer.domElement.requestPointerLock?.();}
+$('bagBtn').onclick=()=>{syncInventory();togglePanel('bagPanel');};$('bookBtn').onclick=()=>togglePanel('bookPanel');$('closeBag').onclick=()=>togglePanel('bagPanel');$('closeBook').onclick=()=>togglePanel('bookPanel');
 function setStats(){for(const [id,val] of [['hp',hp],['st',stamina],['food',hunger]]){$(id).style.width=Math.max(0,val)+'%';$(id+'Text').textContent=Math.round(val);}}
 const remotePlayers=new Map();
 function updateOnlineBadge(count=1,connected=online){
@@ -217,7 +278,7 @@ function updateOnlineBadge(count=1,connected=online){
 function updateRemotePlayers(list){
  const seen=new Set();
  for(const p of list||[]){
-  if(p.id===playerId)continue;
+  if(p.id===playerId){if(p.gear)setServerGear(p.gear);continue;}
   seen.add(p.id);
   let entry=remotePlayers.get(p.id);
   const tx=Number(p.x)||0,tz=Number(p.y)||0,ta=Number(p.angle)||0;
@@ -226,18 +287,18 @@ function updateRemotePlayers(list){
    const marker=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0x9fffd0}));
    marker.position.y=2.2;avatar.add(marker);scene.add(avatar);
    avatar.position.set(tx,heightAt(tx,tz),tz);avatar.rotation.y=ta;
-   entry={mesh:avatar,targetX:tx,targetZ:tz,targetAngle:ta};remotePlayers.set(p.id,entry);
+   entry={mesh:avatar,targetX:tx,targetZ:tz,targetAngle:ta,gear:p.gear||null};remotePlayers.set(p.id,entry);
   }else{
    entry.targetX=tx;entry.targetZ=tz;entry.targetAngle=ta;
   }
+  if(p.gear){entry.gear=p.gear;applyEquipment(entry.mesh,p.gear);}
  }
  for(const [id,entry] of remotePlayers){if(!seen.has(id)){scene.remove(entry.mesh);remotePlayers.delete(id);}}
  updateOnlineBadge((list||[]).length||1,true);
 }
-function setServerInventory(inv){
- if(!inv)return;
- for(const k of Object.keys(inventory))inventory[k]=Math.max(0,Number(inv[k])||0);
- syncInventory();
+function setServerInventory(inv,gear=null){
+ if(inv){for(const k of Object.keys(inventory))inventory[k]=Math.max(0,Number(inv[k])||0);}
+ if(gear)setServerGear(gear);else syncInventory();
 }
 
 function syncBuildPieces(list){
@@ -269,7 +330,7 @@ function connect(){
     for(const r of resources){island.remove(r);resourceMeshes.delete(r.userData.id);}
     resources.length=0;resourceMeshes.clear();
     for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);
-    setServerInventory(m.inventory);
+    setServerInventory(m.inventory,m.gear);
     updateRemotePlayers(m.players||[]);
     for(const s of m.shelters||[]){placeShelter(s.x,s.y,false);structures.at(-1).userData.netId=s.id;}
     toast('Подключено к общему миру · '+(m.players||[]).length+'/4');
@@ -287,8 +348,8 @@ function connect(){
     }
     updateRemotePlayers(m.players||[]);
    }
-   if(m.type==='inventory')setServerInventory(m.inventory);
-   if(m.type==='damage'){hp=Math.max(0,hp-(Number(m.amount)||0));setStats();const attacker=m.attackerName||'Неизвестный монстр';toast(attacker+' атаковал тебя! −'+(Number(m.amount)||0)+' HP');}
+   if(m.type==='inventory')setServerInventory(m.inventory,m.gear);
+   if(m.type==='damage'){const dealt=Number(m.amount)||0;hp=Math.max(0,hp-dealt);setStats();const attacker=m.attackerName||'Неизвестный монстр';toast(attacker+' атаковал тебя! −'+dealt+' HP'+(Number(m.rawAmount)>dealt?' (экипировка смягчила удар)':''));}
    if(m.type==='gathered')toast('Ресурс добавлен в общий инвентарь');
    if(m.type==='error')toast(m.message);
   };
@@ -302,13 +363,13 @@ function connect(){
 }
 function start(){playing=true;$('menu').style.display='none';if(location.protocol!=='file:')connect();renderer.domElement.requestPointerLock?.();}
 $('startBtn').onclick=start;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyV')switchCamera();if(e.code==='KeyE'&&playing)gather();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing)openBuild();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='Escape'&&playing){document.exitPointerLock?.();}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyV')switchCamera();if(e.code==='KeyE'&&playing)gather();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing)openBuild();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){$('bagPanel').style.display='none';$('bookPanel').style.display='none';document.exitPointerLock?.();}});
 addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('click',()=>{if(playing&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('pointerlockchange',()=>locked=!!document.pointerLockElement);
 document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0025;pitch=Math.max(-.55,Math.min(.7,pitch-e.movementY*.0018));}});
-renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&playing&&!craftOpen&&!buildOpen){if(selectedBuild){if(placeSelectedBuild())return;}attack();}});
-function move(dt){const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+13*dt);
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&playing&&!craftOpen&&!buildOpen&&$('bagPanel').style.display!=='block'&&$('bookPanel').style.display!=='block'){if(selectedBuild){if(placeSelectedBuild())return;}attack();}});
+function move(dt){const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
 const r=Math.hypot(player.position.x,player.position.z);if(r>31){player.position.x*=31/r;player.position.z*=31/r;}
 for(const o of obstacles){const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}}
 if(keys.Space&&grounded){jumpV=6;grounded=false;}jumpV-=16*dt;player.position.y+=jumpV*dt;const floor=heightAt(player.position.x,player.position.z);if(player.position.y<=floor){player.position.y=floor;jumpV=0;grounded=true;}
@@ -322,18 +383,30 @@ const creatures=[];
 const creatureMat=mat(0x39463d,.85), creatureEye=mat(0xff624e,.3), hideMat=mat(0x78634c);
 function makeStalker(x,z){
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);
- const torso=new THREE.Mesh(new THREE.SphereGeometry(.58,12,10),creatureMat);torso.scale.set(1.25,.72,1.65);torso.position.y=.72;torso.castShadow=true;g.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),creatureMat);head.position.set(0,.85,1.05);head.castShadow=true;g.add(head);
- for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),creatureEye);eye.position.set(side*.19,.94,1.32);g.add(eye);
- const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,.65,7),creatureMat);leg.position.set(side*.36,.28,.2);leg.rotation.x=.25;g.add(leg);}
+ const hide=mat(0x29352f,.95),ridge=mat(0x526052,.9),bone=mat(0xb4aa8d,.75);
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(.58,20,16),hide);torso.scale.set(1.12,.78,1.5);torso.position.y=.78;torso.castShadow=true;g.add(torso);
+ const chest=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),ridge);chest.scale.set(1,.9,.8);chest.position.set(0,.82,.45);g.add(chest);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,.48,12),hide);neck.position.set(0,1.05,.82);neck.rotation.x=-.55;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),hide);head.scale.set(1,.85,1.25);head.position.set(0,1.13,1.12);head.castShadow=true;g.add(head);
+ const jaw=new THREE.Mesh(new THREE.ConeGeometry(.2,.42,10),bone);jaw.rotation.x=Math.PI/2; jaw.position.set(0,.91,1.43);g.add(jaw);
+ for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),creatureEye);eye.position.set(side*.19,1.2,1.39);g.add(eye);const horn=new THREE.Mesh(new THREE.ConeGeometry(.09,.42,7),bone);horn.position.set(side*.23,1.49,.99);horn.rotation.z=side*-.32;g.add(horn);
+ const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),ridge);shoulder.position.set(side*.48,.98,.35);g.add(shoulder);
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.52,4,8),hide);arm.position.set(side*.55,.58,.75);arm.rotation.x=-.35;arm.rotation.z=side*.22;g.add(arm);
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.56,4,8),hide);leg.position.set(side*.34,.32,.05);leg.rotation.x=.18;g.add(leg);
+ for(let claw=0;claw<3;claw++){const talon=new THREE.Mesh(new THREE.ConeGeometry(.035,.18,6),bone);talon.position.set(side*.55+(claw-1)*.07,.27,.98);talon.rotation.x=Math.PI;g.add(talon);}}
+ const tail=new THREE.Mesh(new THREE.CylinderGeometry(.04,.16,.9,9),hide);tail.position.set(0,.53,-.92);tail.rotation.x=-Math.PI/2.7;g.add(tail);
+ for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,7),ridge);spike.position.set(0,1.27-i*.12,.48-i*.34);spike.rotation.x=-.35;g.add(spike);}
  island.add(g);creatures.push({id:'a'+creatures.length,name:'Лесной ищейка',mesh:g,x,z,hp:65,maxHp:65,speed:1.8,attack:9,cooldown:1+rand()*2,dead:false,alert:false});
 }
-for(let i=0;i<5;i++){const a=rand()*Math.PI*2,r=17+rand()*10;makeStalker(Math.cos(a)*r,Math.sin(a)*r);}
+for(let i=0;i<2;i++){const a=rand()*Math.PI*2,r=17+rand()*10;makeStalker(Math.cos(a)*r,Math.sin(a)*r);}
+let deerSpawnIndex=0;
 function makeDeer(x,z){
- const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const body=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),hideMat);body.scale.set(.8,1.1,1.65);body.position.y=.95;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),hideMat);head.position.set(0,1.2,1.1);g.add(head);
+ const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const body=new THREE.Mesh(new THREE.SphereGeometry(.48,18,14),mat(0x98734f,.9));body.scale.set(.8,1.1,1.65);body.position.y=.95;body.castShadow=true;g.add(body);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,.62,12),mat(0x98734f));neck.position.set(0,1.22,.72);neck.rotation.x=-.35;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mat(0xa9825b));head.position.set(0,1.48,1.1);g.add(head);
+ for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.07,.28,8),mat(0x98734f));ear.position.set(side*.18,1.65,1.02);ear.rotation.z=side*-.55;g.add(ear);const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),mat(0x171713));eye.position.set(side*.15,1.5,1.28);g.add(eye);const antler=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,.45,6),mat(0x6c523b));antler.position.set(side*.12,1.78,1.04);antler.rotation.z=side*.25;g.add(antler);}
  for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.72,6),hideMat);leg.position.set(s*.22,.38,.55);g.add(leg);}
- island.add(g);creatures.push({id:'a'+creatures.length,name:'Олень',mesh:g,x,z,hp:30,maxHp:30,speed:2.4,attack:0,cooldown:0,dead:false,passive:true,alert:false});
+ island.add(g);creatures.push({id:'a'+(5+deerSpawnIndex++),name:'Олень',mesh:g,x,z,hp:30,maxHp:30,speed:2.4,attack:0,cooldown:0,dead:false,passive:true,alert:false});
 }
 for(let i=0;i<4;i++){const a=rand()*Math.PI*2,r=9+rand()*17;makeDeer(Math.cos(a)*r,Math.sin(a)*r);}
 function updateCreatures(dt){
@@ -378,6 +451,10 @@ $('craftBandage').onclick=()=>{if(spend({fiber:2,berries:2})){hp=Math.min(100,hp
 $('craftFood').onclick=()=>{if(spend({berries:3})){hunger=Math.min(100,hunger+30);setStats();toast('Полевой паёк съеден');}};
 $('craftAxe').onclick=()=>{if(hasAxe)return toast('Усиленный топор уже создан');if(spend({wood:4,stone:2})){hasAxe=true;toast('Усиленный топор создан: сбор эффективнее');}};
 $('craftSpear').onclick=()=>{if(hasSpear)return toast('Копьё уже создано');if(spend({wood:3,fiber:2,stone:1})){hasSpear=true;toast('Копьё создано: урон увеличен');}};
+$('craftArmor').onclick=()=>{if(hasArmor)return toast('Кожаная броня уже создана');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'armor'}));return;}if(spend({hide:5,fiber:3})){hasArmor=true;syncInventory();toast('Кожаная броня создана — надень её в рюкзаке');}};
+$('craftPack').onclick=()=>{if(hasPack)return toast('Усиленный рюкзак уже создан');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'pack'}));return;}if(spend({hide:4,fiber:3,wood:2})){hasPack=true;syncInventory();toast('Усиленный рюкзак создан — надень его в рюкзаке');}};
+$('craftHelmet').onclick=()=>{if(hasHelmet)return toast('Кожаный шлем уже создан');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'helmet'}));return;}if(spend({hide:3,fiber:2})){hasHelmet=true;syncInventory();toast('Кожаный шлем создан — надень его в рюкзаке');}};
+
 
 const clock=new THREE.Clock();let netTimer=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;

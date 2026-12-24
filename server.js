@@ -16,16 +16,17 @@ function reset(){
  world.nodes=[];world.shelters=[];world.pieces=[];
  for(let i=0;i<95;i++){const a=rng(i+1)*Math.PI*2,r=5+rng(i+100)*25,x=Math.cos(a)*r,y=Math.sin(a)*r;if(Math.hypot(x,y)>30)continue;world.nodes.push({id:'r'+i,x,y,type:['wood','stone','fiber','berries'][i%4],active:true});}
  world.animals=[];
- for(let i=0;i<5;i++){const a=rng(500+i)*Math.PI*2,r=17+rng(600+i)*10;world.animals.push({id:'a'+i,kind:'stalker',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:65,maxHp:65,dead:false,attackCooldown:0});}
+ for(let i=0;i<2;i++){const a=rng(500+i)*Math.PI*2,r=17+rng(600+i)*10;world.animals.push({id:'a'+i,kind:'stalker',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:65,maxHp:65,dead:false,attackCooldown:0});}
  for(let i=0;i<4;i++){const a=rng(700+i)*Math.PI*2,r=9+rng(800+i)*17;world.animals.push({id:'a'+(i+5),kind:'deer',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:30,maxHp:30,dead:false,attackCooldown:0});}
 }
 reset();
 function send(ws,o){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o));}
 function inv(p){return {...p.inventory};}
-function state(){return{type:'state',players:[...world.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle})),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
+function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,equipped:{...p.gear.equipped}};}
+function state(){return{type:'state',players:[...world.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle,gear:gearData(p)})),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
 function broadcast(){const s=state();for(const p of world.players.values())send(p.ws,s);}
 function err(ws,message){send(ws,{type:'error',message});}
-function inventory(p){send(p.ws,{type:'inventory',inventory:inv(p)});}
+function inventory(p){send(p.ws,{type:'inventory',inventory:inv(p),gear:gearData(p)});}
 function near(p,x,y,r){return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-p.x,y-p.y)<=r;}
 wss.on('connection',ws=>{
  let p=null;
@@ -33,9 +34,9 @@ wss.on('connection',ws=>{
   let m;try{m=JSON.parse(raw);}catch{return err(ws,'Некорректный запрос');}
   if(m.type==='join'){
    if(p)return;if(world.players.size>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
-   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:0,y:8,angle:0,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
+   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:0,y:8,angle:0,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}}};
    world.players.set(p.id,p);
-   send(ws,{type:'welcome',id:p.id,seed:world.seed,nodes:world.nodes,players:[...world.players.values()].map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,angle:q.angle})),shelters:world.shelters,pieces:world.pieces,animals:world.animals,inventory:inv(p)});
+   send(ws,{type:'welcome',id:p.id,seed:world.seed,nodes:world.nodes,players:[...world.players.values()].map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,angle:q.angle,gear:gearData(q)})),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,inventory:inv(p)});
    broadcast();return;
   }
   if(!p)return err(ws,'Сначала подключитесь к комнате');
@@ -66,6 +67,20 @@ wss.on('connection',ws=>{
    for(const [k,v] of Object.entries(cost))p.inventory[k]-=v;
    const piece={id:'b'+Date.now()+Math.random().toString(36).slice(2,7),kind,x,y,owner:p.id};
    world.pieces.push(piece);inventory(p);broadcast();
+  }else if(m.type==='craftGear'){
+   const recipes={armor:{hide:5,fiber:3},pack:{hide:4,fiber:3,wood:2},helmet:{hide:3,fiber:2}};
+   const key=String(m.key||''),cost=recipes[key];
+   if(!cost)return err(ws,'Неизвестный предмет экипировки');
+   if(p.gear[key])return err(ws,'Этот предмет уже создан');
+   for(const [k,v] of Object.entries(cost))if((p.inventory[k]||0)<v)return err(ws,'Недостаточно ресурсов для создания');
+   for(const [k,v] of Object.entries(cost))p.inventory[k]-=v;
+   p.gear[key]=true;inventory(p);broadcast();
+  }else if(m.type==='equipGear'){
+   const key=String(m.key||'');
+   if(!['armor','pack','helmet'].includes(key))return err(ws,'Неизвестный слот экипировки');
+   if(!p.gear[key])return err(ws,'Сначала создай этот предмет');
+   p.gear.equipped[key]=m.equipped===true;
+   inventory(p);broadcast();
   }else if(m.type==='attackAnimal'){
    const a=world.animals.find(q=>q.id===m.animalId);
    if(!a||a.dead)return err(ws,'Животное уже недоступно');
@@ -82,8 +97,8 @@ setInterval(()=>{
   let nearest=null,d=Infinity;for(const p of targets){const dd=Math.hypot(p.x-a.x,p.y-a.y);if(dd<d){d=dd;nearest=p;}}
   if(a.kind==='stalker'&&nearest&&d<13&&d>1.5){const step=.045;a.x+=(nearest.x-a.x)/d*step;a.y+=(nearest.y-a.y)/d*step;}
   if(a.kind==='deer'&&nearest&&d<5&&d>.1){const step=.08;a.x-=(nearest.x-a.x)/d*step;a.y-=(nearest.y-a.y)/d*step;}
-  if(a.kind==='stalker'&&nearest&&d<=1.8){a.attackCooldown-=.25;if(a.attackCooldown<=0){send(nearest.ws,{type:'damage',amount:8,attackerId:a.id,attackerName:'Лесной ищейка',distance:Number(d.toFixed(2))});a.attackCooldown=1.35;}}
+  if(a.kind==='stalker'&&nearest&&d<=1.8){a.attackCooldown-=.25;if(a.attackCooldown<=0){const reduction=(nearest.gear.equipped.armor?0.35:0)+(nearest.gear.equipped.helmet?0.10:0);const dealt=Math.max(1,Math.round(8*(1-Math.min(0.6,reduction))));send(nearest.ws,{type:'damage',amount:dealt,rawAmount:8,attackerId:a.id,attackerName:'Лесной ищейка',distance:Number(d.toFixed(2))});a.attackCooldown=1.35;}}
  }
  broadcast();
 },250);
-server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 0.7 FIRST-PERSON FIX listening on 0.0.0.0:${PORT}`));
+server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 0.9 WILDLIFE SURVIVAL listening on 0.0.0.0:${PORT}`));

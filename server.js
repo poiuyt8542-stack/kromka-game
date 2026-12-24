@@ -1,20 +1,89 @@
 const http=require('http'),fs=require('fs'),path=require('path'),WebSocket=require('ws');
 const PORT=Number(process.env.PORT||3000),ROOT=__dirname;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
-const server=http.createServer((req,res)=>{const pathname=decodeURIComponent((req.url||'/').split('?')[0]);const file=pathname==='/'?'index.html':pathname.replace(/^\/+/,'');const full=path.resolve(ROOT,file);if(!full.startsWith(ROOT+path.sep)&&full!==path.join(ROOT,'index.html')){res.writeHead(403);return res.end('Forbidden');}if(!fs.existsSync(full)||!fs.statSync(full).isFile()){res.writeHead(404);return res.end('Not found');}res.writeHead(200,{'Content-Type':mime[path.extname(full)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(full).pipe(res);});
-const wss=new WebSocket.Server({server});const world={players:new Map(),nodes:[],shelters:[],seed:1042};
+const server=http.createServer((req,res)=>{
+ const pathname=decodeURIComponent((req.url||'/').split('?')[0]),file=pathname==='/'?'index.html':pathname.replace(/^\/+/,'');
+ const full=path.resolve(ROOT,file);
+ if(!full.startsWith(ROOT+path.sep)&&full!==path.join(ROOT,'index.html')){res.writeHead(403);return res.end('Forbidden');}
+ if(!fs.existsSync(full)||!fs.statSync(full).isFile()){res.writeHead(404);return res.end('Not found');}
+ res.writeHead(200,{'Content-Type':mime[path.extname(full)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(full).pipe(res);
+});
+const wss=new WebSocket.Server({server});
+const world={players:new Map(),nodes:[],shelters:[],pieces:[],animals:[],seed:1042};
+const buildCosts={foundation:{wood:4,stone:2},floor:{wood:2},wall:{wood:3},door:{wood:4,fiber:2},window:{wood:3,stone:1},roof:{wood:4,fiber:1},stairs:{wood:3},fence:{wood:2},campfire:{wood:3,stone:2}};
 function rng(n){const x=Math.sin(n*127.1+world.seed*311.7)*43758.5453;return x-Math.floor(x);}
-function reset(){world.nodes=[];world.shelters=[];for(let i=0;i<95;i++){const a=rng(i+1)*Math.PI*2,r=5+rng(i+100)*25,x=Math.cos(a)*r,y=Math.sin(a)*r;if(Math.hypot(x,y)>30)continue;world.nodes.push({id:'r'+i,x,y,type:['wood','stone','fiber','berries'][i%4],active:true});}}
+function reset(){
+ world.nodes=[];world.shelters=[];world.pieces=[];
+ for(let i=0;i<95;i++){const a=rng(i+1)*Math.PI*2,r=5+rng(i+100)*25,x=Math.cos(a)*r,y=Math.sin(a)*r;if(Math.hypot(x,y)>30)continue;world.nodes.push({id:'r'+i,x,y,type:['wood','stone','fiber','berries'][i%4],active:true});}
+ world.animals=[];
+ for(let i=0;i<5;i++){const a=rng(500+i)*Math.PI*2,r=17+rng(600+i)*10;world.animals.push({id:'a'+i,kind:'stalker',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:65,maxHp:65,dead:false,attackCooldown:0});}
+ for(let i=0;i<4;i++){const a=rng(700+i)*Math.PI*2,r=9+rng(800+i)*17;world.animals.push({id:'a'+(i+5),kind:'deer',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:30,maxHp:30,dead:false,attackCooldown:0});}
+}
 reset();
 function send(ws,o){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o));}
-function state(){return{type:'state',players:[...world.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle})),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters};}
+function inv(p){return {...p.inventory};}
+function state(){return{type:'state',players:[...world.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle})),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
 function broadcast(){const s=state();for(const p of world.players.values())send(p.ws,s);}
-function error(ws,message){send(ws,{type:'error',message});}
-wss.on('connection',ws=>{let player=null;ws.on('message',raw=>{let m;try{m=JSON.parse(raw);}catch{return error(ws,'Некорректный запрос');}
- if(m.type==='join'){if(player)return;if(world.players.size>=4)return error(ws,'Комната заполнена: максимум 4 игрока');player={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:0,y:8,angle:0,ws};world.players.set(player.id,player);send(ws,{type:'welcome',id:player.id,seed:world.seed,nodes:world.nodes,players:[...world.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle})),shelters:world.shelters});broadcast();return;}
- if(!player)return error(ws,'Сначала подключитесь к комнате');
- if(m.type==='move'){const x=Number(m.x),y=Number(m.y),angle=Number(m.angle);if(![x,y,angle].every(Number.isFinite))return error(ws,'Некорректные координаты');if(Math.hypot(x-player.x,y-player.y)>2.5)return error(ws,'Слишком быстрое перемещение');if(Math.hypot(x,y)>32)return error(ws,'Вы за пределами острова');player.x=x;player.y=y;player.angle=angle;broadcast();}
- else if(m.type==='gather'){const n=world.nodes.find(n=>n.id===m.nodeId);if(!n||!n.active)return error(ws,'Ресурс уже собран');if(Math.hypot(n.x-player.x,n.y-player.y)>3.2)return error(ws,'Слишком далеко для сбора');n.active=false;send(ws,{type:'gathered',resourceType:n.type,nodeId:n.id});broadcast();}
- else if(m.type==='place'){const x=Number(m.x),y=Number(m.z??m.y);if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x-player.x,y-player.y)>5)return error(ws,'Недопустимое место строительства');if(Math.hypot(x,y)>30)return error(ws,'За пределами острова');if(world.shelters.some(s=>Math.hypot(s.x-x,s.y-y)<3))return error(ws,'Слишком близко к другой постройке');world.shelters.push({id:'s'+Date.now()+Math.random(),x,y,owner:player.id});broadcast();}
- });ws.on('close',()=>{if(player){world.players.delete(player.id);broadcast();}});});
-server.listen(PORT,'0.0.0.0',()=>console.log(`КРОМКА 0.2 server: http://localhost:${PORT}`));
+function err(ws,message){send(ws,{type:'error',message});}
+function inventory(p){send(p.ws,{type:'inventory',inventory:inv(p)});}
+function near(p,x,y,r){return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-p.x,y-p.y)<=r;}
+wss.on('connection',ws=>{
+ let p=null;
+ ws.on('message',raw=>{
+  let m;try{m=JSON.parse(raw);}catch{return err(ws,'Некорректный запрос');}
+  if(m.type==='join'){
+   if(p)return;if(world.players.size>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
+   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:0,y:8,angle:0,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
+   world.players.set(p.id,p);
+   send(ws,{type:'welcome',id:p.id,seed:world.seed,nodes:world.nodes,players:[...world.players.values()].map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,angle:q.angle})),shelters:world.shelters,pieces:world.pieces,animals:world.animals,inventory:inv(p)});
+   broadcast();return;
+  }
+  if(!p)return err(ws,'Сначала подключитесь к комнате');
+  if(m.type==='move'){
+   const x=Number(m.x),y=Number(m.y),angle=Number(m.angle);
+   if(![x,y,angle].every(Number.isFinite))return err(ws,'Некорректные координаты');
+   if(Math.hypot(x-p.x,y-p.y)>2.5)return err(ws,'Слишком быстрое перемещение');
+   if(Math.hypot(x,y)>32)return err(ws,'Вы за пределами острова');
+   p.x=x;p.y=y;p.angle=angle;broadcast();
+  }else if(m.type==='gather'){
+   const n=world.nodes.find(q=>q.id===m.nodeId);
+   if(!n||!n.active)return err(ws,'Ресурс уже собран другим игроком');
+   if(!near(p,n.x,n.y,3.2))return err(ws,'Подойди ближе к ресурсу');
+   n.active=false;p.inventory[n.type]+=n.type==='berries'?2:1;
+   send(ws,{type:'gathered',resourceType:n.type,nodeId:n.id});inventory(p);broadcast();
+  }else if(m.type==='place'){
+   const x=Number(m.x),y=Number(m.z??m.y);
+   if(!near(p,x,y,5))return err(ws,'Подойди ближе к месту строительства');
+   if(Math.hypot(x,y)>30)return err(ws,'За пределами острова');
+   const cost={wood:5,stone:3,fiber:2};for(const [k,v] of Object.entries(cost))if(p.inventory[k]<v)return err(ws,'Недостаточно ресурсов');
+   for(const [k,v] of Object.entries(cost))p.inventory[k]-=v;
+   world.shelters.push({id:'s'+Date.now()+Math.random().toString(36).slice(2,7),x,y,owner:p.id});inventory(p);broadcast();
+  }else if(m.type==='buildPiece'){
+   const kind=String(m.kind||''),cost=buildCosts[kind],x=Number(m.x),y=Number(m.z??m.y);
+   if(!cost)return err(ws,'Неизвестный элемент строительства');
+   if(!near(p,x,y,5)||Math.hypot(x,y)>30)return err(ws,'Недопустимое место строительства');
+   for(const [k,v] of Object.entries(cost))if((p.inventory[k]||0)<v)return err(ws,'Не хватает материалов');
+   for(const [k,v] of Object.entries(cost))p.inventory[k]-=v;
+   const piece={id:'b'+Date.now()+Math.random().toString(36).slice(2,7),kind,x,y,owner:p.id};
+   world.pieces.push(piece);inventory(p);broadcast();
+  }else if(m.type==='attackAnimal'){
+   const a=world.animals.find(q=>q.id===m.animalId);
+   if(!a||a.dead)return err(ws,'Животное уже недоступно');
+   if(!near(p,a.x,a.y,4.5))return err(ws,'Подойди ближе, чтобы атаковать');
+   const damage=Math.max(1,Math.min(50,Number(m.damage)||10));a.hp=Math.max(0,a.hp-damage);
+   if(a.hp===0){a.dead=true;p.inventory.meat+=a.kind==='deer'?3:1;p.inventory.hide+=a.kind==='deer'?1:2;p.inventory.fiber+=1;inventory(p);}
+   broadcast();
+  }
+ });
+ ws.on('close',()=>{if(p){world.players.delete(p.id);broadcast();}});
+});
+setInterval(()=>{
+ for(const a of world.animals){if(a.dead)continue;const targets=[...world.players.values()];if(!targets.length)continue;
+  let nearest=null,d=Infinity;for(const p of targets){const dd=Math.hypot(p.x-a.x,p.y-a.y);if(dd<d){d=dd;nearest=p;}}
+  if(a.kind==='stalker'&&nearest&&d<13&&d>1.5){const step=.045;a.x+=(nearest.x-a.x)/d*step;a.y+=(nearest.y-a.y)/d*step;}
+  if(a.kind==='deer'&&nearest&&d<5&&d>.1){const step=.08;a.x-=(nearest.x-a.x)/d*step;a.y-=(nearest.y-a.y)/d*step;}
+  if(a.kind==='stalker'&&nearest&&d<1.65){a.attackCooldown-=.25;if(a.attackCooldown<=0){send(nearest.ws,{type:'damage',amount:8});a.attackCooldown=1.35;}}
+ }
+ broadcast();
+},250);
+server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 0.5 SANDBOX listening on 0.0.0.0:${PORT}`));

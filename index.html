@@ -78,7 +78,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 <div id="mobileRotate"><div class="rotateCard"><span>↻</span>Поверни телефон горизонтально<br><small style="display:block;margin-top:12px;color:#a9c2b6;font-weight:400">Так обзор и управление будут удобнее</small></div></div>
 <div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.3 PERFORMANCE EDITION</small></div>
 <div id="stats" class="panel">
- <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
+ <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ · 250</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
  <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
  <div class="stat"><div class="statline"><span>СЫТОСТЬ</span><span id="foodText">100</span></div><div class="track"><div id="food" class="fill" style="background:#9be6b8"></div></div></div>
 </div>
@@ -164,7 +164,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
   <section><h3>⌨ Управление</h3><p><b>W A S D</b> — движение · <b>Shift</b> — бег · <b>Space</b> — прыжок · <b>V</b> — смена камеры.</p><p><b>E</b> — взаимодействие с предметами рядом или по прицелу · <b>ЛКМ</b> — удар · <b>T</b> — факел · <b>G</b> — меню строительства / выход · <b>X</b> — быстрый выход · <b>C</b> — мастерская · <b>I</b> — рюкзак · <b>H</b> — эта книга.</p></section>
   <section><h3>🌲 Сбор ресурсов</h3><p>Подойди к дереву, камню, кусту или ягодам. Когда появится подсказка внизу экрана, нажми <b>E</b>. Ресурсы пополняют общий запас команды в сетевой игре.</p></section>
   <section><h3>🛠 Создание предметов</h3><p>Нажми <b>C</b>, чтобы открыть мастерскую. Нож и копьё усиливают атаки, топор ускоряет сбор дерева, повязка восстанавливает здоровье, паёк — сытость. Для рецептов нужны указанные материалы.</p></section>
-  <section><h3>🗼 Вышки и безопасные площадки</h3><p>На острове есть три сторожевые вышки. Поднимайся по широкой лестнице с земли. Высокие ограждения не дают упасть с площадок и веранды.</p></section>
+  <section><h3>🗼 Вышки и безопасные площадки</h3><p>На острове есть три сторожевые вышки. Поднимайся по широкой лестнице по центру пролёта. Физические границы удерживают игрока внутри перил.</p></section>
   <section><h3>🏕 Строительство</h3><p>Нажми <b>G</b>, выбери фундамент, пол, стену, дверь, окно, крышу, лестницу, забор или костёр. Затем наведи взгляд на место перед собой и нажми <b>ЛКМ</b>. Если материалов не хватает, сначала собери их.</p></section>
   <section><h3>🎒 Экипировка</h3><p>Открой рюкзак клавишей <b>I</b>. В мастерской (C) создай кожаную броню, усиленный рюкзак или шлем из шкур и волокна. В рюкзаке нажми <b>НАДЕТЬ</b>. Броня и шлем уменьшают входящий урон, рюкзак ускоряет восстановление энергии.</p></section>
   <section><h3>🐾 Животные и монстры</h3><p>Олени убегают при приближении. Лесные ищейки опасны: они преследуют игрока, но атакуют только вблизи. Следи за индикатором угрозы и отступай, если здоровье падает.</p></section>
@@ -172,14 +172,21 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  </div>
 </div>
 
-<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.6 — стабильное перемещение, без телепортаций и ускоренный рендер · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
+<div id="deathOverlay" style="position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(3,8,9,.82);backdrop-filter:blur(9px);padding:22px;text-align:center">
+ <div class="panel" style="width:min(420px,100%);padding:28px;background:rgba(24,18,20,.96);border-color:#9f4a48">
+  <div style="font-size:42px;margin-bottom:8px">☠</div><h1 style="margin:0 0 8px;color:#f08b81;letter-spacing:.12em">ТЫ ПОГИБ</h1>
+  <p style="color:#d8c6c1;font-size:13px;line-height:1.6;margin:0 0 20px">Здоровье закончилось. Остров не прощает ошибок, но путешествие можно продолжить.</p>
+  <button class="primary" id="respawnBtn" style="min-width:190px;padding:13px 18px">ВОЗРОДИТЬСЯ</button>
+ </div>
+</div>
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.6 — стабильное перемещение, без телепортаций и ускоренный рендер · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство, просторный двухэтажный дом и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccbc8);scene.fog=new THREE.FogExp2(0x9ccbc8,.009);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
-const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const isLowEnd=isMobile||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;const renderScale=()=>Math.min(devicePixelRatio,isMobile?(navigator.deviceMemory&&navigator.deviceMemory<=2?.48:.58):isLowEnd?.72:1.1);const renderer=new THREE.WebGLRenderer({antialias:!isLowEnd,powerPreference:'low-power',stencil:false,depth:true});renderer.setPixelRatio(renderScale());renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=!isLowEnd;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=isLowEnd?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=isLowEnd?1:1.22;renderer.useLegacyLights=false;$('game').appendChild(renderer.domElement);
+const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const isLowEnd=isMobile||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;const renderScale=()=>Math.min(devicePixelRatio,isMobile?(navigator.deviceMemory&&navigator.deviceMemory<=2?.42:.50):isLowEnd?.72:1.1);const renderer=new THREE.WebGLRenderer({antialias:!isLowEnd,powerPreference:'low-power',stencil:false,depth:true});renderer.setPixelRatio(renderScale());renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=!isLowEnd;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=isLowEnd?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=isLowEnd?1:1.22;renderer.useLegacyLights=false;$('game').appendChild(renderer.domElement);
 const hemiLight=new THREE.HemisphereLight(0xd8f2ff,0x33442a,1.85);scene.add(hemiLight);const fillLight=new THREE.DirectionalLight(0xb7d8ff,.48);fillLight.position.set(28,18,-35);scene.add(fillLight);
 const sun=new THREE.DirectionalLight(0xffe2b4,2.4);sun.position.set(-35,55,22);sun.castShadow=!isLowEnd;sun.shadow.mapSize.set(isLowEnd?512:1536,isLowEnd?512:1536);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
@@ -381,169 +388,178 @@ function toggleGear(key){const owned=key==='armor'?hasArmor:key==='pack'?hasPack
 function setServerGear(g){if(!g)return;hasAxe=!!g.axe;hasTorch=!!g.torch;torchEquipped=!!g.torchEquipped;hasArmor=!!g.armor;hasPack=!!g.pack;hasHelmet=!!g.helmet;equippedArmor=!!g.equipped?.armor;equippedPack=!!g.equipped?.pack;equippedHelmet=!!g.equipped?.helmet;applyEquipment(player,g);updateGearUI();syncInventory();}
 $('equipArmor').onclick=()=>toggleGear('armor');$('equipPack').onclick=()=>toggleGear('pack');$('equipHelmet').onclick=()=>toggleGear('helmet');
 
-const inventory={wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0};let hasArmor=false,hasPack=false,hasHelmet=false,equippedArmor=false,equippedPack=false,equippedHelmet=false;let hp=100,stamina=100,hunger=100,third=true,playing=false,locked=false,online=false,ws=null,playerId=null,lastNet=0,day=0,attackCooldown=0,jumpV=0,grounded=true;
+const inventory={wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0};let hasArmor=false,hasPack=false,hasHelmet=false,equippedArmor=false,equippedPack=false,equippedHelmet=false;const MAX_HP=250;let hp=MAX_HP,stamina=100,hunger=100,third=true,playing=false,locked=false,online=false,ws=null,playerId=null,lastNet=0,day=0,attackCooldown=0,jumpV=0,grounded=true,isDead=false;
 const keys={};let yaw=0,pitch=.12,cameraDistance=7;const baseCameraFov=70;
 
-// Open island terrain: the cave and its mountain landmark were removed for better performance and clearer exploration.
-const lab=new THREE.Group();lab.position.set(15,heightAt(15,18),18);
-// The old expedition box is replaced by the planned timber country house.
+// Spacious two-storey timber lodge. Repeated trim, boards and furniture are batched
+// into InstancedMesh groups so visual detail does not create hundreds of draw calls.
+const HOUSE_X=15,HOUSE_Z=18;
+const HOUSE_BASE_Y=heightAt(HOUSE_X,HOUSE_Z);
+const HOUSE_FLOOR_1=.66,HOUSE_FLOOR_2=3.92;
+const HOUSE_FRONT=5.10,HOUSE_BACK=-5.10,HOUSE_HALF_W=6.65;
+const HOUSE_STAIR_X=4.65,HOUSE_STAIR_LOW_Z=3.55,HOUSE_STAIR_HIGH_Z=-1.72,HOUSE_STAIR_HALF=.88;
+const lab=new THREE.Group();lab.position.set(HOUSE_X,HOUSE_BASE_Y,HOUSE_Z);
 const labWood=mat(0x765033),labPlank=mat(0x9b7047),labTrim=mat(0x4d3425);
-const labRoof=mat(0x3d493c),labStone=mat(0x77736a),labBrick=mat(0x985b43);
-const labGlass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.3,roughness:.08,metalness:.05,clearcoat:1,side:THREE.DoubleSide});
-function labPart(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;lab.add(o);return o;}
+const labRoof=mat(0x35463b),labStone=mat(0x77736a),labBrick=mat(0x985b43);
+const insideWood=mat(0x8b603d),insideDark=mat(0x493326),insideFabric=mat(0x657b68),insideCream=mat(0xd5c49b),insideMetal=mat(0x454b49);
+const labGlass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.28,roughness:.08,metalness:.04,clearcoat:1,side:THREE.DoubleSide});
+const houseBoxGeometry=new THREE.BoxGeometry(1,1,1),houseBatchMap=new Map(),houseDummy=new THREE.Object3D();
+function labPart(w,h,d,m,x,y,z,rx=0,ry=0,rz=0){
+ let items=houseBatchMap.get(m);if(!items){items=[];houseBatchMap.set(m,items);}
+ houseDummy.position.set(x,y,z);houseDummy.rotation.set(rx,ry,rz);houseDummy.scale.set(w,h,d);houseDummy.updateMatrix();items.push(houseDummy.matrix.clone());
+}
 function labBeam(x1,y1,z1,x2,y2,z2,r,m=labTrim){
- const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),dir=b.clone().sub(a);
- const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),8),m);
- o.position.copy(a.add(b).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());o.castShadow=true;o.receiveShadow=true;lab.add(o);return o;
+ const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),d=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5);
+ const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());
+ houseDummy.position.copy(mid);houseDummy.quaternion.copy(q);houseDummy.scale.set(r*2,d.length(),r*2);houseDummy.updateMatrix();let items=houseBatchMap.get(m);if(!items){items=[];houseBatchMap.set(m,items);}items.push(houseDummy.matrix.clone());
 }
-// Stone footings and raised timber floor.
-for(const x of [-3.8,-1.9,0,1.9,3.8])for(const z of [-2.7,0,2.7]){
- const foot=new THREE.Mesh(new THREE.BoxGeometry(.48,.34,.48),labStone);foot.position.set(x,.17,z);foot.castShadow=true;lab.add(foot);
+const houseStone=mat(0x817c70),houseFloorMat=mat(0x9a744d),houseRug=mat(0x805044),houseAccent=mat(0xc39a70),houseBookMats=[mat(0x7b4d38),mat(0x536b70),mat(0x9b8354),mat(0x6e7552)];
+// Stone plinths and wide first-floor deck.
+for(const x of [-6.1,-3.05,0,3.05,6.1])for(const z of [-4.55,0,4.55])labPart(.58,.55,.58,houseStone,x,.27,z);
+labPart(13.35,.26,10.35,labTrim,0,.50,0);
+for(let i=0;i<34;i++)labPart(.38,.055,10.0,houseFloorMat,-6.28+i*.38,HOUSE_FLOOR_1,0);
+for(let z=-4.72;z<=4.72;z+=.5)labPart(13.05,.035,.04,insideDark,0,HOUSE_FLOOR_1+.035,z);
+// Heavy timber sill beams and posts.
+for(const z of [HOUSE_BACK,HOUSE_FRONT])labPart(13.5,.30,.28,labTrim,0,.79,z);
+for(const x of [-6.55,6.55])labPart(.28,.30,10.3,labTrim,x,.79,0);
+for(const x of [-6.45,-3.25,0,3.25,6.45])for(const z of [HOUSE_BACK,HOUSE_FRONT])labPart(.28,6.4,.28,labTrim,x,3.8,z);
+for(const x of [-6.45,6.45])for(const z of [-4.9,-2.45,0,2.45,4.9])labPart(.28,6.35,.28,labTrim,x,3.8,z);
+// Lower and upper exterior walls: deliberate gaps leave windows and both-level daylight.
+const lowerY=HOUSE_FLOOR_1+1.62,upperY=HOUSE_FLOOR_2+1.48;
+// Rear wall, lower level, with two broad windows.
+for(const [a,b] of [[-6.45,-5.35],[-3.45,-1.15],[1.15,3.45],[5.35,6.45]])labPart(b-a,3.12,.22,labWood,(a+b)/2,lowerY,HOUSE_BACK);
+for(const x of [-4.3,4.3]){labPart(1.9,.48,.22,labWood,x,HOUSE_FLOOR_1+.24,HOUSE_BACK);labPart(1.9,.48,.22,labWood,x,HOUSE_FLOOR_1+2.88,HOUSE_BACK);labPart(1.9,2.15,.06,labGlass,x,HOUSE_FLOOR_1+1.58,HOUSE_BACK-.02);for(const dx of [-1,1])labPart(.12,2.55,.17,labTrim,x+dx,HOUSE_FLOOR_1+1.57,HOUSE_BACK-.05);labPart(2.05,.12,.18,labTrim,x,HOUSE_FLOOR_1+2.82,HOUSE_BACK-.05);labPart(2.05,.12,.18,labTrim,x,HOUSE_FLOOR_1+.36,HOUSE_BACK-.05);labPart(.10,2.1,.12,labTrim,x,HOUSE_FLOOR_1+1.55,HOUSE_BACK-.09);}
+// Front wall lower level: two windows and a wide central entry opening.
+for(const [a,b] of [[-6.45,-5.25],[-3.35,-1.05],[1.05,3.35],[5.25,6.45]])labPart(b-a,3.12,.22,labWood,(a+b)/2,lowerY,HOUSE_FRONT);
+for(const x of [-4.3,4.3]){labPart(1.9,.48,.22,labWood,x,HOUSE_FLOOR_1+.24,HOUSE_FRONT);labPart(1.9,.48,.22,labWood,x,HOUSE_FLOOR_1+2.88,HOUSE_FRONT);labPart(1.9,2.15,.06,labGlass,x,HOUSE_FLOOR_1+1.58,HOUSE_FRONT+.03);for(const dx of [-1,1])labPart(.12,2.55,.17,labTrim,x+dx,HOUSE_FLOOR_1+1.57,HOUSE_FRONT+.06);labPart(2.05,.12,.18,labTrim,x,HOUSE_FLOOR_1+2.82,HOUSE_FRONT+.06);labPart(2.05,.12,.18,labTrim,x,HOUSE_FLOOR_1+.36,HOUSE_FRONT+.06);labPart(.10,2.1,.12,labTrim,x,HOUSE_FLOOR_1+1.55,HOUSE_FRONT+.10);}
+// Side walls with paired narrow windows.
+for(const side of [-1,1]){
+ const x=side*6.55;
+ for(const [a,b] of [[-5.0,-4.15],[-2.9,-.65],[.65,2.9],[4.15,5.0]])labPart(.22,3.12,b-a,labWood,x,lowerY,(a+b)/2);
+ for(const z of [-3.55,3.55]){labPart(.22,.5,1.45,labWood,x,HOUSE_FLOOR_1+.25,z);labPart(.22,.5,1.45,labWood,x,HOUSE_FLOOR_1+2.88,z);labPart(.06,2.1,1.45,labGlass,x+side*.02,HOUSE_FLOOR_1+1.58,z);labPart(.18,2.5,.12,labTrim,x+side*.06,HOUSE_FLOOR_1+1.58,z-.76);labPart(.18,2.5,.12,labTrim,x+side*.06,HOUSE_FLOOR_1+1.58,z+.76);labPart(.18,.12,1.62,labTrim,x+side*.06,HOUSE_FLOOR_1+2.8,z);labPart(.18,.12,1.62,labTrim,x+side*.06,HOUSE_FLOOR_1+.4,z);}
 }
-labPart(8.7,.22,6.7,labTrim,0,.42,0);
-for(let i=0;i<22;i++)labPart(.38,.08,6.45,labPlank,-4.05+i*.38,.57,0);
-// Stacked horizontal log walls with corner posts.
-for(let y=.82;y<2.95;y+=.34){
- labPart(8.25,.29,.2,labWood,0,y,-3.22);
- // Front wall is deliberately segmented: clear door and two window openings.
- for(const wx of [-3.82,-1.62,1.62,3.82])labPart(.62,.29,.2,labWood,wx,y,3.22);
- labPart(.2,.29,6.25,labWood,-4.12,y,0);
- labPart(.2,.29,6.25,labWood,4.12,y,0);
+// Continuous mezzanine/second-floor deck, with an intentional stairwell opening.
+labPart(13.05,.24,10.0,labTrim,0,HOUSE_FLOOR_2-.12,0);
+for(let i=0;i<33;i++){
+ const x=-6.25+i*.39;
+ // Split around the stairwell void on the east side.
+ labPart(.36,.055,10.0,houseFloorMat,x,HOUSE_FLOOR_2+.03,0);
 }
-for(const x of [-4.12,4.12])for(const z of [-3.22,3.22])labPart(.28,2.55,.28,labTrim,x,1.85,z);
-// Gable end triangles and dark pitched roof.
-labPart(8.45,.18,.2,labTrim,0,3.05,-3.25);labPart(8.45,.18,.2,labTrim,0,3.05,3.25);
-for(let y=3.25;y<5.05;y+=.32){const width=8.0*(5.15-y)/2.0;labPart(Math.max(.25,width),.24,.16,labPlank,0,y,-3.28);labPart(Math.max(.25,width),.24,.16,labPlank,0,y,3.28);}
-const roofL=labPart(4.85,.22,7.65,labRoof,-2.12,4.0,0);roofL.rotation.z=.42;
-const roofR=labPart(4.85,.22,7.65,labRoof,2.12,4.0,0);roofR.rotation.z=-.42;
-labPart(.22,.24,7.85,labTrim,0,5.0,0);
-for(const side of [-1,1])for(let row=0;row<5;row++){
- const x=side*(.48+row*.78),y=4.83-row*.34;
- for(let col=0;col<12;col++){const tile=labPart(.78,.045,.62,row%2?labRoof:labTrim,x,y,-3.55+col*.64);tile.rotation.z=side<0?.42:-.42;}
+// Stairwell cut-out visual edge trim and safe guardrails.
+for(const x of [HOUSE_STAIR_X-1.12,HOUSE_STAIR_X+1.12]){
+ labPart(.14,1.12,.14,labTrim,x,HOUSE_FLOOR_2+.56,.82);
+ labPart(.14,1.12,.14,labTrim,x,HOUSE_FLOOR_2+.56,3.62);
+ labPart(.16,.15,2.9,labPlank,x,HOUSE_FLOOR_2+1.12,2.18);
+ for(let z=1.05;z<=3.35;z+=.32)labPart(.10,.9,.10,labPlank,x,HOUSE_FLOOR_2+.62,z);
 }
-// Front door, framed windows and wooden shutters.
-for(const x of [-2.65,2.65]){
- const pane=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.35,.05),labGlass);pane.position.set(x,2.0,3.34);lab.add(pane);
- for(const dx of [-.84,.84])labPart(.14,1.55,.16,labTrim,x+dx,2.0,3.38);
- for(const yy of [1.22,2.78])labPart(1.82,.14,.16,labTrim,x,yy,3.38);
- for(const side of [-1,1]){
-  labPart(.38,1.42,.13,labPlank,x+side*1.12,2.0,3.43);
-  for(let yy=1.42;yy<2.65;yy+=.25)labPart(.4,.045,.15,labTrim,x+side*1.12,yy,3.36);
+// Upper walls and windows.
+for(const z of [HOUSE_BACK,HOUSE_FRONT]){
+ for(const [a,b] of [[-6.45,-5.45],[-3.15,-1.15],[1.15,3.15],[5.45,6.45]])labPart(b-a,2.85,.22,labWood,(a+b)/2,upperY,z);
+ for(const x of [-4.3,0,4.3]){labPart(1.9,.42,.22,labWood,x,HOUSE_FLOOR_2+.22,z);labPart(1.9,.42,.22,labWood,x,HOUSE_FLOOR_2+2.65,z);labPart(1.9,2.0,.06,labGlass,x,HOUSE_FLOOR_2+1.47,z+(z>0?.03:-.03));for(const dx of [-1,1])labPart(.12,2.38,.17,labTrim,x+dx,HOUSE_FLOOR_2+1.46,z);labPart(2.02,.12,.18,labTrim,x,HOUSE_FLOOR_2+2.6,z);labPart(2.02,.12,.18,labTrim,x,HOUSE_FLOOR_2+.37,z);labPart(.10,1.95,.12,labTrim,x,HOUSE_FLOOR_2+1.46,z);}
+}
+for(const side of [-1,1]){
+ const x=side*6.55;labPart(.22,2.85,10.1,labWood,x,upperY,0);
+ for(const z of [-2.8,2.8]){labPart(.22,2.0,.08,labGlass,x+side*.02,HOUSE_FLOOR_2+1.48,z);labPart(.18,2.45,.13,labTrim,x+side*.07,HOUSE_FLOOR_2+1.48,z-.78);labPart(.18,2.45,.13,labTrim,x+side*.07,HOUSE_FLOOR_2+1.48,z+.78);labPart(.18,.12,1.68,labTrim,x+side*.07,HOUSE_FLOOR_2+2.6,z);labPart(.18,.12,1.68,labTrim,x+side*.07,HOUSE_FLOOR_2+.38,z);}
+}
+// Upper gable ends, roof rafters, layered shingles and ridge cap.
+for(const z of [HOUSE_BACK,HOUSE_FRONT])for(let y=6.9;y<8.65;y+=.28){const w=Math.max(.25,12.8*(8.85-y)/1.95);labPart(w,.24,.22,labPlank,0,y,z);}
+for(const side of [-1,1]){
+ const roof=labPart(7.25,.25,11.0,labRoof,side*3.0,7.75,0,0,0,side*.42);
+ for(let row=0;row<7;row++){
+  const x=side*(.55+row*.88),y=8.55-row*.25;
+  for(let col=0;col<17;col++)labPart(.84,.055,.58,row%2?labTrim:labRoof,x,y,-5.22+col*.65,0,0,side*.42);
  }
 }
-const labDoor=new THREE.Group();labDoor.position.set(-.62,.55,3.34);
-const labDoorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.18,2.05,.13),labPlank);labDoorPanel.position.set(.59,1.03,0);labDoorPanel.castShadow=true;labDoor.add(labDoorPanel);
-for(const yy of [.35,1.05,1.75]){const brace=new THREE.Mesh(new THREE.BoxGeometry(1.08,.07,.16),labTrim);brace.position.set(.59,yy,.08);labDoor.add(brace);}
-const labKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mat(0xd5b56b,.3));labKnob.position.set(1.02,1.05,.12);labDoor.add(labKnob);lab.add(labDoor);
-// Covered front veranda with high, continuous guardrails and a clear stair opening.
-labPart(9.3,.2,2.45,labTrim,0,.48,4.45);
-for(let i=0;i<22;i++)labPart(.4,.07,2.3,labPlank,-4.2+i*.4,.61,4.45);
-// Side guards: 1.45 m above the deck, with closely spaced vertical balusters.
+labPart(.28,.32,10.9,labTrim,0,8.85,0);
+// Two-storey porch, balustrades and a broad approach stair.
+labPart(13.9,.22,2.8,labTrim,0,.55,6.25);
+for(let i=0;i<36;i++)labPart(.38,.06,2.7,labPlank,-6.65+i*.38,.70,6.25);
 for(const side of [-1,1]){
- const x=side*4.28;
- for(const z of [3.38,3.92,4.46,5.0,5.54])labPart(.16,1.48,.16,labTrim,x,1.35,z);
- labPart(.18,.16,2.35,labPlank,x,2.09,4.46);
- labPart(.14,.12,2.35,labTrim,x,.78,4.46);
- for(let z=3.65;z<=5.3;z+=.27)labPart(.09,1.22,.1,labPlank,x,1.34,z);
+ const x=side*6.72;labPart(.20,1.38,2.8,labTrim,x,1.38,6.25);labPart(.18,.16,2.8,labPlank,x,2.08,6.25);labPart(.14,.12,2.8,labTrim,x,.78,6.25);
+ for(let z=5.15;z<=7.35;z+=.3)labPart(.10,1.12,.10,labPlank,x,1.38,z);
 }
-// Front guardrail is split only where the stairs meet the veranda.
-for(const [a,b] of [[-4.28,-1.72],[1.72,4.28]]){
- const mid=(a+b)/2,len=b-a;
- labPart(len,.16,.16,labPlank,mid,2.09,5.57);
- labPart(len,.12,.14,labTrim,mid,.78,5.57);
- for(let x=a+.12;x<b;x+=.31)labPart(.09,1.22,.1,labPlank,x,1.34,5.57);
- for(const x of [a,b])labPart(.17,1.55,.17,labTrim,x,1.34,5.57);
-}
-// Short steps and a solid walkable approach down to the terrain.
-for(let i=0;i<5;i++){const z=5.82+i*.43,y=.43-i*.085;labPart(3.1,.17,.5,labPlank,0,y,z);}
-// Brick chimney rising through the rear roof slope.
-labPart(.92,3.25,.9,labBrick,2.65,5.25,-1.65);
-for(let y=3.85;y<6.8;y+=.36)labPart(1.0,.055,.98,labTrim,2.65,y,-1.65);
-labPart(1.25,.18,1.18,labTrim,2.65,6.92,-1.65);
-labPart(1.02,.1,.95,labStone,2.65,7.06,-1.65);
-// Simple interior details visible through the doorway.
-labPart(1.65,.12,.72,labPlank,-2.55,1.0,-1.95);
-labPart(.12,.9,.12,labTrim,-3.2,.52,-2.05);labPart(.12,.9,.12,labTrim,-1.9,.52,-2.05);
-const porchLamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:0xffd28a,emissive:0xffa43a,emissiveIntensity:1.1}));porchLamp.position.set(0,2.85,3.5);lab.add(porchLamp);
+for(const [a,b] of [[-6.72,-1.25],[1.25,6.72]]){const mid=(a+b)/2,len=b-a;labPart(len,.16,.16,labPlank,mid,2.08,7.62);labPart(len,.12,.14,labTrim,mid,.78,7.62);for(let x=a+.15;x<b;x+=.31)labPart(.10,1.12,.10,labPlank,x,1.38,7.62);}
+for(let i=0;i<8;i++){const q=(i+.5)/8,z=7.72+i*.27,y=HOUSE_FLOOR_1*(1-q)+heightAt(15,27.65)*q;labPart(2.7,.16,.34,labPlank,0,y,z);}
+// Roof chimney and capped masonry stack.
+labPart(.9,3.2,.9,labBrick,4.65,7.4,-2.75);for(let y=6.1;y<9.1;y+=.34)labPart(1.0,.055,1.0,labTrim,4.65,y,-2.75);labPart(1.25,.18,1.2,labTrim,4.65,9.08,-2.75);
+// Interior room character: ground-floor living room, hearth, kitchen and dining zone.
+// Ceiling joists and floor trim.
+for(const z of [-4.55,-2.3,0,2.3,4.55])labPart(13.0,.16,.14,insideDark,0,3.62,z);
+for(const x of [-6.1,0,6.1])labPart(.12,.14,9.8,insideDark,x,3.62,0);
+// Fireplace and hearth on the west wall.
+labPart(2.25,.18,1.25,labStone,-4.8,.80,-2.9);labPart(1.55,2.1,.48,labStone,-5.35,1.78,-3.1);labPart(1.12,1.3,.14,insideDark,-5.35,1.55,-2.83);labPart(1.1,.13,.2,labBrick,-5.35,1.02,-2.72);
+// Kitchen run: counters, cabinets, stove, sink, wall shelves and jars.
+for(const z of [-3.9,-2.9]){labPart(3.4,.84,.72,insideWood,-3.7,1.1,z);labPart(3.48,.13,.82,insideCream,-3.7,1.58,z);for(const x of [-5.0,-3.7,-2.4]){labPart(.08,.62,.75,insideDark,x,1.08,z);labPart(.65,.08,.05,labTrim,x,1.1,z+.39);}}
+labPart(.85,.09,.58,insideMetal,-4.75,1.70,-3.9);labPart(.85,.09,.58,insideMetal,-2.65,1.70,-3.9);for(let y of [2.0,2.55]){labPart(3.4,.1,.42,insideWood,-3.7,y,-4.4);for(let j=0;j<6;j++){const jm=houseBookMats[j%4];labPart(.15,.34,.16,jm,-5.15+j*.58,y+.22,-4.4);}}
+// Dining table, eight chairs, table runner and centrepiece.
+labPart(3.15,.17,1.65,insideWood,-.3,1.05,-1.65);labPart(2.95,.05,1.42,houseAccent,-.3,1.16,-1.65);
+for(const x of [-1.55,.95])for(const z of [-2.25,-1.05])labPart(.16,.92,.16,insideDark,x,.60,z);
+for(const x of [-1.3,-.3,.7])for(const z of [-2.85,-.45]){labPart(.72,.14,.72,insideFabric,x,.82,z);labPart(.14,.75,.14,insideDark,x,.46,z+.23);labPart(.68,.62,.12,insideWood,x,1.12,z-.28);}
+labPart(2.6,.025,.18,mat(0x9e5141),-.3,1.2,-1.65);
+// Living area: two-seat sofa, lounge chairs, coffee table, cushions and floor rug.
+labPart(3.0,.48,1.0,insideFabric,3.45,1.04,1.55);labPart(3.0,.95,.22,insideFabric,3.45,1.52,2.02);for(const x of [2.0,4.9]){labPart(.22,.7,1.05,insideWood,x,1.24,1.55);labPart(.7,.14,.75,insideCream,x,1.48,1.38);}
+for(const x of [2.7,3.6,4.2]){labPart(.68,.28,.48,insideCream,x,1.38,1.28);labPart(.06,.3,.06,houseAccent,x,1.55,1.05);}
+labPart(1.8,.24,1.15,insideWood,3.4,.88,-.15);for(const x of [2.65,4.15])for(const z of [-.55,.25])labPart(.12,.44,.12,insideDark,x,.62,z);
+labPart(4.9,.035,3.2,houseRug,2.0,.70,.45);for(let z=-.95;z<1.8;z+=.3)labPart(4.5,.018,.025,houseAccent,2.0,.73,z);
+for(const [x,z] of [[-.1,.2],[5.3,-.4]]){labPart(.92,.46,.92,insideFabric,x,1.0,z);labPart(.92,.68,.16,insideWood,x,1.28,z+.38);}
+// Bookcase and storage wall with repeated book spines.
+labPart(.42,2.4,2.8,insideWood,-6.0,1.95,.85);for(const y of [1.1,1.75,2.4]){labPart(.48,.09,2.82,insideDark,-5.72,y,.85);for(let j=0;j<9;j++)labPart(.12,.42,.16,houseBookMats[j%4],-5.72,y+.25,-.38+j*.3);}
+// Ground-floor bedroom / guest bed along rear east side.
+labPart(2.35,.28,2.1,insideWood,3.55,.86,-3.4);labPart(2.24,.2,1.98,insideCream,3.55,1.10,-3.4);labPart(2.18,.13,.62,insideFabric,3.55,1.25,-2.7);for(const x of [2.85,4.05])labPart(.8,.18,.56,mat(0xe4ddc9),x,1.25,-4.0);for(const x of [2.45,4.65])labPart(.16,.72,.16,insideDark,x,.52,-3.4);
+// Central feature stair from ground floor to second floor. Its landing and handrails
+// line up exactly with the navigation surface calculated below.
+const stairRun=HOUSE_STAIR_LOW_Z-HOUSE_STAIR_HIGH_Z,stairRise=HOUSE_FLOOR_2-HOUSE_FLOOR_1,stairAngle=Math.atan2(stairRise,stairRun);
+labPart(2.25,.18,stairRun+.5,insideDark,HOUSE_STAIR_X,(HOUSE_FLOOR_1+HOUSE_FLOOR_2)/2,(HOUSE_STAIR_LOW_Z+HOUSE_STAIR_HIGH_Z)/2,stairAngle);
+for(let i=0;i<28;i++){const q=(i+.5)/28;labPart(2.22,.13,.40,labPlank,HOUSE_STAIR_X,HOUSE_FLOOR_1+stairRise*q,HOUSE_STAIR_LOW_Z-stairRun*q);}
+for(const side of [-1,1]){const x=HOUSE_STAIR_X+side*1.08;labBeam(x,HOUSE_FLOOR_1+.72,HOUSE_STAIR_LOW_Z,x,HOUSE_FLOOR_2+.72,HOUSE_STAIR_HIGH_Z,.075,labTrim);for(let i=0;i<=9;i++){const q=i/9;labBeam(x,HOUSE_FLOOR_1+.15+stairRise*q,x*0+HOUSE_STAIR_LOW_Z-stairRun*q,x,HOUSE_FLOOR_1+.15+stairRise*q,HOUSE_STAIR_LOW_Z-stairRun*q,.035,labPlank);}}
+// Upper landing, bedroom wing and gallery rail.
+labPart(2.55,.20,1.35,labPlank,HOUSE_STAIR_X,HOUSE_FLOOR_2-.02,-2.05);
+// Upper floor living / study furnishings: two beds, bedside cabinets, desks and library.
+// Master bedroom, left wing.
+labPart(2.8,.3,2.25,insideWood,-3.85,4.12,-2.75);labPart(2.68,.18,2.12,insideCream,-3.85,4.36,-2.75);labPart(2.62,.14,.78,insideFabric,-3.85,4.52,-1.98);for(const x of [-4.55,-3.15])labPart(.82,.18,.58,mat(0xe5dfcf),x,4.53,-3.35);for(const x of [-5.1,-2.6]){labPart(.55,.72,.55,insideWood,x,4.25,-2.75);labPart(.58,.08,.58,houseAccent,x,4.64,-2.75);}
+// Second bedroom, middle wing.
+labPart(2.65,.3,2.15,insideWood,.05,4.12,-2.8);labPart(2.54,.18,2.02,insideCream,.05,4.36,-2.8);labPart(2.48,.13,.7,insideFabric,.05,4.52,-2.0);for(const x of [-.65,.75])labPart(.78,.18,.56,mat(0xe5dfcf),x,4.53,-3.35);for(const x of [-1.15,1.15])labPart(.55,.72,.55,insideWood,x,4.25,-2.8);
+// Study desk, desk chair, cabinets and a large bookcase.
+labPart(2.9,.16,1.0,insideWood,-3.8,4.85,.65);for(const x of [-5.0,-2.6])for(const z of [.28,1.02])labPart(.14,.82,.14,insideDark,x,4.42,z);labPart(1.5,.06,.65,insideCream,-3.8,4.97,.55);labPart(.55,.62,.55,insideFabric,-3.8,4.40,1.55);labPart(.62,.92,.15,insideWood,-3.8,4.72,1.83);
+labPart(.42,2.45,2.8,insideWood,6.0,5.18,.4);for(const y of [4.45,5.08,5.72]){labPart(.5,.09,2.78,insideDark,5.72,y,.4);for(let j=0;j<8;j++)labPart(.13,.42,.16,houseBookMats[(j+1)%4],5.72,y+.25,-.78+j*.32);}
+// Wardrobes, dresser and a reading nook on the upper east side.
+for(const x of [2.3,3.5]){labPart(.92,2.15,.72,insideWood,x,5.0,3.25);labPart(.04,1.95,.05,insideMetal,x,5.0,2.87);labPart(.09,.09,.09,houseAccent,x+.25,5.0,2.82);}
+labPart(2.2,.52,.72,insideFabric,1.3,4.45,.35);labPart(2.2,.85,.18,insideFabric,1.3,4.88,.68);for(const x of [.65,1.4,2.0])labPart(.58,.25,.48,insideCream,x,4.75,.32);
+// Interior doors, trim, paintings and warm ceiling fixtures.
+for(const [x,z] of [[-1.5,-.45],[1.6,-.45],[4.8,-.45]]){labPart(1.1,1.75,.08,labTrim,x,1.62,z);labPart(.9,1.55,.06,labPlank,x,1.62,z+.05);labPart(.08,.08,.08,houseAccent,x+.32,1.62,z+.12);}
+for(const [x,y,z] of [[-1.5,2.7,-4.9],[1.8,6.1,4.9],[-5.8,2.6,1.8]]){labPart(1.0,.72,.08,labTrim,x,y,z);labPart(.82,.54,.04,mat(0x788a7a),x,y,z+(z>0?.05:-.05));}
+// Entry door: hinged separately so it remains interactive while the rest of the house is instanced.
+const labDoor=new THREE.Group();labDoor.position.set(-.98,HOUSE_FLOOR_1,HOUSE_FRONT-.02);
+const labDoorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.92,2.55,.16),labPlank);labDoorPanel.position.set(.96,1.275,0);labDoorPanel.castShadow=!isLowEnd;labDoor.add(labDoorPanel);
+for(const yy of [.38,1.25,2.12]){const brace=new THREE.Mesh(new THREE.BoxGeometry(1.78,.085,.19),labTrim);brace.position.set(.96,yy,.11);labDoor.add(brace);}
+const labKnob=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),mat(0xd5b56b,.3));labKnob.position.set(1.72,1.3,.15);labDoor.add(labKnob);lab.add(labDoor);
+// Fireplace embers and two porch lanterns are the only dynamic house lights.
+if(!isLowEnd){const fireGlow=new THREE.PointLight(0xff8a42,.75,5);fireGlow.position.set(-5.1,1.55,-3.0);lab.add(fireGlow);for(const [x,z] of [[-5.65,4.78],[5.65,4.78]]){const light=new THREE.PointLight(0xffc77c,.42,4);light.position.set(x,2.8,z);lab.add(light);}}
+const porchBulbMat=new THREE.MeshStandardMaterial({color:0xffd28a,emissive:0xffa43a,emissiveIntensity:1.1});for(const x of [-5.65,5.65]){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),porchBulbMat);bulb.position.set(x,2.75,4.86);lab.add(bulb);}
+// Flush all repeated house pieces to a handful of draw calls.
+for(const [material,matrices] of houseBatchMap){const batch=new THREE.InstancedMesh(houseBoxGeometry,material,matrices.length);for(let i=0;i<matrices.length;i++)batch.setMatrixAt(i,matrices[i]);batch.instanceMatrix.setUsage(THREE.StaticDrawUsage);batch.instanceMatrix.needsUpdate=true;batch.castShadow=!isLowEnd;batch.receiveShadow=!isLowEnd;lab.add(batch);}
 
-// Detailed lived-in interior: floorboards, ceiling beams, fireplace, kitchen and furniture.
-const insideWood=mat(0x8b603d),insideDark=mat(0x493326),insideFabric=mat(0x657b68),insideCream=mat(0xd5c49b),insideMetal=mat(0x454b49);
-labPart(8.0,.08,6.0,mat(0x9a744d),0,.60,0);
-for(let z=-2.85;z<=2.86;z+=.42)labPart(7.95,.035,.035,insideDark,0,.655,z);
-for(const x of [-3.75,0,3.75])labPart(.12,.16,6.1,insideDark,x,3.0,0);
-for(const z of [-2.75,0,2.75])labPart(8.0,.14,.12,insideDark,0,3.0,z);
-
-// Fireplace and stone hearth on the left rear wall.
-labPart(2.05,.18,1.05,labStone,-2.55,.72,-2.45);
-labPart(1.45,1.8,.42,labStone,-2.55,1.62,-2.92);
-labPart(1.1,1.05,.12,insideDark,-2.55,1.25,-2.68);
-labPart(.95,.12,.18,labBrick,-2.55,.92,-2.58);
-const fireGlow=new THREE.PointLight(0xff8a42,1.15,7);fireGlow.position.set(-2.55,1.25,-2.2);lab.add(fireGlow);
-const flameMat=new THREE.MeshStandardMaterial({color:0xff9b42,emissive:0xff4b12,emissiveIntensity:1.8});
-for(let i=0;i<3;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.13,.48,7),flameMat);flame.position.set(-2.85+i*.28,1.15,-2.55);lab.add(flame);}
-for(let i=0;i<2;i++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.8,8),insideDark);log.rotation.z=Math.PI/2;log.position.set(-2.55, .93,-2.55);lab.add(log);}
-
-// Large dining table, chairs and a woven rug in the center.
-labPart(2.35,.16,1.3,insideWood,.2,.98,-.45);
-for(const x of [-.82,1.22])for(const z of [-.95,.05])labPart(.13,.82,.13,insideDark,x,.53,z);
-labPart(2.15,.055,1.1,mat(0x9d7650),.2,1.09,-.45);
-for(const x of [-.65,1.05]){labPart(.55,.12,.55,insideFabric,x,.72,-1.45);labPart(.12,.62,.12,insideDark,x,.42,-1.45);}
-const rug=new THREE.Mesh(new THREE.BoxGeometry(3.2,.025,2.1),mat(0x805044));rug.position.set(.35,.69,.95);lab.add(rug);
-for(let i=0;i<8;i++)labPart(3.0,.018,.018,mat(0xc39a70),.35,.71,.08+i*.24);
-
-// Sofa and two armchairs along the right side.
-labPart(2.25,.48,.82,insideFabric,2.55,.98,.8);
-labPart(2.25,.85,.22,insideFabric,2.55,1.38,1.1);
-for(const x of [1.48,3.62])labPart(.22,.62,.9,insideWood,x,1.12,.8);
-for(const x of [1.75,3.35])labPart(.7,.14,.62,insideCream,x,1.25,.65);
-for(const z of [-.55,2.05]){labPart(.85,.38,.78,insideFabric,3.25,.86,z);labPart(.85,.62,.18,insideWood,3.25,1.16,z+.3);}
-
-// Bed in the back-right corner with pillows and a folded blanket.
-labPart(2.15,.28,1.65,insideWood,2.55,.82,-2.05);
-labPart(2.05,.18,1.55,insideCream,2.55,1.03,-2.05);
-labPart(.72,.16,.5,mat(0xe4ddc9),2.08,1.16,-2.48);
-labPart(.72,.16,.5,mat(0xe4ddc9),2.98,1.16,-2.48);
-labPart(1.95,.12,.68,mat(0x657b68),2.55,1.16,-1.55);
-for(const x of [1.55,3.55])labPart(.14,.72,.14,insideDark,x,.55,-2.05);
-
-// Kitchen counter, cupboards, sink and shelves on the left wall.
-labPart(2.35,.82,.68,insideWood,-3.0,1.0,.25);
-labPart(2.48,.12,.78,insideCream,-3.0,1.47,.25);
-labPart(.82,.08,.52,insideMetal,-3.0,1.56,.22);
-labPart(.92,.08,.6,insideMetal,-3.0,1.57,.22);
-for(const x of [-3.75,-3.0,-2.25]){labPart(.62,.58,.08,labPlank,x,1.0,.62);labPart(.5,.06,.04,insideDark,x,1.0,.68);}
-for(const y of [1.95,2.48]){labPart(2.45,.1,.42,insideWood,-3.0,y,-1.45);for(let j=0;j<4;j++){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.28,10),mat([0x8d9d78,0xb58b55,0x7e9ca0,0x9b705d][j]));jar.position.set(-3.9+j*.6,y+.18,-1.45);lab.add(jar);}}
-labPart(.9,.12,.45,insideWood,-3.35,2.0,-2.1);
-for(let i=0;i<5;i++)labPart(.12,.28,.12,insideCream,-3.7+i*.18,2.2,-2.1);
-
-// Storage chest and small details.
-labPart(1.0,.65,.62,insideDark,-.65,.95,-2.35);
-labPart(1.05,.12,.68,insideWood,-.65,1.32,-2.35);
-labPart(.18,.12,.05,insideMetal,-.65,1.32,-1.99);
-for(const x of [-3.55,3.55]){const lantern=new THREE.PointLight(0xffc77c,.45,4);lantern.position.set(x,2.45,1.9);lab.add(lantern);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshStandardMaterial({color:0xffdf9c,emissive:0xffb34c,emissiveIntensity:1.4}));bulb.position.set(x,2.45,1.9);lab.add(bulb);}
-// Static house furniture interaction anchors.
+// Static furniture anchors include both floors. floorY is the actual walkable surface.
 const houseFurniture=[
- {kind:'chair',x:14.35,z:16.55,seatX:14.35,seatZ:16.18,rotation:Math.PI,seatY:.72},
- {kind:'chair',x:16.05,z:16.55,seatX:16.05,seatZ:16.18,rotation:Math.PI,seatY:.72},
- {kind:'sofa',x:17.55,z:18.8,seatX:17.18,seatZ:18.8,rotation:Math.PI/2,seatY:.72},
- {kind:'bed',x:17.55,z:15.95,seatX:17.55,seatZ:15.95,rotation:Math.PI,seatY:.72},
- {kind:'chair',x:11.75,z:18.25,seatX:11.75,seatZ:17.9,rotation:Math.PI/2,seatY:.72}
+ {kind:'sofa',x:18.45,z:19.55,seatX:18.45,seatZ:19.55,rotation:Math.PI/2,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'armchair',x:20.1,z:18.3,seatX:20.1,seatZ:18.65,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'chair',x:12.0,z:16.1,seatX:12.0,seatZ:16.45,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'chair',x:14.0,z:16.1,seatX:14.0,seatZ:16.45,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'bed',x:18.55,z:14.6,seatX:18.55,seatZ:14.6,rotation:Math.PI,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'bed',x:11.15,z:15.15,seatX:11.15,seatZ:15.15,rotation:Math.PI,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
+ {kind:'bed',x:15.05,z:15.1,seatX:15.05,seatZ:15.1,rotation:Math.PI,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
+ {kind:'chair',x:11.2,z:19.0,seatX:11.2,seatZ:19.35,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
+ {kind:'sofa',x:16.3,z:18.35,seatX:16.3,seatZ:18.35,rotation:Math.PI/2,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2}
 ];
 const houseFurnitureAimMeshes=[];
 const aimColliderMaterial=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
-for(const f of houseFurniture){
- const size=f.kind==='sofa'?[2.45,1.5,1.35]:f.kind==='bed'?[2.25,1.3,1.85]:[1.12,1.45,1.15];
- const hitbox=new THREE.Mesh(new THREE.BoxGeometry(...size),aimColliderMaterial);
- hitbox.position.set(f.x,heightAt(f.x,f.z)+size[1]*.58,f.z);hitbox.rotation.y=f.rotation;hitbox.userData.isAimCollider=true;
- island.add(hitbox);houseFurnitureAimMeshes.push({mesh:hitbox,furniture:f});
-}
-const houseChest={x:14.35,z:15.35,storage:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
-const chestMesh=new THREE.Group();chestMesh.position.set(houseChest.x,heightAt(houseChest.x,houseChest.z)+.62,houseChest.z);
-const chestBody=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.68),labTrim);chestBody.castShadow=true;chestMesh.add(chestBody);
-const chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.08,.18,.72),labPlank);chestLid.position.y=.43;chestLid.castShadow=true;chestMesh.add(chestLid);
-const chestLock=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,.08),labBrick);chestLock.position.set(0,.12,.37);chestMesh.add(chestLock);
-island.add(chestMesh);
-island.add(lab);
+for(const f of houseFurniture){const size=f.kind==='sofa'?[2.6,1.45,1.35]:f.kind==='bed'?[2.35,1.25,2.05]:[1.15,1.45,1.15];const hitbox=new THREE.Mesh(new THREE.BoxGeometry(...size),aimColliderMaterial);hitbox.position.set(f.x,f.floorY+size[1]*.58,f.z);hitbox.rotation.y=f.rotation;hitbox.userData.isAimCollider=true;island.add(hitbox);houseFurnitureAimMeshes.push({mesh:hitbox,furniture:f});}
+const houseChest={x:10.55,z:14.95,storage:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
+const chestMesh=new THREE.Group();chestMesh.position.set(houseChest.x,HOUSE_BASE_Y+HOUSE_FLOOR_1+.48,houseChest.z);
+const chestBody=new THREE.Mesh(new THREE.BoxGeometry(1.15,.72,.76),labTrim);chestBody.castShadow=!isLowEnd;chestMesh.add(chestBody);
+const chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.2,.18,.8),labPlank);chestLid.position.y=.43;chestLid.castShadow=!isLowEnd;chestMesh.add(chestLid);
+const chestLock=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,.08),labBrick);chestLock.position.set(0,.12,.42);chestMesh.add(chestLock);
+island.add(chestMesh);island.add(lab);
 
 // Three prominent wooden watchtowers, each with a full-height stairway rising directly from the ground.
 const watchTowers=[];
@@ -573,8 +589,8 @@ function makeWatchTower(site,index){
  box(4.08,.2,4.08,dark,0,deckY+2.62,0);box(4.62,.24,4.62,wood,0,deckY+2.84,0,0,Math.PI/4);
  if(!isLowEnd){const lantern=new THREE.PointLight(0xffc77a,.55,7);lantern.position.set(0,deckY+1.25,0);g.add(lantern);}
  // Stairs are long enough to meet the surrounding terrain instead of floating above it.
- const lowZ=27.0,highZ=1.95,len=lowZ-highZ,stairHalfWidth=1.36;
- const stairBaseY=heightAt(x,z+lowZ),stairBaseOffset=stairBaseY-baseY,rise=deckY-stairBaseOffset;
+ const lowZ=27.0,highZ=1.95,len=lowZ-highZ,stairHalfWidth=1.36,stairWalkHalf=1.06,deckSurfaceY=deckY+.16;
+ const stairBaseY=heightAt(x,z+lowZ),stairBaseOffset=stairBaseY-baseY,rise=deckSurfaceY-stairBaseOffset;
  const angle=Math.atan2(rise,len),stepCount=42;
  const ramp=new THREE.Mesh(new THREE.BoxGeometry(2.45,.18,len+.3),dark);ramp.position.set(0,(stairBaseOffset+deckY)/2,(lowZ+highZ)/2);ramp.rotation.x=angle;ramp.castShadow=!isLowEnd;ramp.receiveShadow=!isLowEnd;g.add(ramp);
  const stepGeo=new THREE.BoxGeometry(2.72,.16,.62),steps=new THREE.InstancedMesh(stepGeo,plank,stepCount),dummy=new THREE.Object3D();
@@ -586,7 +602,7 @@ function makeWatchTower(site,index){
  box(2.92,.18,1.15,plank,0,deckY-.02,highZ-.48);
  // Batch all wooden/metal frame parts into a handful of instanced draw calls.
  for(const [material,matrices] of boxBatches){const batch=new THREE.InstancedMesh(boxGeometry,material,matrices.length);for(let i=0;i<matrices.length;i++)batch.setMatrixAt(i,matrices[i]);batch.instanceMatrix.setUsage(THREE.StaticDrawUsage);batch.instanceMatrix.needsUpdate=true;batch.castShadow=!isLowEnd;batch.receiveShadow=!isLowEnd;g.add(batch);}
- island.add(g);Object.assign(site,{baseY,deckY,lowZ,highZ,stairHalfWidth,stairBaseY,group:g});watchTowers.push(site);monsterSafeZones.push({x,z,r:6.4,kind:'watchtower'});
+ island.add(g);Object.assign(site,{baseY,deckY,deckSurfaceY,lowZ,highZ,stairHalfWidth,stairWalkHalf,stairBaseY,group:g});watchTowers.push(site);monsterSafeZones.push({x,z,r:6.4,kind:'watchtower'});
 }towerSites.forEach((p,i)=>makeWatchTower({...p,index:i},i));
 
 const foamMat=new THREE.MeshBasicMaterial({color:0xc8eee6,transparent:true,opacity:.2,side:THREE.DoubleSide});
@@ -600,11 +616,24 @@ function addResource(id,type,x,z){if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<
 let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>78)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
 function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasSpear)eq.push('🔱 Копьё');if(hasTorch)eq.push(torchEquipped?'🔥 Факел в руке':'🔥 Факел в рюкзаке');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();}
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
-function save(){const data={x:player.position.x,z:player.position.z,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasTorch,torchEquipped,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
-function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;const sx=Number(d.x),sz=Number(d.z);if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>76)return false;player.position.set(sx,heightAt(sx,sz),sz);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
+function showDeathScreen(){
+ if(isDead)return;isDead=true;hp=0;resting=false;player.userData.pose='stand';
+ for(const k of Object.keys(keys))keys[k]=false;resetAllTouchControls?.();
+ if(buildOpen||selectedBuild)exitBuildMode();
+ for(const id of ['bagPanel','bookPanel','craftPanel','houseChestPanel']){const el=$(id)||document.getElementById(id);if(el){if(id==='houseChestPanel')el.remove();else el.style.display='none';}}
+ craftOpen=false;document.exitPointerLock?.();$('deathOverlay').style.display='flex';setStats();
+}
+function completeRespawn(x=0,z=8,floorY=heightAt(0,8)){
+ hp=MAX_HP;isDead=false;resting=false;player.userData.pose='stand';player.position.set(x,floorY,z);jumpV=0;grounded=true;
+ for(const k of Object.keys(keys))keys[k]=false;resetAllTouchControls?.();$('deathOverlay').style.display='none';setStats();cameraUpdate();toast('Ты вернулся на остров');
+}
+function respawnPlayer(){if(!isDead)return;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'respawn'}));return;}completeRespawn();}
+
+function save(){const data={x:player.position.x,z:player.position.z,playerY:player.position.y,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasTorch,torchEquipped,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
+function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;const sx=Number(d.x),sz=Number(d.z);if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>76)return false;player.position.set(sx,Number.isFinite(Number(d.playerY))?Number(d.playerY):getWalkSurfaceY(sx,sz,heightAt(sx,sz)),sz);Object.assign(inventory,d.inventory||{});const savedHp=Number(d.hp);hp=Number.isFinite(savedHp)?Math.max(0,Math.min(MAX_HP,savedHp)):MAX_HP;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
 const shelterDoors=[];
 // The fixed expedition outpost has a real interactive hinged door too.
-shelterDoors.push({hinge:labDoor,x:14.38,z:21.34,open:false,group:lab});
+shelterDoors.push({hinge:labDoor,x:HOUSE_X,z:HOUSE_Z+HOUSE_FRONT,open:false,group:lab});
 function clearBuildingSite(x,z,rx=7,rz=6){
  for(const [id,t] of treeMeshes){if(Math.abs(t.x-x)<rx+1.5&&Math.abs(t.z-z)<rz+1.5){island.remove(t.mesh);treeMeshes.delete(id);const i=obstacles.indexOf(t.obstacle);if(i>=0)obstacles.splice(i,1);}}
  for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){
@@ -810,14 +839,15 @@ $('closeBuild').onclick=exitBuildMode;
 $('buildExit').onclick=exitBuildMode;
 $('buildExit').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();exitBuildMode();},{passive:false});
 $('buildBtn').onclick=()=>{if(buildOpen||selectedBuild)exitBuildMode();else openBuild();};$('craftBtn').onclick=()=>toggleCraft();
-function nearResource(){let best=null,dist=2.8;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
-function nearbyFurniture(){let best=null,dist=2.6;for(const g of builtPieces.values()){if(!g.userData.furniture)continue;const d=Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z);if(d<dist){dist=d;best={position:g.position,rotation:g.rotation.y,userData:g.userData,source:g};}}for(const f of houseFurniture){const d=Math.hypot(player.position.x-f.x,player.position.z-f.z);if(d<dist){dist=d;best={position:new THREE.Vector3(f.seatX??f.x,heightAt(f.x,f.z)+(f.seatY||.72),f.seatZ??f.z),rotation:f.rotation,userData:{kind:f.kind,staticHouse:true,seatY:f.seatY||.72}};}}return best;}
-const aimRaycaster=new THREE.Raycaster();aimRaycaster.far=22;
+function nearResource(){let best=null,dist=RESOURCE_COLLECT_RANGE;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
+function nearbyFurniture(){let best=null,dist=2.6;for(const g of builtPieces.values()){if(!g.userData.furniture)continue;const d=Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z);if(d<dist){dist=d;best={position:g.position,rotation:g.rotation.y,userData:g.userData,source:g};}}for(const f of houseFurniture){const d=Math.hypot(player.position.x-f.x,player.position.z-f.z);if(d<dist){dist=d;best={position:new THREE.Vector3(f.seatX??f.x,(f.floorY??heightAt(f.x,f.z))+(f.seatY||.72),f.seatZ??f.z),rotation:f.rotation,userData:{kind:f.kind,staticHouse:true,seatY:f.seatY||.72}};}}return best;}
+const RESOURCE_COLLECT_RANGE=7.2,RESOURCE_AIM_CONE_COS=Math.cos(18*Math.PI/180);
+const aimRaycaster=new THREE.Raycaster();aimRaycaster.far=24;
 const aimCenter=new THREE.Vector2(0,0);
 function getAimedTarget(){
  cameraUpdate();aimRaycaster.setFromCamera(aimCenter,camera);
  const entries=[];
- for(const r of resources)if(r.visible&&r.userData.active)entries.push({root:r,type:'resource',data:r,range:4.2,x:r.userData.x,z:r.userData.z});
+ for(const r of resources)if(r.visible&&r.userData.active)entries.push({root:r,type:'resource',data:r,range:RESOURCE_COLLECT_RANGE,x:r.userData.x,z:r.userData.z});
  for(const [id,t] of treeMeshes)if(t.mesh?.visible)entries.push({root:t.mesh,type:'tree',data:{id,...t},range:4.5,x:t.x,z:t.z});
  for(const c of creatures)if(!c.dead&&c.mesh?.visible)entries.push({root:c.mesh,type:'animal',data:c,range:5.0,x:c.x,z:c.z});
  for(const g of builtPieces.values())if(g.userData.furniture)entries.push({root:g,type:'furniture',data:{kind:g.userData.kind,position:g.position,rotation:g.rotation.y,source:g},range:3.4,x:g.position.x,z:g.position.z});
@@ -830,12 +860,24 @@ function getAimedTarget(){
   const entry=entries.find(e=>{let o=hit.object;while(o){if(o===e.root)return true;o=o.parent;}return false;});
   if(!entry)continue;
   const playerDistance=Math.hypot(player.position.x-entry.x,player.position.z-entry.z);
-  if(playerDistance>entry.range)return null;
+  if(playerDistance>entry.range)continue;
   return {...entry,hitPoint:hit.point,distance:hit.distance,playerDistance};
  }
+ // Resource assist: within 7.2 m, the reticle accepts a broad 18-degree cone.
+ // This makes gathering reliable on touch screens without turning it into a global pickup.
+ let nearestResource=null,nearestResourceDistance=RESOURCE_COLLECT_RANGE;
+ const facingX=-Math.sin(yaw),facingZ=-Math.cos(yaw);
+ for(const e of entries){
+  if(e.type!=='resource')continue;
+  const dx=e.x-player.position.x,dz=e.z-player.position.z,d=Math.hypot(dx,dz);
+  if(d<.05||d>nearestResourceDistance)continue;
+  const facing=(dx*facingX+dz*facingZ)/d;
+  if(facing<RESOURCE_AIM_CONE_COS)continue;
+  nearestResourceDistance=d;nearestResource={...e,playerDistance:d,assisted:true};
+ }
+ if(nearestResource)return nearestResource;
  // Interaction assist: furniture can still be used when its cushions are partly hidden or the reticle misses by a little.
  let nearestFurniture=null,nearestDistance=3.15;
- const facingX=-Math.sin(yaw),facingZ=-Math.cos(yaw);
  for(const e of entries){
   if(e.type!=='furniture')continue;
   const dx=e.x-player.position.x,dz=e.z-player.position.z,d=Math.hypot(dx,dz);
@@ -887,7 +929,7 @@ function toggleAimedDoor(target){
 function sofaSeatCandidates(f){
  // The fixed lodge sofa is a wide, two-cushion sofa placed along the world's X axis.
  if(!f.position&&Number.isFinite(f.x)&&Number.isFinite(f.z)){
-  const cx=f.x,cz=f.z,y=heightAt(cx,cz)+1.30;
+  const cx=f.x,cz=f.z,y=(f.floorY??heightAt(cx,cz))+1.10;
   return [-.49,.49].map(offset=>({x:cx+offset,y,z:cz,rotation:f.rotation||0}));
  }
  // Player-built sofas use their own local X axis, rotated with the sofa object.
@@ -923,13 +965,9 @@ function useFurniture(target=getAimedTarget()){
    const front=new THREE.Vector3(0,0,.72).applyAxisAngle(new THREE.Vector3(0,1,0),rotation);
    x=f.position.x+front.x;z=f.position.z+front.z;
   }
-  // The fixed starter house has a raised floor; place the player on that floor, not below it.
-  floorY=heightAt(x,z);
-  if(Math.abs(x-15)<4.0&&Math.abs(z-18)<3.0)floorY+=.60;
-  else if(Math.abs(x-15)<4.5&&z>=21.0&&z<=23.7)floorY+=.48;
-  else for(const structure of structures){
-   if(Math.abs(x-structure.position.x)<5.7&&Math.abs(z-structure.position.z)<4.9){floorY=heightAt(structure.position.x,structure.position.z)+.58;break;}
-  }
+  // Furniture sits on the correct floor, including the upper storey.
+  floorY=f.floorY??getWalkSurfaceY(x,z,player.position.y);
+  if(!f.floorY)for(const structure of structures){if(Math.abs(x-structure.position.x)<5.7&&Math.abs(z-structure.position.z)<4.9){floorY=heightAt(structure.position.x,structure.position.z)+.58;break;}}
  }
  player.position.set(x,floorY,z);player.rotation.set(0,rotation,0);resting=true;player.userData.pose=(kind==='bed'||kind==='sofa')?'lie':'sit';
  keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=keys.Space=false;
@@ -941,7 +979,7 @@ function nearTree(){let best=null,dist=3.7;for(const [id,t] of treeMeshes){const
 function chopTree(target){const t=target?.type==='tree'?target.data:null;if(!t)return false;if(!hasAxe)return toast('Нужен топор: создай его в мастерской');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'chopTree',treeId:t.id}));return true;}playWoodSound();const live=treeMeshes.get(t.id);if(!live)return false;live.hp--;toast(live.hp>0?`Дерево повреждено · осталось ударов: ${live.hp}`:'Дерево срублено · +8 дерева');if(live.hp<=0){island.remove(live.mesh);treeMeshes.delete(t.id);const i=obstacles.indexOf(live.obstacle);if(i>=0)obstacles.splice(i,1);inventory.wood+=8;syncInventory();}return true;}
 function gather(target=getAimedTarget()){
  if(target?.type==='tree'){chopTree(target);return;}
- if(target?.type!=='resource')return toast('Наведи прицел точно на ресурс');
+ if(target?.type!=='resource')return toast('Наведи прицел на ресурс поблизости');
  const r=target.data,d=r.userData;
  if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}playGatherSound();
  d.active=false;d.respawnAt=Date.now()+90000;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);
@@ -952,7 +990,7 @@ function switchCamera(){third=!third;player.visible=third;$('cameraBtn').textCon
 $('cameraBtn').onclick=switchCamera;$('saveBtn').onclick=save;
 function togglePanel(id){const el=$(id),open=el.style.display!=='block';$('bagPanel').style.display='none';$('bookPanel').style.display='none';if(open){el.style.display='block';document.exitPointerLock?.();}else if(playing)renderer.domElement.requestPointerLock?.();}
 $('bagBtn').onclick=()=>{syncInventory();togglePanel('bagPanel');};$('bookBtn').onclick=()=>togglePanel('bookPanel');$('closeBag').onclick=()=>togglePanel('bagPanel');$('closeBook').onclick=()=>togglePanel('bookPanel');
-function setStats(){for(const [id,val] of [['hp',hp],['st',stamina],['food',hunger]]){$(id).style.width=Math.max(0,val)+'%';$(id+'Text').textContent=Math.round(val);}}
+function setStats(){for(const [id,val,max] of [['hp',hp,MAX_HP],['st',stamina,100],['food',hunger,100]]){$(id).style.width=(Math.max(0,Math.min(max,val))/max*100)+'%';$(id+'Text').textContent=id==='hp'?`${Math.round(val)}/${MAX_HP}`:Math.round(val);}}
 const remotePlayers=new Map();
 function updateOnlineBadge(count=1,connected=online){
  $('onlineBadge').textContent=(connected?'ОНЛАЙН':'ОФЛАЙН')+' · '+count+'/4';
@@ -970,9 +1008,10 @@ function updateRemotePlayers(list){
    const marker=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0x9fffd0}));
    marker.position.y=2.2;avatar.add(marker);scene.add(avatar);
    avatar.position.set(tx,heightAt(tx,tz),tz);avatar.rotation.y=ta;
-   entry={mesh:avatar,targetX:tx,targetZ:tz,targetAngle:ta,targetJump:Math.max(0,Number(p.jumpHeight)||0),moving:!!p.moving,running:!!p.running,resting:!!p.resting,gear:p.gear||null};remotePlayers.set(p.id,entry);
+   avatar.position.set(tx,Number.isFinite(Number(p.floorY))?Number(p.floorY):getWalkSurfaceY(tx,tz,heightAt(tx,tz)),tz);
+   entry={mesh:avatar,targetX:tx,targetZ:tz,targetFloorY:Number.isFinite(Number(p.floorY))?Number(p.floorY):getWalkSurfaceY(tx,tz,heightAt(tx,tz)),targetAngle:ta,targetJump:Math.max(0,Number(p.jumpHeight)||0),moving:!!p.moving,running:!!p.running,resting:!!p.resting,gear:p.gear||null};remotePlayers.set(p.id,entry);
   }else{
-   entry.targetX=tx;entry.targetZ=tz;entry.targetAngle=ta;entry.targetJump=Math.max(0,Number(p.jumpHeight)||0);entry.moving=!!p.moving;entry.running=!!p.running;entry.resting=!!p.resting;
+   entry.targetX=tx;entry.targetZ=tz;entry.targetFloorY=Number.isFinite(Number(p.floorY))?Number(p.floorY):getWalkSurfaceY(tx,tz,m.position.y);entry.targetAngle=ta;entry.targetJump=Math.max(0,Number(p.jumpHeight)||0);entry.moving=!!p.moving;entry.running=!!p.running;entry.resting=!!p.resting;
   }
   if(p.gear){entry.gear=p.gear;applyEquipment(entry.mesh,p.gear);}
  }
@@ -1028,7 +1067,7 @@ function connect(){
  const url=(location.protocol==='https:'?'wss://':'ws://')+location.host;
  try{
   ws=new WebSocket(url);
-  ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:'Путник',x:player.position.x,y:player.position.z}));
+  ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:'Путник',x:player.position.x,y:player.position.z,floorY:getWalkSurfaceY(player.position.x,player.position.z,player.position.y),hp}));
   ws.onmessage=e=>{
    const m=JSON.parse(e.data);
    if(m.type==='welcome'){
@@ -1042,6 +1081,7 @@ function connect(){
     toast('Подключено к общему миру · '+(m.players||[]).length+'/4');
    }
    if(m.type==='state'){
+    const self=(m.players||[]).find(p=>p.id===playerId);if(self){if(Number.isFinite(Number(self.hp)))hp=Math.max(0,Math.min(MAX_HP,Number(self.hp)));if(self.dead||hp<=0)showDeathScreen();setStats();}
     if(m.weather)serverWeather=m.weather;syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
     for(const n of m.nodes){
      const r=resourceMeshes.get(n.id);
@@ -1056,8 +1096,9 @@ function connect(){
     updateRemotePlayers(m.players||[]);
    }
    if(m.type==='inventory')setServerInventory(m.inventory,m.gear);if(m.type==='gathered')playGatherSound();if(m.type==='treeHit'){playWoodSound();toast('Удар по дереву · осталось ударов: '+m.hp);}if(m.type==='treeChopped'){playWoodSound();const live=treeMeshes.get(m.treeId);if(live){island.remove(live.mesh);treeMeshes.delete(m.treeId);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
-   if(m.type==='damage'){playCombatSound(true);const dealt=Number(m.amount)||0;hp=Number.isFinite(m.hp)?Math.max(0,Math.min(100,m.hp)):Math.max(0,hp-dealt);setStats();const attacker=m.attackerName||'Неизвестный монстр';toast(attacker+' атаковал тебя! −'+dealt+' HP'+(Number(m.rawAmount)>dealt?' (экипировка смягчила удар)':''));}
+   if(m.type==='damage'){playCombatSound(true);const dealt=Number(m.amount)||0;hp=Number.isFinite(m.hp)?Math.max(0,Math.min(MAX_HP,m.hp)):Math.max(0,hp-dealt);setStats();const attacker=m.attackerName||'Неизвестный монстр';toast(attacker+' атаковал тебя! −'+dealt+' HP'+(Number(m.rawAmount)>dealt?' (экипировка смягчила удар)':''));if(m.dead||hp<=0)showDeathScreen();}
    if(m.type==='gathered')toast('Ресурс добавлен в общий инвентарь');
+   if(m.type==='respawn'){completeRespawn(Number(m.x)||0,Number(m.y)||8,Number.isFinite(Number(m.floorY))?Number(m.floorY):heightAt(0,8));}
    if(m.type==='error')toast(m.message);
   };
   ws.onclose=()=>{
@@ -1069,8 +1110,8 @@ function connect(){
  }catch{updateOnlineBadge(1,false);}
 }
 function start(){initHorrorAudio();playing=true;cachedAimTarget=null;aimUpdateTimer=0;cameraUpdate();renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});document.body.classList.add('gamePlaying');$('menu').style.display='none';if(location.protocol!=='file:')connect();if(isMobile){const fs=document.documentElement.requestFullscreen?.();if(fs)fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}renderer.render(scene,camera);}
-$('startBtn').onclick=start;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
-window.addEventListener('keydown',e=>{if(!playing)return;if(resting&&['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code)){resting=false;player.userData.pose='stand';}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyM'&&!e.repeat){audioMuted=!audioMuted;if(gameMasterGain)gameMasterGain.gain.setTargetAtTime(audioMuted?0:.68,horrorAudio?.currentTime||0,.08);if(window.kromkaAmbient&&horrorAudio)window.kromkaAmbient.gain.gain.setTargetAtTime(audioMuted?0:.026,horrorAudio.currentTime,.08);toast(audioMuted?'Звук выключен':'Звук включён');}if(e.code==='KeyV')switchCamera();if(e.code==='KeyT'&&playing){if(!hasTorch)toast('Сначала создай факел в мастерской');else if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'toggleTorch'}));}else{torchEquipped=!torchEquipped;player.userData.carriedTorch.visible=torchEquipped;syncInventory();toast(torchEquipped?'Факел взят в руку':'Факел убран');}}if(e.code==='KeyE'&&playing)performUseAction();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing){if(buildOpen||selectedBuild)exitBuildMode();else openBuild();}if(e.code==='KeyX'&&playing&&(buildOpen||selectedBuild))exitBuildMode();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){if(selectedBuild||buildOpen)exitBuildMode();$('bagPanel').style.display='none';$('bookPanel').style.display='none';$('craftPanel').style.display='none';craftOpen=false;document.getElementById('houseChestPanel')?.remove();document.exitPointerLock?.();}});
+$('respawnBtn').onclick=respawnPlayer;$('startBtn').onclick=start;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
+window.addEventListener('keydown',e=>{if(!playing)return;if(resting&&['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code)){resting=false;player.userData.pose='stand';}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyM'&&!e.repeat){audioMuted=!audioMuted;if(gameMasterGain)gameMasterGain.gain.setTargetAtTime(audioMuted?0:.68,horrorAudio?.currentTime||0,.08);if(window.kromkaAmbient&&horrorAudio)window.kromkaAmbient.gain.gain.setTargetAtTime(audioMuted?0:.026,horrorAudio.currentTime,.08);toast(audioMuted?'Звук выключен':'Звук включён');}if(isDead){if(e.code==='Escape')e.preventDefault();return;}if(e.code==='KeyV')switchCamera();if(e.code==='KeyT'&&playing){if(!hasTorch)toast('Сначала создай факел в мастерской');else if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'toggleTorch'}));}else{torchEquipped=!torchEquipped;player.userData.carriedTorch.visible=torchEquipped;syncInventory();toast(torchEquipped?'Факел взят в руку':'Факел убран');}}if(e.code==='KeyE'&&playing)performUseAction();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing){if(buildOpen||selectedBuild)exitBuildMode();else openBuild();}if(e.code==='KeyX'&&playing&&(buildOpen||selectedBuild))exitBuildMode();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){if(selectedBuild||buildOpen)exitBuildMode();$('bagPanel').style.display='none';$('bookPanel').style.display='none';$('craftPanel').style.display='none';craftOpen=false;document.getElementById('houseChestPanel')?.remove();document.exitPointerLock?.();}});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});window.addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(!playing)return;renderer.domElement.focus({preventScroll:true});if(!isMobile&&!document.pointerLockElement){try{const result=renderer.domElement.requestPointerLock?.();if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(_){}}});
 document.addEventListener('pointerlockchange',()=>locked=!!document.pointerLockElement);
@@ -1167,7 +1208,29 @@ $('touchBag')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)
 $('touchBook')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)togglePanel('bookPanel');});
 $('touchCamera')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)switchCamera();});
 $('touchSave')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)save();});
+function getWalkSurfaceY(x,z,referenceY=heightAt(x,z)){
+ let floor=heightAt(x,z);
+ // Watchtower stairs and decks: remote avatars and local movement share this exact surface.
+ for(const tw of watchTowers){
+  const tx=x-tw.x,tz=z-tw.z,low=tw.lowZ??27,high=tw.highZ??1.95,half=tw.stairWalkHalf??1.06;
+  if(tz>=high-.32&&tz<=low+.32&&Math.abs(tx)<=half){const q=Math.max(0,Math.min(1,(low-tz)/(low-high)));const bottom=tw.stairBaseY??heightAt(tw.x,tw.z+low);return bottom+q*((tw.baseY+(tw.deckSurfaceY??(tw.deckY+.16)))-bottom);}
+  if(Math.abs(tx)<=1.82&&Math.abs(tz)<=1.82)return tw.baseY+(tw.deckSurfaceY??(tw.deckY+.16));
+ }
+ const hx=x-HOUSE_X,hz=z-HOUSE_Z,lower=HOUSE_BASE_Y+HOUSE_FLOOR_1,upper=HOUSE_BASE_Y+HOUSE_FLOOR_2;
+ // Covered entry steps, veranda and the continuous main floor.
+ if(Math.abs(hx)<=1.22&&hz>=7.48&&hz<=9.78){const q=Math.max(0,Math.min(1,(9.78-hz)/(9.78-7.48)));return heightAt(HOUSE_X,HOUSE_Z+9.78)+q*(lower-heightAt(HOUSE_X,HOUSE_Z+9.78));}
+ if(Math.abs(hx)<=6.78&&hz>=5.0&&hz<=7.65)return lower;
+ if(Math.abs(hx)<=6.35&&hz>=HOUSE_BACK+.12&&hz<=HOUSE_FRONT-.12){
+  // The stair flight is evaluated first and remains continuous in both directions.
+  if(Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.10&&hz>=HOUSE_STAIR_HIGH_Z-.25&&hz<=HOUSE_STAIR_LOW_Z+.25){const q=Math.max(0,Math.min(1,(HOUSE_STAIR_LOW_Z-hz)/(HOUSE_STAIR_LOW_Z-HOUSE_STAIR_HIGH_Z)));return lower+q*(upper-lower);}
+  // Keep the avatar on whichever storey they are actually standing on across the full footprint.
+  if(referenceY>lower+1.12)return upper;
+  return lower;
+ }
+ return floor;
+}
 function move(dt){
+ if(isDead)return;
  const oldX=player.position.x,oldZ=player.position.z;
  let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
  // Merge keyboard and analog stick input. The stick's positive Y points down,
@@ -1219,61 +1282,67 @@ function move(dt){
  if(radius>76){let lo=0,hi=1;for(let i=0;i<12;i++){const q=(lo+hi)*.5;if(Math.hypot(baseX+(nx-baseX)*q,baseZ+(nz-baseZ)*q)<=76)lo=q;else hi=q;}nx=baseX+(nx-baseX)*lo;nz=baseZ+(nz-baseZ)*lo;}
 
  const crossed=(a,b,line)=>(a<line&&b>=line)||(a>line&&b<=line);
- // Starter lodge walls. Only block movement across the actual wall planes.
- // The central opening is passable only while the hinged door is open.
- const localOldX=oldX-15,localNewX=nx-15,localOldZ=oldZ-18,localNewZ=nz-18;
- const doorOpen=!!shelterDoors[0]?.open;
- if(crossed(oldZ,nz,21.22)&&Math.abs(localNewX)<4.2){
-  const inDoorway=Math.abs(localNewX)<=1.32;
-  if(!inDoorway||!doorOpen)nz=oldZ;
- }
- // Side and rear walls; the veranda is deliberately not included in these wall planes.
- if(crossed(oldX,nx,10.88)&&oldZ>14.72&&oldZ<21.28)nx=oldX;
- if(crossed(oldX,nx,19.12)&&oldZ>14.72&&oldZ<21.28)nx=oldX;
- if(crossed(oldZ,nz,14.78)&&Math.abs(localNewX)<4.2)nz=oldZ;
- // If the player starts in a wall because of an old save, keep the last side rather than ejecting them.
- if(Math.abs(nx-10.88)<.12&&nz>14.72&&nz<21.28)nx=oldX;
- if(Math.abs(nx-19.12)<.12&&nz>14.72&&nz<21.28)nx=oldX;
- if(Math.abs(nz-14.78)<.12&&Math.abs(nx-15)<4.2)nz=oldZ;
-
- // Raised veranda rails: block at the rail plane; never snap the avatar to the house or outside.
- const oldHx=oldX-15,oldHz=oldZ-18,newHx=nx-15,newHz=nz-18;
- const onPorchBand=(z)=>z>=3.15&&z<=5.72;
- const nearStarterPorch=Math.abs(oldHx)<4.7&&Math.abs(newHx)<4.7;
- if(nearStarterPorch&&onPorchBand(newHz)&&crossed(oldX,nx,10.92)&&oldHx>-4.12)nx=oldX;
- if(nearStarterPorch&&onPorchBand(newHz)&&crossed(oldX,nx,19.08)&&oldHx<4.12)nx=oldX;
- // This rail belongs only to the starter veranda. Never apply its Z coordinate to the whole island.
- if(nearStarterPorch&&crossed(oldZ,nz,23.57)&&Math.abs(newHx)>1.72)nz=oldZ;
-
- // Three tower stairways and platforms. The same movement sweep handles their rails,
- // while height is interpolated along the ramp and kept flat on each landing.
  let floor=heightAt(nx,nz);
+ // Watchtower stair rails and platform guardrails are real movement limits.
  for(const tw of watchTowers){
   const tx=nx-tw.x,tz=nz-tw.z,oldTx=oldX-tw.x,oldTz=oldZ-tw.z;
-  const low=tw.lowZ??19.0,high=tw.highZ??1.95;
-  const inStairZ=tz>high-.35&&tz<low+.35;
-  if(inStairZ){
-   // Rail clearance applies across the whole stair corridor, including attempts to enter from the side.
-   const stairHalf=tw.stairHalfWidth??1.36;
-   if(Math.abs(tx)>stairHalf&&crossed(oldX,nx,tw.x+Math.sign(tx)*stairHalf))nx=oldX;
-   if(Math.abs(tx)<stairHalf-.08){const q=Math.max(0,Math.min(1,(low-tz)/(low-high)));const stairBottom=tw.stairBaseY??heightAt(tw.x,tw.z+low);floor=stairBottom+q*((tw.baseY+tw.deckY)-stairBottom);}
+  const low=tw.lowZ??27,high=tw.highZ??1.95,walkHalf=tw.stairWalkHalf??1.06;
+  const inSpan=(q)=>q>=high-.38&&q<=low+.38;
+  // Once on the staircase, keep the capsule inside the side rails for the whole climb.
+  if(inSpan(oldTz)&&Math.abs(oldTx)<=walkHalf+.18&&inSpan(tz)){
+   if(Math.abs(tx)>walkHalf)nx=oldX;
   }
-  const onDeck=Math.abs(tx)<1.94&&Math.abs(tz)<1.94;
-  if(onDeck){
-   floor=tw.baseY+tw.deckY;
-   if(crossed(oldX,nx,tw.x-1.88)||crossed(oldX,nx,tw.x+1.88))nx=oldX;
-   if(crossed(oldZ,nz,tw.z-1.88))nz=oldZ;
-   if(crossed(oldZ,nz,tw.z+1.88)&&Math.abs(tx)>1.42)nz=oldZ;
+  // Prevent entering the stair ramp from outside the guardrails at an arbitrary height.
+  if(inSpan(tz)&&Math.abs(tx)<=walkHalf&&Math.abs(oldTx)>walkHalf+.18&&inSpan(oldTz))nx=oldX;
+  const stairNow=inSpan(tz)&&Math.abs(nx-tw.x)<=walkHalf+.02;
+  if(stairNow){
+   const q=Math.max(0,Math.min(1,(low-tz)/(low-high))),bottom=tw.stairBaseY??heightAt(tw.x,tw.z+low);
+   floor=bottom+q*((tw.baseY+(tw.deckSurfaceY??tw.deckY+.16))-bottom);
+  }
+  // Deck edges: block all three closed sides; the centre of the front edge is the stair entrance.
+  const deckHalf=1.82,oldDeck=Math.abs(oldTx)<=deckHalf&&Math.abs(oldTz)<=deckHalf,newDeck=Math.abs(nx-tw.x)<=deckHalf&&Math.abs(nz-tw.z)<=deckHalf;
+  if(oldDeck||newDeck){
+   if(crossed(oldX,nx,tw.x-deckHalf)||crossed(oldX,nx,tw.x+deckHalf))nx=oldX;
+   if(crossed(oldZ,nz,tw.z-deckHalf))nz=oldZ;
+   if(crossed(oldZ,nz,tw.z+deckHalf)&&Math.abs(nx-tw.x)>1.18)nz=oldZ;
+   if(Math.abs(nx-tw.x)<=deckHalf&&Math.abs(nz-tw.z)<=deckHalf)floor=tw.baseY+(tw.deckSurfaceY??tw.deckY+.16);
   }
  }
-
- // Main house floor and the five-step exit remain at known continuous heights.
- const hx=nx-15,hz=nz-18,houseBase=heightAt(15,18),houseFloor=houseBase+.60;
- if(Math.abs(hx)<4.08&&hz>=-3.25&&hz<=5.62)floor=houseFloor;
- if(Math.abs(hx)<1.72&&hz>5.42&&hz<8.05){
-  const q=Math.max(0,Math.min(1,(8.05-hz)/(8.05-5.42)));
-  const stairGround=heightAt(15,25.95);floor=stairGround+q*(houseFloor-stairGround);
+ // Main lodge exterior: one consistent set of collision planes matching the two-storey model.
+ const hx=nx-HOUSE_X,hz=nz-HOUSE_Z,oldHx=oldX-HOUSE_X,oldHz=oldZ-HOUSE_Z;
+ const frontWorld=HOUSE_Z+HOUSE_FRONT,rearWorld=HOUSE_Z+HOUSE_BACK,leftWorld=HOUSE_X-HOUSE_HALF_W,rightWorld=HOUSE_X+HOUSE_HALF_W;
+ const houseDoorOpen=!!shelterDoors.find(d=>d.group===lab)?.open;
+ const playerRadius=.42;
+ // Stop the capsule while it is still on the matching floor surface.
+ if(Math.abs(hx)<HOUSE_HALF_W&&!houseDoorOpen){
+  if(oldZ<frontWorld&&nz>=frontWorld-playerRadius)nz=oldZ;       // inside -> closed front door
+  else if(oldZ>frontWorld&&nz<=frontWorld+playerRadius)nz=oldZ;  // porch -> closed front door
  }
+ if(Math.abs(hx)<HOUSE_HALF_W){
+  if(oldZ>rearWorld&&nz<=rearWorld+playerRadius)nz=oldZ;
+  else if(oldZ<rearWorld&&nz>=rearWorld-playerRadius)nz=oldZ;
+ }
+ if(hz>=HOUSE_BACK&&hz<=HOUSE_FRONT){
+  if(oldX>leftWorld&&nx<=leftWorld+playerRadius)nx=oldX;
+  else if(oldX<leftWorld&&nx>=leftWorld-playerRadius)nx=oldX;
+  if(oldX<rightWorld&&nx>=rightWorld-playerRadius)nx=oldX;
+  else if(oldX>rightWorld&&nx<=rightWorld+playerRadius)nx=oldX;
+ }
+ // Veranda side/front rails leave one broad staircase opening in the middle.
+ if(Math.abs(hx)<=HOUSE_HALF_W+.24&&hz>=5.0&&hz<=7.75){
+  if(crossed(oldX,nx,HOUSE_X-6.72)||crossed(oldX,nx,HOUSE_X+6.72))nx=oldX;
+  if(crossed(oldZ,nz,HOUSE_Z+7.62)&&Math.abs(hx)>1.18)nz=oldZ;
+ }
+ // Upper stairwell guardrail: only the central stair flight is open.
+ const upperLevel=player.position.y>HOUSE_BASE_Y+HOUSE_FLOOR_1+1.15;
+ const stairWellBand=hz>=HOUSE_STAIR_HIGH_Z-.28&&hz<=HOUSE_STAIR_LOW_Z+.28;
+ if(upperLevel&&Math.abs(hx)<=HOUSE_HALF_W+.24&&stairWellBand){
+  const inStairs=Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.04;
+  const oldInStairs=Math.abs(oldHx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.04;
+  if(!inStairs&&oldInStairs){nx=oldX;nz=oldZ;}
+  else if(!inStairs&&Math.abs(oldHz-HOUSE_STAIR_HIGH_Z)<.45){nx=oldX;nz=oldZ;}
+ }
+ floor=getWalkSurfaceY(nx,nz,player.position.y);
  // Other player-built cabins use their actual floor footprint (not a wide trigger zone).
  for(const structure of structures){
   const sx=nx-structure.position.x,sz=nz-structure.position.z;
@@ -1289,7 +1358,7 @@ function move(dt){
  if(player.position.y<=floor){if(!grounded)playLandSound();player.position.y=floor;jumpV=0;grounded=true;}
  // Invalid legacy coordinates are recovered to the last known ground point, never teleported to the house.
  if(!Number.isFinite(player.position.y)||player.position.y<floor-12||player.position.y>floor+18){player.position.set(oldX,floor,oldZ);jumpV=0;grounded=true;}
- hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<100)hp=Math.min(100,hp+.04*dt);
+ hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<MAX_HP)hp=Math.min(MAX_HP,hp+2.0*dt);
 }
 function cameraUpdate(){player.visible=third;const torch=player.userData.carriedTorch;if(third){if(torch&&torch.parent!==player){torch.parent?.remove(torch);player.add(torch);}if(torch)torch.position.set(.58,1.22,.24);const target=player.position.clone();const offset=new THREE.Vector3(Math.sin(yaw)*cameraDistance,3.3+pitch*2,Math.cos(yaw)*cameraDistance);camera.position.copy(target).add(offset);camera.fov=baseCameraFov;camera.updateProjectionMatrix();camera.lookAt(target.x,target.y+1.25,target.z);}else{if(torch&&torch.parent!==camera){torch.parent?.remove(torch);camera.add(torch);}if(torch){torch.position.set(.42,-.42,-.76);torch.rotation.set(.16,0,-.14);}camera.position.set(player.position.x-Math.sin(yaw)*.12,player.position.y+1.72,player.position.z-Math.cos(yaw)*.12);const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir));}}
 
@@ -1430,6 +1499,7 @@ function makeDeer(x,z){
 }
 for(let i=0;i<4;i++){const a=rand()*Math.PI*2,r=9+rand()*17;makeDeer(Math.cos(a)*r,Math.sin(a)*r);}
 function updateCreatures(dt){
+ if(isDead)return;
  let nearestHostile=null,hostileD=999;
  if(online){
   for(const c of creatures){if(c.dead||c.passive)continue;const d=Math.hypot(player.position.x-c.x,player.position.z-c.z);if(d<hostileD){hostileD=d;nearestHostile=c;}}
@@ -1483,7 +1553,7 @@ function attack(target=getAimedTarget()){
 function toggleCraft(){craftOpen=!craftOpen;$('craftPanel').style.display=craftOpen?'block':'none';if(craftOpen)document.exitPointerLock?.();}
 function spend(cost){for(const [k,v] of Object.entries(cost)){if(inventory[k]<v){toast('Недостаточно ресурсов');return false;}}for(const [k,v] of Object.entries(cost))inventory[k]-=v;syncInventory();return true;}
 $('craftKnife').onclick=()=>{if(hasKnife)return toast('Каменный нож уже создан');if(spend({stone:3,fiber:2})){hasKnife=true;$('task').textContent='Каменный нож готов. Исследуй лес и остерегайся красноглазых существ.';toast('Каменный нож создан: урон увеличен');}};
-$('craftBandage').onclick=()=>{if(spend({fiber:2,berries:2})){hp=Math.min(100,hp+35);setStats();toast('Повязка использована: +35 здоровья');}};
+$('craftBandage').onclick=()=>{if(spend({fiber:2,berries:2})){hp=Math.min(MAX_HP,hp+55);setStats();toast('Повязка использована: +35 здоровья');}};
 $('craftFood').onclick=()=>{if(spend({berries:3})){hunger=Math.min(100,hunger+30);setStats();toast('Полевой паёк съеден');}};
 $('craftAxe').onclick=()=>{if(hasAxe)return toast('Усиленный топор уже создан');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'axe'}));return;}if(spend({wood:4,stone:2})){hasAxe=true;syncInventory();toast('Усиленный топор создан: теперь можно рубить деревья');}};
 $('craftSpear').onclick=()=>{if(hasSpear)return toast('Копьё уже создано');if(spend({wood:3,fiber:2,stone:1})){hasSpear=true;toast('Копьё создано: урон увеличен');}};
@@ -1671,10 +1741,10 @@ function updateLocalFogScreams(dt){
 }
 
 const clock=new THREE.Clock();let netTimer=0,waterUpdateTimer=0,aimUpdateTimer=0,statsUpdateTimer=0,buildUpdateTimer=0,cachedAimTarget=null,frameAccumulator=0;
-function animate(){requestAnimationFrame(animate);frameAccumulator+=Math.min(clock.getDelta(),.1);const frameStep=isMobile?1/30:0;if(frameStep&&frameAccumulator<frameStep)return;const dt=Math.min(frameAccumulator,.05);frameAccumulator=0;const t=clock.elapsedTime;
+function animate(){requestAnimationFrame(animate);frameAccumulator+=Math.min(clock.getDelta(),.12);const frameStep=isMobile?1/30:0;if(frameStep&&frameAccumulator<frameStep)return;const dt=Math.min(frameAccumulator,.05);frameAccumulator=0;const t=clock.elapsedTime;
 if(!isLowEnd){waterUpdateTimer+=dt;if(waterUpdateTimer>=.08){waterUpdateTimer=0;for(let i=0;i<waterPos.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2];waterPos.array[i*3+1]=waterBase[i*3+1]+Math.sin(x*.11+t*.7)*.055+Math.cos(z*.14+t*.55)*.045;}waterPos.needsUpdate=true;}}
 if(!isMobile){clouds.children.forEach(c=>{c.position.x+=dt*.16;if(c.position.x>90)c.position.x=-90;});motes.material.opacity=.35+Math.sin(t*1.4)*.12;foam.material.opacity=.14+Math.sin(t*.8)*.05;}
-if(playing){const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;move(dt);const walked=Math.hypot(player.position.x-beforeMoveX,player.position.z-beforeMoveZ);if(grounded&&walked>.012){footstepTimer-=dt;if(footstepTimer<=0){const runningNow=!!keys.ShiftLeft&&stamina>.5;playFootstep(runningNow,player.position.x,player.position.z);footstepTimer=runningNow?.31:.46;}}else footstepTimer=Math.min(footstepTimer,.06);updateAmbientAudio(dt);updateWildlifeAudio(dt);if(!online){for(const r of resources){if(!r.userData.active&&r.userData.respawnAt&&Date.now()>=r.userData.respawnAt){r.userData.active=true;r.userData.respawnAt=0;r.visible=true;}}}
+if(playing){if(!online&&hp<=0)showDeathScreen();const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;move(dt);const walked=Math.hypot(player.position.x-beforeMoveX,player.position.z-beforeMoveZ);if(grounded&&walked>.012){footstepTimer-=dt;if(footstepTimer<=0){const runningNow=!!keys.ShiftLeft&&stamina>.5;playFootstep(runningNow,player.position.x,player.position.z);footstepTimer=runningNow?.31:.46;}}else footstepTimer=Math.min(footstepTimer,.06);updateAmbientAudio(dt);updateWildlifeAudio(dt);if(!online){for(const r of resources){if(!r.userData.active&&r.userData.respawnAt&&Date.now()>=r.userData.respawnAt){r.userData.active=true;r.userData.respawnAt=0;r.visible=true;}}}
  const pose=player.userData.pose||'stand';
  if(pose!=='stand'){
   const lie=pose==='lie',torso=player.userData.torso,head=player.userData.head;
@@ -1694,7 +1764,7 @@ if(playing){const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;mo
  const moving=(pose==='stand')&&!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),swing=moving?Math.sin(performance.now()*(keys.ShiftLeft?.018:.012))*(keys.ShiftLeft?.72:.5):0;
  if(pose==='stand'){if(!grounded){player.userData.leftArm.rotation.x=-.85;player.userData.rightArm.rotation.x=-.85;}else if(!moving&&player.userData.leftArm){player.userData.leftArm.rotation.x=Math.sin(t*1.4)*.035;player.userData.rightArm.rotation.x=-Math.sin(t*1.4)*.035;}if(player.userData.leftArm){player.userData.leftArm.rotation.x=swing;player.userData.rightArm.rotation.x=-swing;player.userData.leftLeg.rotation.x=-swing;player.userData.rightLeg.rotation.x=swing;}}
  if(player.userData.weapon)player.userData.weapon.visible=!!hasSpear;
- updateCreatures(dt);updateLocalFogScreams(dt);attackCooldown=Math.max(0,attackCooldown-dt);if(!online)day+=dt*.018;updateWeather(dt);updateDamageVignette(dt,t);if(player.userData.torchLight){const lit=hasTorch&&torchEquipped;player.userData.carriedTorch.visible=lit;player.userData.torchLight.intensity=lit?2.15+Math.sin(t*17)*.22:0;player.userData.torchFlame.rotation.z=Math.sin(t*13)*.08;player.userData.torchFlame.scale.set(1+Math.sin(t*19)*.08,1+Math.sin(t*15)*.11,1);}if(selectedBuild){buildUpdateTimer+=dt;if(buildUpdateTimer>.10){buildUpdateTimer=0;updateBuildPreview();}}netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}aimUpdateTimer+=dt;statsUpdateTimer+=dt;if(aimUpdateTimer>.10){aimUpdateTimer=0;cachedAimTarget=getAimedTarget();}if(statsUpdateTimer>.10){statsUpdateTimer=0;setStats();}const aimed=cachedAimTarget;let promptText='';if(aimed?.type==='chest')promptText='[E] Открыть сундук';else if(aimed?.type==='door')promptText=aimed.data.open?'[E] Закрыть дверь':'[E] Открыть дверь';else if(aimed?.type==='furniture'){if(aimed.data.kind==='sofa'){const free=sofaSeatCandidates(aimed.data).filter(seat=>!sofaSeatIsOccupied(seat)).length;promptText=free?`[E] Лечь на диван · свободно мест: ${free}/2`:'Диван занят · 0/2';}else promptText='[E] '+(aimed.data.kind==='bed'?'Лечь':'Сесть');}else if(aimed?.type==='resource')promptText='[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[aimed.data.userData.type]||'ресурс');else if(aimed?.type==='tree')promptText=hasAxe?'[E] Рубить дерево':'[E] Нужен топор';else if(aimed?.type==='animal')promptText='ЛКМ — атаковать';$('prompt').textContent=promptText;$('prompt').style.opacity=promptText?'1':'0';}
+ updateCreatures(dt);updateLocalFogScreams(dt);attackCooldown=Math.max(0,attackCooldown-dt);if(!online)day+=dt*.018;updateWeather(dt);updateDamageVignette(dt,t);if(player.userData.torchLight){const lit=hasTorch&&torchEquipped;player.userData.carriedTorch.visible=lit;player.userData.torchLight.intensity=lit?2.15+Math.sin(t*17)*.22:0;player.userData.torchFlame.rotation.z=Math.sin(t*13)*.08;player.userData.torchFlame.scale.set(1+Math.sin(t*19)*.08,1+Math.sin(t*15)*.11,1);}if(selectedBuild){buildUpdateTimer+=dt;if(buildUpdateTimer>.10){buildUpdateTimer=0;updateBuildPreview();}}netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,floorY:getWalkSurfaceY(player.position.x,player.position.z,player.position.y),angle:player.rotation.y,resting,hp,jumpHeight:Math.max(0,player.position.y-getWalkSurfaceY(player.position.x,player.position.z,player.position.y)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}aimUpdateTimer+=dt;statsUpdateTimer+=dt;if(aimUpdateTimer>.10){aimUpdateTimer=0;cachedAimTarget=getAimedTarget();}if(statsUpdateTimer>.10){statsUpdateTimer=0;setStats();}const aimed=cachedAimTarget;let promptText='';if(aimed?.type==='chest')promptText='[E] Открыть сундук';else if(aimed?.type==='door')promptText=aimed.data.open?'[E] Закрыть дверь':'[E] Открыть дверь';else if(aimed?.type==='furniture'){if(aimed.data.kind==='sofa'){const free=sofaSeatCandidates(aimed.data).filter(seat=>!sofaSeatIsOccupied(seat)).length;promptText=free?`[E] Лечь на диван · свободно мест: ${free}/2`:'Диван занят · 0/2';}else promptText='[E] '+(aimed.data.kind==='bed'?'Лечь':'Сесть');}else if(aimed?.type==='resource')promptText='[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[aimed.data.userData.type]||'ресурс');else if(aimed?.type==='tree')promptText=hasAxe?'[E] Рубить дерево':'[E] Нужен топор';else if(aimed?.type==='animal')promptText='ЛКМ — атаковать';$('prompt').textContent=promptText;$('prompt').style.opacity=promptText?'1':'0';}
  for(const entry of remotePlayers.values()){
   const m=entry.mesh,alpha=1-Math.exp(-14*dt);
   const tx=entry.targetX,tz=entry.targetZ;
@@ -1702,7 +1772,7 @@ if(playing){const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;mo
   if(entry.moving&&Math.hypot(player.position.x-m.position.x,player.position.z-m.position.z)<30&&entry.stepTimer<=0){playFootstep(!!entry.running,m.position.x,m.position.z,true);entry.stepTimer=entry.running?.34:.5;}
   m.position.x+=(tx-m.position.x)*alpha;
   m.position.z+=(tz-m.position.z)*alpha;
-  const groundY=heightAt(m.position.x,m.position.z)+(entry.targetJump||0);
+  const groundY=(Number.isFinite(entry.targetFloorY)?entry.targetFloorY:getWalkSurfaceY(tx,tz,m.position.y))+(entry.targetJump||0);
   m.position.y+=(groundY-m.position.y)*Math.min(1,alpha*1.4);if(m.userData.torchLight&&m.userData.carriedTorch?.visible){m.userData.torchLight.intensity=2+Math.sin(t*17+entry.targetX)*.22;if(m.userData.torchFlame)m.userData.torchFlame.rotation.z=Math.sin(t*13+entry.targetZ)*.08;}
   const gait=entry.moving?Math.sin(performance.now()*(entry.running?.018:.012))*(entry.running?.72:.48):0;
   if(m.userData.leftArm){m.userData.leftArm.rotation.x=gait;m.userData.rightArm.rotation.x=-gait;m.userData.leftLeg.rotation.x=-gait;m.userData.rightLeg.rotation.x=gait;}

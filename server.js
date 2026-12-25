@@ -1,5 +1,6 @@
 const http=require('http'),fs=require('fs'),path=require('path'),WebSocket=require('ws');
 const PORT=Number(process.env.PORT||3000),ROOT=__dirname;
+const MAX_HP=250,GATHER_RANGE=7.2;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.wav':'audio/wav'};
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent((req.url||'/').split('?')[0]),file=pathname==='/'?'index.html':pathname.replace(/^\/+/,'');
@@ -25,7 +26,7 @@ function send(ws,o){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o))
 function inv(p){return {...p.inventory};}
 function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,axe:!!p.hasAxe,torch:!!p.hasTorch,torchEquipped:!!p.torchEquipped,equipped:{...p.gear.equipped}};}
 function weatherData(){return {...world.weather};}
-function playerData(p){return {id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle,resting:!!p.resting,jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,hp:p.hp,gear:gearData(p)};}
+function playerData(p){return {id:p.id,name:p.name,x:p.x,y:p.y,floorY:Number.isFinite(p.floorY)?p.floorY:0,angle:p.angle,resting:!!p.resting,jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,hp:p.hp,maxHp:MAX_HP,dead:!!p.dead,gear:gearData(p)};}
 function state(){return{type:'state',weather:weatherData(),trees:world.trees.map(t=>({id:t.id,active:t.active})),players:[...world.players.values()].map(playerData),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
 function broadcast(){const s=state();for(const p of world.players.values())send(p.ws,s);}
 function err(ws,message){send(ws,{type:'error',message});}
@@ -61,7 +62,7 @@ function keepMonsterOutside(x,z,fromX,fromZ){
 }
 function smooth01(a,b,v){const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);}
 function spawnFogMonster(){
- const players=[...world.players.values()].filter(p=>!isProtected(p.x,p.y));
+ const players=[...world.players.values()].filter(p=>!p.dead&&!isProtected(p.x,p.y));
  if(!players.length)return false;
  for(let attempt=0;attempt<50;attempt++){
   const target=players[Math.floor(Math.random()*players.length)];
@@ -82,27 +83,33 @@ wss.on('connection',ws=>{
   if(m.type==='join'){
    if(p)return;if(world.players.size>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
    const spawnX=Number(m.x),spawnY=Number(m.y),validSpawn=Number.isFinite(spawnX)&&Number.isFinite(spawnY)&&Math.hypot(spawnX,spawnY)<=76;
-   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:validSpawn?spawnX:0,y:validSpawn?spawnY:8,angle:0,jumpHeight:0,moving:false,running:false,hp:100,lastMoveAt:Date.now(),ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
+   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:validSpawn?spawnX:0,y:validSpawn?spawnY:8,floorY:Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0,angle:0,jumpHeight:0,moving:false,running:false,hp:Number.isFinite(Number(m.hp))?Math.max(0,Math.min(MAX_HP,Number(m.hp))):MAX_HP,dead:(Number.isFinite(Number(m.hp))&&Number(m.hp)<=0),lastMoveAt:Date.now(),ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
    world.players.set(p.id,p);
    send(ws,{type:'welcome',id:p.id,seed:world.seed,weather:weatherData(),nodes:world.nodes,players:[...world.players.values()].map(playerData),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p),hp:p.hp});
    broadcast();return;
   }
   if(!p)return err(ws,'Сначала подключитесь к комнате');
   if(m.type==='move'){
+   if(p.dead)return;
    const x=Number(m.x),y=Number(m.y),angle=Number(m.angle);
    if(![x,y,angle].every(Number.isFinite))return err(ws,'Некорректные координаты');
    const now=Date.now(),elapsed=Math.max(.06,Math.min(.9,(now-(p.lastMoveAt||now))/1000));
    const maxSpeed=m.running?9.1:5.9,maxStep=maxSpeed*elapsed+1.0;
    if(Math.hypot(x-p.x,y-p.y)>maxStep)return err(ws,'Слишком быстрое перемещение');
    if(Math.hypot(x,y)>88)return err(ws,'Вы за пределами острова');
-   p.lastMoveAt=now;p.x=x;p.y=y;p.angle=angle;p.resting=!!m.resting;p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;if(Number.isFinite(Number(m.hp)))p.hp=Math.max(0,Math.min(100,Number(m.hp)));
+   p.lastMoveAt=now;p.x=x;p.y=y;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):p.floorY;p.angle=angle;p.resting=!!m.resting;p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;if(Number.isFinite(Number(m.hp))){p.hp=Math.max(0,Math.min(MAX_HP,Number(m.hp)));if(p.hp<=0)p.dead=true;}
+  }else if(m.type==='respawn'){
+   p.dead=false;p.hp=MAX_HP;p.x=0;p.y=8;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0;p.jumpHeight=0;p.moving=false;p.running=false;p.resting=false;p.lastMoveAt=Date.now();
+   send(ws,{type:'respawn',x:p.x,y:p.y,floorY:p.floorY,hp:p.hp});broadcast();return;
   }else if(m.type==='gather'){
+   if(p.dead)return;
    const n=world.nodes.find(q=>q.id===m.nodeId);
    if(!n||!n.active)return err(ws,'Ресурс уже собран другим игроком');
-   if(!near(p,n.x,n.y,3.2))return err(ws,'Подойди ближе к ресурсу');
+   if(!near(p,n.x,n.y,GATHER_RANGE))return err(ws,'Ресурс слишком далеко — подойди ближе');
    n.active=false;n.respawnAt=Date.now()+90000;p.inventory[n.type]+=n.type==='berries'?2:1;
    send(ws,{type:'gathered',resourceType:n.type,nodeId:n.id});inventory(p);broadcast();
   }else if(m.type==='chopTree'){
+   if(p.dead)return;
    const t=world.trees.find(q=>q.id===String(m.treeId||''));
    if(!t||!t.active)return err(ws,'Это дерево уже срублено');
    if(!near(p,t.x,t.y,4.2))return err(ws,'Подойди ближе к дереву');
@@ -151,6 +158,7 @@ wss.on('connection',ws=>{
    if(!p.hasTorch)return err(ws,'Сначала создай факел');
    p.torchEquipped=!p.torchEquipped;inventory(p);broadcast();
   }else if(m.type==='attackAnimal'){
+   if(p.dead)return;
    const a=world.animals.find(q=>q.id===m.animalId);
    if(!a||a.dead)return err(ws,'Животное уже недоступно');
    if(!near(p,a.x,a.y,4.5))return err(ws,'Подойди ближе, чтобы атаковать');
@@ -186,7 +194,7 @@ setInterval(()=>{
  // Resource respawn is room-wide.
  for(const n of world.nodes)if(!n.active&&n.respawnAt&&now>=n.respawnAt){n.active=true;n.respawnAt=0;}
  // Server-authoritative wildlife and fog creature movement.
- const players=[...world.players.values()];
+ const players=[...world.players.values()].filter(p=>!p.dead);
  for(const a of world.animals){
   if(a.dead)continue;
   if(!players.length)continue;
@@ -234,8 +242,8 @@ setInterval(()=>{
    const raw=isFog?(a.attack||7):8;
    const reduction=(target.gear.equipped.armor?0.35:0)+(target.gear.equipped.helmet?0.10:0);
    const dealt=Math.max(1,Math.round(raw*(1-Math.min(0.6,reduction))));
-   target.hp=Math.max(0,target.hp-dealt);
-   send(target.ws,{type:'damage',amount:dealt,rawAmount:raw,hp:target.hp,attackerId:a.id,attackerName:isFog?'Туманник':'Лесной ищейка',distance:Number(currentDistance.toFixed(2))});
+   target.hp=Math.max(0,target.hp-dealt);if(target.hp<=0){target.hp=0;target.dead=true;target.moving=false;target.running=false;target.resting=false;}
+   send(target.ws,{type:'damage',amount:dealt,rawAmount:raw,hp:target.hp,dead:!!target.dead,attackerId:a.id,attackerName:isFog?'Туманник':'Лесной ищейка',distance:Number(currentDistance.toFixed(2))});
    a.attackCooldown=isFog?1.35:1.5;
   }
  }

@@ -180,7 +180,12 @@ const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:roug
 const sand=mat(0xc6b58a),grass=mat(0x547d4a),darkGrass=mat(0x365d3d),bark=mat(0x60432e),leaf=mat(0x285b3b),leaf2=mat(0x39734a),rockMat=mat(0x737d78),woodMat=mat(0x9b7047),stoneMat=mat(0x929d99),fiberMat=mat(0x9aaf65),berryMat=mat(0xb94f4b);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(220,220,isLowEnd?24:48,isLowEnd?24:48),new THREE.MeshPhysicalMaterial({color:0x267c88,roughness:.19,metalness:.08,clearcoat:.9,clearcoatRoughness:.12,transparent:true,opacity:.91}));water.rotation.x=-Math.PI/2;water.position.y=-.8;water.receiveShadow=true;scene.add(water);const waterPos=water.geometry.attributes.position,waterBase=Float32Array.from(waterPos.array);
 const island=new THREE.Group();scene.add(island);
-function heightAt(x,z){const r=Math.hypot(x,z);return Math.max(-.12,Math.min(3.0,(1-r/82)*3.2)) + Math.sin(x*.18)*.25+Math.cos(z*.16)*.21;}
+function heightAt(x,z){
+ const r=Math.hypot(x,z),base=Math.max(-.12,Math.min(3.0,(1-r/82)*3.2));
+ const hill=(cx,cz,amp,spread)=>amp*Math.exp(-((x-cx)**2+(z-cz)**2)/(2*spread*spread));
+ return base+Math.sin(x*.18)*.25+Math.cos(z*.16)*.21+
+ hill(-38,-25,3.0,10)+hill(35,-34,3.8,12)+hill(-45,28,2.6,9)+hill(43,32,3.2,11)+hill(5,-52,2.2,8);
+}
 const geo=new THREE.PlaneGeometry(176,176,isLowEnd?64:96,isLowEnd?64:96);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}geo.computeVertexNormals();const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x759b61,roughness:.96}));ground.receiveShadow=true;island.add(ground);
 const beachGeo=new THREE.RingGeometry(72,84,isLowEnd?72:112);beachGeo.rotateX(-Math.PI/2);const beach=new THREE.Mesh(beachGeo,sand);beach.position.y=-.08;island.add(beach);
 // scatter rocks and vegetation
@@ -197,6 +202,14 @@ function tree(x,z,scale=1,id=null){
  island.add(g);obstacles.push({x,z,r:.78*scale});
 }
 for(let i=0;i<(isMobile?58:(isLowEnd?82:100));i++){const a=rand()*Math.PI*2,r=9+rand()*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
+// Dense outer forest belt around most of the island perimeter.
+for(let i=0;i<(isMobile?70:(isLowEnd?125:190));i++){
+ const a=(i/(isMobile?70:(isLowEnd?125:190)))*Math.PI*2+(rand()-.5)*.12;
+ const r=57+rand()*12,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.abs(x-15)<11&&Math.abs(z-18)<14)continue;
+ tree(x,z,.82+rand()*.72);
+}
+
 function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
 for(let i=0;i<(isMobile?18:(isLowEnd?26:32));i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
 const grassMat=mat(0x719653),flowerMats=[mat(0xe7d49a),mat(0xd98d7d),mat(0xe6e5ce)];
@@ -244,7 +257,15 @@ const keys={};let yaw=0,pitch=.12;
 const cave=new THREE.Group();cave.position.set(-19,heightAt(-19,-14),-14);
 const caveRock=mat(0x414c47),caveDark=mat(0x101b1b);
 const arch=new THREE.Mesh(new THREE.TorusGeometry(2.2,.65,8,14,Math.PI),caveRock);arch.rotation.z=Math.PI;arch.position.y=1.8;cave.add(arch);
-const caveVoid=new THREE.Mesh(new THREE.CircleGeometry(1.65,16),caveDark);caveVoid.position.set(0,1.45,-.12);cave.add(caveVoid);island.add(cave);
+const caveVoid=new THREE.Mesh(new THREE.CircleGeometry(1.65,16),caveDark);caveVoid.position.set(0,1.45,-.12);cave.add(caveVoid);
+// Walk-in cavern: stone floor, curved tunnel shell, side rock ribs and glowing crystals.
+const caveFloor=new THREE.Mesh(new THREE.BoxGeometry(4.0,.18,10.5),mat(0x555b55));caveFloor.position.set(0,-.08,-4.5);caveFloor.receiveShadow=true;cave.add(caveFloor);
+const tunnelRoof=new THREE.Mesh(new THREE.CylinderGeometry(2.0,2.0,10.5,18,1,true,0,Math.PI),caveRock);tunnelRoof.rotation.x=Math.PI/2;tunnelRoof.rotation.z=Math.PI;tunnelRoof.position.set(0,1.55,-4.5);tunnelRoof.material.side=THREE.DoubleSide;tunnelRoof.castShadow=true;cave.add(tunnelRoof);
+for(const side of [-1,1]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.35,2.0,10.5),caveRock);wall.position.set(side*1.85,.9,-4.5);wall.castShadow=true;wall.receiveShadow=true;cave.add(wall);}
+const caveBack=new THREE.Mesh(new THREE.SphereGeometry(2.0,16,12),caveDark);caveBack.scale.set(1,1,0.25);caveBack.position.set(0,1.2,-9.7);cave.add(caveBack);
+for(let i=0;i<7;i++){const crystal=new THREE.Mesh(new THREE.ConeGeometry(.18+rand()*.12,.7+rand()*.6,6),mat(i%2?0x5c9ca0:0x79a7a1,.25));crystal.position.set((i%2?1:-1)*(1.25+rand()*.25),.45+rand()*.6,-1.4-i*1.1);crystal.rotation.z=(i%2?-.18:.18);cave.add(crystal);}
+const caveLamp=new THREE.PointLight(0x70c9c8,1.4,11);caveLamp.position.set(0,1.8,-4.5);cave.add(caveLamp);
+island.add(cave);
 const lab=new THREE.Group();lab.position.set(15,heightAt(15,18),18);
 // The old expedition box is replaced by the planned timber country house.
 const labWood=mat(0x765033),labPlank=mat(0x9b7047),labTrim=mat(0x4d3425);
@@ -366,6 +387,20 @@ labPart(1.0,.65,.62,insideDark,-.65,.95,-2.35);
 labPart(1.05,.12,.68,insideWood,-.65,1.32,-2.35);
 labPart(.18,.12,.05,insideMetal,-.65,1.32,-1.99);
 for(const x of [-3.55,3.55]){const lantern=new THREE.PointLight(0xffc77c,.45,4);lantern.position.set(x,2.45,1.9);lab.add(lantern);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshStandardMaterial({color:0xffdf9c,emissive:0xffb34c,emissiveIntensity:1.4}));bulb.position.set(x,2.45,1.9);lab.add(bulb);}
+// Static house furniture interaction anchors.
+const houseFurniture=[
+ {kind:'chair',x:14.35,z:16.55,rotation:Math.PI},
+ {kind:'chair',x:16.05,z:16.55,rotation:Math.PI},
+ {kind:'sofa',x:17.55,z:18.8,rotation:Math.PI/2},
+ {kind:'bed',x:17.55,z:15.95,rotation:Math.PI},
+ {kind:'chair',x:11.75,z:18.25,rotation:Math.PI/2}
+];
+const houseChest={x:14.35,z:15.35,storage:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
+const chestMesh=new THREE.Group();chestMesh.position.set(houseChest.x,heightAt(houseChest.x,houseChest.z)+.62,houseChest.z);
+const chestBody=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.68),labTrim);chestBody.castShadow=true;chestMesh.add(chestBody);
+const chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.08,.18,.72),labPlank);chestLid.position.y=.43;chestLid.castShadow=true;chestMesh.add(chestLid);
+const chestLock=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,.08),labBrick);chestLock.position.set(0,.12,.37);chestMesh.add(chestLock);
+island.add(chestMesh);
 island.add(lab);
 
 const foamMat=new THREE.MeshBasicMaterial({color:0xc8eee6,transparent:true,opacity:.2,side:THREE.DoubleSide});
@@ -559,8 +594,41 @@ function placeSelectedBuild(){
 document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{selectedBuild=b.dataset.build;$('buildHint').textContent='Выбрано: '+b.textContent.split('\\n')[0]+' · ЛКМ / ДЕЙСТВИЕ для размещения';toast('Режим строительства: '+selectedBuild);});
 $('closeBuild').onclick=()=>openBuild();$('buildBtn').onclick=()=>openBuild();$('craftBtn').onclick=()=>toggleCraft();
 function nearResource(){let best=null,dist=2.8;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
-function nearbyFurniture(){let best=null,dist=2.2;for(const g of builtPieces.values()){if(!g.userData.furniture)continue;const d=Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z);if(d<dist){dist=d;best=g;}}return best;}
-let resting=false;function toggleNearbyShelterDoor(){let best=null,dist=3.1;for(const d of shelterDoors){const n=Math.hypot(player.position.x-d.x,player.position.z-d.z);if(n<dist){dist=n;best=d;}}if(!best)return false;const shelterId=best.group?.userData?.netId;if(online&&ws?.readyState===1&&shelterId){ws.send(JSON.stringify({type:'toggleDoor',shelterId}));return true;}best.open=!best.open;best.hinge.rotation.y=best.open?-Math.PI*.5:0;toast(best.open?'Дверь открыта':'Дверь закрыта');return true;}function useFurniture(){if(toggleNearbyShelterDoor())return true;const f=nearbyFurniture();if(!f){resting=false;return false;}resting=!resting;const kind=f.userData.kind;player.position.set(f.position.x,heightAt(f.position.x,f.position.z)+ (kind==='bed'?.05:0),f.position.z);player.rotation.y=f.rotation.y;toast(resting?(kind==='bed'?'Ты лёг отдохнуть':'Ты сел отдохнуть'):'Ты встал');return true;}
+function nearbyFurniture(){
+ let best=null,dist=2.6;
+ for(const g of builtPieces.values()){if(!g.userData.furniture)continue;const d=Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z);if(d<dist){dist=d;best={position:g.position,rotation:g.rotation.y,userData:g.userData,source:g};}}
+ for(const f of houseFurniture){const d=Math.hypot(player.position.x-f.x,player.position.z-f.z);if(d<dist){dist=d;best={position:new THREE.Vector3(f.x,heightAt(f.x,f.z),f.z),rotation:f.rotation,userData:{kind:f.kind,staticHouse:true}};}}
+ return best;
+}
+function openHouseChest(){
+ const d=Math.hypot(player.position.x-houseChest.x,player.position.z-houseChest.z);
+ if(d>2.8)return false;
+ if(document.getElementById('houseChestPanel')){document.getElementById('houseChestPanel').remove();return true;}
+ const panel=document.createElement('div');panel.id='houseChestPanel';
+ panel.style.cssText='position:fixed;z-index:1000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,90vw);padding:18px;background:rgba(17,34,31,.97);border:1px solid #8ba995;border-radius:16px;color:#edf5e9;font:14px system-ui;box-shadow:0 18px 60px #0009';
+ const title=document.createElement('h3');title.textContent='Сундук дома';title.style.margin='0 0 12px';panel.appendChild(title);
+ const info=document.createElement('div');info.style.marginBottom='12px';panel.appendChild(info);
+ const resources=['wood','stone','fiber','berries','meat','hide'],labels={wood:'Дерево',stone:'Камень',fiber:'Волокно',berries:'Ягоды',meat:'Мясо',hide:'Шкура'};
+ const refresh=()=>{info.innerHTML=resources.map(k=>`${labels[k]}: ${houseChest.storage[k]} в сундуке · ${inventory[k]} с собой`).join('<br>');};
+ for(const k of resources){const row=document.createElement('div');row.style.cssText='display:flex;gap:7px;margin:6px 0';
+  for(const [label,fn] of [['Положить всё',()=>{houseChest.storage[k]+=inventory[k];inventory[k]=0;}],['Забрать всё',()=>{inventory[k]+=houseChest.storage[k];houseChest.storage[k]=0;}]]){
+   const b=document.createElement('button');b.textContent=labels[k]+' · '+label;b.style.cssText='flex:1;padding:7px;border:0;border-radius:7px;background:#526d5e;color:white;cursor:pointer';b.onclick=()=>{fn();syncInventory();refresh();};row.appendChild(b);
+  }panel.appendChild(row);
+ }
+ const close=document.createElement('button');close.textContent='Закрыть [Esc]';close.style.cssText='margin-top:10px;width:100%;padding:9px;border:0;border-radius:8px;background:#9b7651;color:white;cursor:pointer';close.onclick=()=>panel.remove();panel.appendChild(close);
+ document.body.appendChild(panel);refresh();document.exitPointerLock?.();return true;
+}
+
+let resting=false;function toggleNearbyShelterDoor(){let best=null,dist=3.1;for(const d of shelterDoors){const n=Math.hypot(player.position.x-d.x,player.position.z-d.z);if(n<dist){dist=n;best=d;}}if(!best)return false;const shelterId=best.group?.userData?.netId;if(online&&ws?.readyState===1&&shelterId){ws.send(JSON.stringify({type:'toggleDoor',shelterId}));return true;}best.open=!best.open;best.hinge.rotation.y=best.open?-Math.PI*.5:0;toast(best.open?'Дверь открыта':'Дверь закрыта');return true;}function useFurniture(){
+ if(openHouseChest())return true;
+ if(toggleNearbyShelterDoor())return true;
+ const f=nearbyFurniture();if(!f){if(resting){resting=false;player.rotation.x=0;return true;}return false;}
+ if(resting){resting=false;player.rotation.x=0;toast('Ты встал');return true;}
+ const kind=f.userData.kind;
+ player.position.set(f.position.x,heightAt(f.position.x,f.position.z)+.03,f.position.z);
+ player.rotation.y=f.rotation;resting=true;player.rotation.x=kind==='bed'||kind==='sofa'?-1.25:-.32;
+ toast(kind==='bed'?'Ты лёг на кровать':kind==='sofa'?'Ты лёг на диван':'Ты сел');return true;
+}
 function nearTree(){let best=null,dist=3.7;for(const [id,t] of treeMeshes){const d=Math.hypot(player.position.x-t.x,player.position.z-t.z);if(d<dist){dist=d;best={id,...t};}}return best;}
 function chopTree(){const t=nearTree();if(!t)return false;if(!hasAxe)return toast('Нужен топор: создай его в мастерской');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'chopTree',treeId:t.id}));return true;}const live=treeMeshes.get(t.id);if(!live)return false;live.hp--;toast(live.hp>0?`Дерево повреждено · осталось ударов: ${live.hp}`:'Дерево срублено · +8 дерева');if(live.hp<=0){island.remove(live.mesh);treeMeshes.delete(t.id);const i=obstacles.indexOf(live.obstacle);if(i>=0)obstacles.splice(i,1);inventory.wood+=8;syncInventory();}return true;}
 function gather(){if(chopTree())return;const r=nearResource();if(!r)return toast('Рядом нет ресурсов');const d=r.userData;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}d.active=false;d.respawnAt=Date.now()+90000;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);}
@@ -664,7 +732,7 @@ function connect(){
 }
 function start(){playing=true;cameraUpdate();renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});document.body.classList.add('gamePlaying');$('menu').style.display='none';if(location.protocol!=='file:')connect();if(isMobile){const fs=document.documentElement.requestFullscreen?.();if(fs)fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}renderer.render(scene,camera);}
 $('startBtn').onclick=start;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
-window.addEventListener('keydown',e=>{if(!playing)return;keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyV')switchCamera();if(e.code==='KeyE'&&playing){if(!useFurniture())gather();}if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing)openBuild();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){$('bagPanel').style.display='none';$('bookPanel').style.display='none';document.exitPointerLock?.();}});
+window.addEventListener('keydown',e=>{if(!playing)return;keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyV')switchCamera();if(e.code==='KeyE'&&playing){if(!useFurniture())gather();}if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing)openBuild();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){$('bagPanel').style.display='none';$('bookPanel').style.display='none';document.getElementById('houseChestPanel')?.remove();document.exitPointerLock?.();}});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});window.addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(!playing)return;renderer.domElement.focus({preventScroll:true});if(!isMobile&&!document.pointerLockElement){try{const result=renderer.domElement.requestPointerLock?.();if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(_){}}});
 document.addEventListener('pointerlockchange',()=>locked=!!document.pointerLockElement);
@@ -701,10 +769,16 @@ $('touchBag')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)
 $('touchBook')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)togglePanel('bookPanel');});
 $('touchCamera')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)switchCamera();});
 $('touchSave')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)save();});
-function move(dt){const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
+function move(dt){const prevX=player.position.x,prevZ=player.position.z;const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
 const r=Math.hypot(player.position.x,player.position.z);if(r>76){player.position.x*=76/r;player.position.z*=76/r;}
 for(const o of obstacles){const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}}
 if(keys.Space&&grounded){jumpV=6;grounded=false;}jumpV-=16*dt;player.position.y+=jumpV*dt;const hx=player.position.x-15,hz=player.position.z-18;
+ // Closed front door blocks the doorway; when hinged open the passage is clear.
+ const doorWorldX=14.97,doorWorldZ=21.34,doorOpen=!!shelterDoors[0]?.open;
+ if(!doorOpen&&Math.abs(player.position.x-doorWorldX)<.78&&Math.abs(player.position.z-doorWorldZ)<.52){
+   player.position.z=prevZ>=doorWorldZ?doorWorldZ+.56:doorWorldZ-.56;
+ }
+
  // House collision: solid side/rear walls, but a clear front doorway.
  const inHouseX=Math.abs(hx)<4.05;
  if(inHouseX&&Math.abs(hz-3.22)<.48&&Math.abs(hx)>.78){player.position.z=18+3.72;}
@@ -712,6 +786,9 @@ if(keys.Space&&grounded){jumpV=6;grounded=false;}jumpV-=16*dt;player.position.y+
  if(Math.abs(hz)<3.18&&Math.abs(Math.abs(hx)-4.12)<.48){player.position.x=15+Math.sign(hx)*4.62;}
  // Smooth walkable approach replaces un-climbable decorative steps.
  let floor=heightAt(player.position.x,player.position.z);
+ // Cave interior floor follows the island terrain and is walkable.
+ const caveX=player.position.x+19,caveZ=player.position.z+14;
+ if(Math.abs(caveX)<1.7&&caveZ<-.7&&caveZ>-9.3)floor=heightAt(-19,-14)+.02;
  if(Math.abs(hx)<4.0&&hz>=-3.0&&hz<=3.0)floor=heightAt(15,18)+.60;
  else if(Math.abs(hx)<4.5&&hz>3.0&&hz<=5.55)floor=heightAt(15,18)+.48;
  else if(Math.abs(hx)<1.75&&hz>5.55&&hz<8.0){const rise=Math.max(0,Math.min(1,(8.0-hz)/2.45));floor=heightAt(15,18)+.02+rise*.46;}
@@ -827,7 +904,7 @@ if(playing){move(dt);if(!online){for(const r of resources){if(!r.userData.active
  if(!grounded){player.userData.leftArm.rotation.x=-.85;player.userData.rightArm.rotation.x=-.85;}else if(!moving&&player.userData.leftArm){player.userData.leftArm.rotation.x=Math.sin(t*1.4)*.035;player.userData.rightArm.rotation.x=-Math.sin(t*1.4)*.035;}
  if(player.userData.leftArm){player.userData.leftArm.rotation.x=swing;player.userData.rightArm.rotation.x=-swing;player.userData.leftLeg.rotation.x=-swing;player.userData.rightLeg.rotation.x=swing;}
  if(player.userData.weapon)player.userData.weapon.visible=!!hasSpear;
- updateCreatures(dt);attackCooldown=Math.max(0,attackCooldown-dt);day+=dt*.018;sun.position.set(Math.cos(day)*45,Math.max(10,Math.sin(day)*55),Math.sin(day)*40);sun.intensity=.7+Math.max(0,Math.sin(day))*1.8;scene.background.setHSL(.52,.24,.28+Math.max(0,Math.sin(day))*.27);scene.fog.color.copy(scene.background);if(selectedBuild)updateBuildPreview();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}const n=nearResource(),f=nearbyFurniture(),treeNearby=nearTree();$('prompt').textContent=treeNearby?(hasAxe?'[E] Рубить дерево':'[E] Нужен топор')+' · '+(treeNearby.hp||3):f?'[E] '+(resting?'Встать':(f.userData.kind==='bed'?'Лечь':'Сесть')):n?'[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[n.userData.type]):'';$('prompt').style.opacity=(n||f)?'1':'0';setStats();}
+ updateCreatures(dt);attackCooldown=Math.max(0,attackCooldown-dt);day+=dt*.018;sun.position.set(Math.cos(day)*45,Math.max(10,Math.sin(day)*55),Math.sin(day)*40);sun.intensity=.7+Math.max(0,Math.sin(day))*1.8;scene.background.setHSL(.52,.24,.28+Math.max(0,Math.sin(day))*.27);scene.fog.color.copy(scene.background);if(selectedBuild)updateBuildPreview();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}const n=nearResource(),f=nearbyFurniture(),treeNearby=nearTree(),nearChest=Math.hypot(player.position.x-houseChest.x,player.position.z-houseChest.z)<2.8;$('prompt').textContent=nearChest?'[E] Открыть сундук':treeNearby?(hasAxe?'[E] Рубить дерево':'[E] Нужен топор')+' · '+(treeNearby.hp||3):f?'[E] '+(resting?'Встать':(f.userData.kind==='bed'?'Лечь':'Сесть')):n?'[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[n.userData.type]):'';$('prompt').style.opacity=(n||f||nearChest)?'1':'0';setStats();}
  for(const entry of remotePlayers.values()){
   const m=entry.mesh,alpha=1-Math.exp(-14*dt);
   const tx=entry.targetX,tz=entry.targetZ;

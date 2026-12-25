@@ -81,7 +81,8 @@ wss.on('connection',ws=>{
   let m;try{m=JSON.parse(raw);}catch{return err(ws,'Некорректный запрос');}
   if(m.type==='join'){
    if(p)return;if(world.players.size>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
-   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:0,y:8,angle:0,jumpHeight:0,moving:false,running:false,hp:100,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
+   const spawnX=Number(m.x),spawnY=Number(m.y),validSpawn=Number.isFinite(spawnX)&&Number.isFinite(spawnY)&&Math.hypot(spawnX,spawnY)<=76;
+   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:validSpawn?spawnX:0,y:validSpawn?spawnY:8,angle:0,jumpHeight:0,moving:false,running:false,hp:100,lastMoveAt:Date.now(),ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
    world.players.set(p.id,p);
    send(ws,{type:'welcome',id:p.id,seed:world.seed,weather:weatherData(),nodes:world.nodes,players:[...world.players.values()].map(playerData),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p),hp:p.hp});
    broadcast();return;
@@ -90,9 +91,11 @@ wss.on('connection',ws=>{
   if(m.type==='move'){
    const x=Number(m.x),y=Number(m.y),angle=Number(m.angle);
    if(![x,y,angle].every(Number.isFinite))return err(ws,'Некорректные координаты');
-   if(Math.hypot(x-p.x,y-p.y)>2.5)return err(ws,'Слишком быстрое перемещение');
+   const now=Date.now(),elapsed=Math.max(.06,Math.min(.9,(now-(p.lastMoveAt||now))/1000));
+   const maxSpeed=m.running?9.1:5.9,maxStep=maxSpeed*elapsed+1.0;
+   if(Math.hypot(x-p.x,y-p.y)>maxStep)return err(ws,'Слишком быстрое перемещение');
    if(Math.hypot(x,y)>88)return err(ws,'Вы за пределами острова');
-   p.x=x;p.y=y;p.angle=angle;p.resting=!!m.resting;p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;if(Number.isFinite(Number(m.hp)))p.hp=Math.max(0,Math.min(100,Number(m.hp)));broadcast();
+   p.lastMoveAt=now;p.x=x;p.y=y;p.angle=angle;p.resting=!!m.resting;p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;if(Number.isFinite(Number(m.hp)))p.hp=Math.max(0,Math.min(100,Number(m.hp)));
   }else if(m.type==='gather'){
    const n=world.nodes.find(q=>q.id===m.nodeId);
    if(!n||!n.active)return err(ws,'Ресурс уже собран другим игроком');

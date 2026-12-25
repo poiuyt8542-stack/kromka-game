@@ -170,14 +170,14 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  </div>
 </div>
 
-<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.5 — вышки, ограждения, мебель и оптимизированный остров · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.6 — стабильное перемещение, без телепортаций и ускоренный рендер · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccbc8);scene.fog=new THREE.FogExp2(0x9ccbc8,.009);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
-const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const isLowEnd=isMobile||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;const renderer=new THREE.WebGLRenderer({antialias:!isLowEnd,powerPreference:'high-performance',stencil:false,depth:true});renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?1.0:1.35));renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=!isLowEnd;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;$('game').appendChild(renderer.domElement);
+const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const isLowEnd=isMobile||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;const renderer=new THREE.WebGLRenderer({antialias:!isLowEnd,powerPreference:'high-performance',stencil:false,depth:true});renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?.85:1.2));renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=!isLowEnd;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;$('game').appendChild(renderer.domElement);
 const hemiLight=new THREE.HemisphereLight(0xd8f2ff,0x33442a,1.85);scene.add(hemiLight);const fillLight=new THREE.DirectionalLight(0xb7d8ff,.48);fillLight.position.set(28,18,-35);scene.add(fillLight);
 const sun=new THREE.DirectionalLight(0xffe2b4,2.4);sun.position.set(-35,55,22);sun.castShadow=!isLowEnd;sun.shadow.mapSize.set(isLowEnd?512:1536,isLowEnd?512:1536);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
@@ -200,16 +200,57 @@ let seed=93821;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/42
 const obstacles=[];const treeMeshes=new Map();const foliage=[];
 const towerSites=[{x:-49,z:13},{x:45,z:-43},{x:42,z:34}];
 const monsterSafeZones=[{x:15,z:18,r:7.4,kind:'house'}];
+const staticTreeRecords=[];
+const treeBranchMat=mat(0x705039),treeCrownMats=[leaf,leaf2,mat(0x477b4c),mat(0x5c8b4d)];
 function tree(x,z,scale=1,id=null){
  if(Math.abs(x-15)<8&&Math.abs(z-18)<11)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<7))return;
- const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.scale.set(scale,scale*1.32,scale);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,4.6,9),bark);trunk.position.y=2.3;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);
- const branchMat=mat(0x705039);
- for(let i=0;i<4;i++){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.07,.13,1.45,7),branchMat);branch.position.set(Math.cos(i*1.57)*.48,1.5+i*.35,Math.sin(i*1.57)*.48);branch.rotation.z=Math.cos(i*1.57)*-.75;branch.rotation.x=Math.sin(i*1.57)*.75;branch.castShadow=true;g.add(branch);}
- const greens=[leaf,leaf2,mat(0x477b4c),mat(0x5c8b4d)];
- for(let i=0;i<11;i++){const a=i*2.399,r=.45+rand()*.85,y=3.1+rand()*2.8;const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.85+rand()*.45,1),greens[i%greens.length]);crown.position.set(Math.cos(a)*r,y,Math.sin(a)*r);crown.scale.set(1.05,.82,1);crown.castShadow=true;crown.receiveShadow=true;g.add(crown);}
- island.add(g);obstacles.push({x,z,r:.78*scale});
+ const crowns=[];
+ for(let i=0;i<11;i++){
+  const a=i*2.399,r=.45+rand()*.85,y=3.1+rand()*2.8,size=.85+rand()*.45;
+  crowns.push({a,r,y,size,color:i%treeCrownMats.length});
+ }
+ staticTreeRecords.push({x,z,scale,baseY:heightAt(x,z),crowns});
+ obstacles.push({x,z,r:.78*scale});
 }
+function buildStaticTreeInstances(){
+ if(!staticTreeRecords.length)return;
+ const treeGroup=new THREE.Group();treeGroup.name='static-forest-instanced';
+ const root=new THREE.Object3D(),local=new THREE.Object3D();
+ const trunkGeo=new THREE.CylinderGeometry(.22,.34,4.6,7);
+ const branchGeo=new THREE.CylinderGeometry(.07,.13,1.45,6);
+ const crownGeo=new THREE.IcosahedronGeometry(1,1);
+ const trunkBatch=new THREE.InstancedMesh(trunkGeo,bark,staticTreeRecords.length);
+ const branchBatch=new THREE.InstancedMesh(branchGeo,treeBranchMat,staticTreeRecords.length*4);
+ const crownLists=treeCrownMats.map(()=>[]);
+ let ti=0,bi=0;
+ for(const tr of staticTreeRecords){
+  root.position.set(tr.x,tr.baseY+2.3*tr.scale*1.32,tr.z);root.rotation.set(0,0,0);root.scale.set(tr.scale,tr.scale*1.32,tr.scale);root.updateMatrix();
+  trunkBatch.setMatrixAt(ti++,root.matrix);
+  for(let i=0;i<4;i++){
+   local.position.set(Math.cos(i*1.57)*.48,1.5+i*.35,Math.sin(i*1.57)*.48);
+   local.rotation.set(Math.sin(i*1.57)*.75,0,Math.cos(i*1.57)*-.75);
+   local.scale.set(1,1,1);local.updateMatrix();
+   const matrix=root.matrix.clone().multiply(local.matrix);
+   branchBatch.setMatrixAt(bi++,matrix);
+  }
+  for(const c of tr.crowns){
+   crownLists[c.color].push({x:tr.x+Math.cos(c.a)*c.r*tr.scale,y:tr.baseY+c.y*tr.scale*1.32,z:tr.z+Math.sin(c.a)*c.r*tr.scale,
+    sx:c.size*1.05*tr.scale,sy:c.size*.82*tr.scale*1.32,sz:c.size*tr.scale});
+  }
+ }
+ trunkBatch.instanceMatrix.needsUpdate=true;branchBatch.instanceMatrix.needsUpdate=true;
+ const shadowQuality=!isLowEnd;trunkBatch.castShadow=shadowQuality;trunkBatch.receiveShadow=shadowQuality;branchBatch.castShadow=shadowQuality;branchBatch.receiveShadow=shadowQuality;
+ treeGroup.add(trunkBatch,branchBatch);
+ for(let color=0;color<crownLists.length;color++){
+  const list=crownLists[color];if(!list.length)continue;
+  const batch=new THREE.InstancedMesh(crownGeo,treeCrownMats[color],list.length);
+  for(let i=0;i<list.length;i++){const v=list[i];root.position.set(v.x,v.y,v.z);root.rotation.set(0,0,0);root.scale.set(v.sx,v.sy,v.sz);root.updateMatrix();batch.setMatrixAt(i,root.matrix);}
+  batch.instanceMatrix.needsUpdate=true;batch.castShadow=shadowQuality;batch.receiveShadow=shadowQuality;treeGroup.add(batch);
+ }
+ treeGroup.traverse(o=>{if(o.isMesh){o.frustumCulled=true;o.matrixAutoUpdate=true;}});
+ island.add(treeGroup);
+}
+
 for(let i=0;i<(isMobile?58:(isLowEnd?82:100));i++){const a=rand()*Math.PI*2,r=9+rand()*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
 // Dense outer forest belt around most of the island perimeter.
 {
@@ -221,6 +262,7 @@ for(let i=0;i<(isMobile?58:(isLowEnd?82:100));i++){const a=rand()*Math.PI*2,r=9+
   placed.push({x,z});tree(x,z,.78+rand()*.86);
  }
 }
+buildStaticTreeInstances();
 
 function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<6))return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
 for(let i=0;i<(isMobile?18:(isLowEnd?26:32));i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
@@ -554,7 +596,7 @@ let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*76,x=Math.co
 function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasSpear)eq.push('🔱 Копьё');if(hasTorch)eq.push(torchEquipped?'🔥 Факел в руке':'🔥 Факел в рюкзаке');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();}
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
 function save(){const data={x:player.position.x,z:player.position.z,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasTorch,torchEquipped,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
-function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;player.position.set(d.x,heightAt(d.x,d.z),d.z);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
+function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;const sx=Number(d.x),sz=Number(d.z);if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>76)return false;player.position.set(sx,heightAt(sx,sz),sz);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
 const shelterDoors=[];
 // The fixed expedition outpost has a real interactive hinged door too.
 shelterDoors.push({hinge:labDoor,x:14.38,z:21.34,open:false,group:lab});
@@ -954,7 +996,7 @@ function connect(){
  const url=(location.protocol==='https:'?'wss://':'ws://')+location.host;
  try{
   ws=new WebSocket(url);
-  ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:'Путник'}));
+  ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:'Путник',x:player.position.x,y:player.position.z}));
   ws.onmessage=e=>{
    const m=JSON.parse(e.data);
    if(m.type==='welcome'){
@@ -994,7 +1036,7 @@ function connect(){
   ws.onerror=()=>updateOnlineBadge(1,false);
  }catch{updateOnlineBadge(1,false);}
 }
-function start(){initHorrorAudio();playing=true;cameraUpdate();renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});document.body.classList.add('gamePlaying');$('menu').style.display='none';if(location.protocol!=='file:')connect();if(isMobile){const fs=document.documentElement.requestFullscreen?.();if(fs)fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}renderer.render(scene,camera);}
+function start(){initHorrorAudio();playing=true;cachedAimTarget=null;aimUpdateTimer=0;cameraUpdate();renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});document.body.classList.add('gamePlaying');$('menu').style.display='none';if(location.protocol!=='file:')connect();if(isMobile){const fs=document.documentElement.requestFullscreen?.();if(fs)fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}renderer.render(scene,camera);}
 $('startBtn').onclick=start;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
 window.addEventListener('keydown',e=>{if(!playing)return;if(resting&&['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code)){resting=false;player.userData.pose='stand';}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyM'&&!e.repeat){audioMuted=!audioMuted;if(gameMasterGain)gameMasterGain.gain.setTargetAtTime(audioMuted?0:.68,horrorAudio?.currentTime||0,.08);if(window.kromkaAmbient&&horrorAudio)window.kromkaAmbient.gain.gain.setTargetAtTime(audioMuted?0:.026,horrorAudio.currentTime,.08);toast(audioMuted?'Звук выключен':'Звук включён');}if(e.code==='KeyV')switchCamera();if(e.code==='KeyT'&&playing){if(!hasTorch)toast('Сначала создай факел в мастерской');else if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'toggleTorch'}));}else{torchEquipped=!torchEquipped;player.userData.carriedTorch.visible=torchEquipped;syncInventory();toast(torchEquipped?'Факел взят в руку':'Факел убран');}}if(e.code==='KeyE'&&playing)performUseAction();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing)openBuild();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){$('bagPanel').style.display='none';$('bookPanel').style.display='none';document.getElementById('houseChestPanel')?.remove();document.exitPointerLock?.();}});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});window.addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false;});
@@ -1043,69 +1085,122 @@ $('touchBook')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing
 $('touchCamera')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)switchCamera();});
 $('touchSave')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)save();});
 function move(dt){
- const prevX=player.position.x,prevZ=player.position.z;
+ const oldX=player.position.x,oldZ=player.position.z;
  const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
- let dx=0,dz=0;
+ let moveX=0,moveZ=0;
  if(forward||side){
   const len=Math.hypot(forward,side),f=forward/len,sd=side/len;
-  dx=-Math.sin(yaw)*f+Math.cos(yaw)*sd;dz=-Math.cos(yaw)*f-Math.sin(yaw)*sd;
+  const dirX=-Math.sin(yaw)*f+Math.cos(yaw)*sd,dirZ=-Math.cos(yaw)*f-Math.sin(yaw)*sd;
   const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;
-  player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;
-  player.rotation.y=Math.atan2(dx,dz);
+  moveX=dirX*speed*dt;moveZ=dirZ*speed*dt;player.rotation.y=Math.atan2(dirX,dirZ);
   if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);
  }else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
- const radius=Math.hypot(player.position.x,player.position.z);
- if(radius>76){player.position.x*=76/radius;player.position.z*=76/radius;}
- for(const o of obstacles){
-  const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;
-  if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}
+
+ // Recover only if a loaded/legacy save placed the avatar inside a tree or rock.
+ // This is a one-time small correction; normal movement uses swept axis checks below.
+ let baseX=oldX,baseZ=oldZ;
+ for(let pass=0;pass<2;pass++){
+  let moved=false;
+  for(const o of obstacles){
+   const dx=baseX-o.x,dz=baseZ-o.z,min=o.r+.42,d=Math.hypot(dx,dz);
+   if(d<min-.06){
+    let nx,nz;if(d>.001){nx=dx/d;nz=dz/d;}else{nx=Math.cos(yaw);nz=Math.sin(yaw);}
+    baseX=o.x+nx*(min+.04);baseZ=o.z+nz*(min+.04);moved=true;
+   }
+  }
+  if(!moved)break;
  }
- if(keys.Space&&grounded){jumpV=6;grounded=false;playJumpSound();}
- jumpV-=16*dt;player.position.y+=jumpV*dt;
- const doorWorldX=14.97,doorWorldZ=21.34,doorOpen=!!shelterDoors[0]?.open;
- const nx=player.position.x,nz=player.position.z,hx=nx-15,hz=nz-18;
- // A closed door is a solid panel. Stop at the side the player approached from; never teleport across it.
- if(!doorOpen&&Math.abs(nx-doorWorldX)<.78&&Math.abs(nz-doorWorldZ)<.34){
-  const prevWasInside=Math.abs(prevX-doorWorldX)<.78&&Math.abs(prevZ-doorWorldZ)<.34;
-  if(!prevWasInside){player.position.x=prevX;player.position.z=prevZ;}
-  else player.position.z=doorWorldZ+(prevZ<doorWorldZ?-.38:.38);
+ const blockedByObstacle=(x,z)=>{
+  for(const o of obstacles){const dx=x-o.x,dz=z-o.z,r=o.r+.42;if(dx*dx+dz*dz<r*r)return true;}
+  return false;
+ };
+ // Sweep each axis separately. If a wall/tree blocks one axis, the other axis still moves,
+ // so the player slides around corners instead of being snapped or trapped.
+ function sweepAxis(x,z,delta,axis){
+  if(Math.abs(delta)<1e-8)return axis==='x'?x:z;
+  const test=(q)=>blockedByObstacle(axis==='x'?q:x,axis==='z'?q:z);
+  const full=(axis==='x'?x:z)+delta;
+  if(!test(full))return full;
+  let lo=0,hi=1;
+  for(let i=0;i<11;i++){const mid=(lo+hi)*.5;if(test((axis==='x'?x:z)+delta*mid))hi=mid;else lo=mid;}
+  return (axis==='x'?x:z)+delta*Math.max(0,lo-.006);
  }
- // Solid house walls. The front wall has a centered doorway; its sides cannot be walked through.
- const crossedFront=(prevZ<=21.22&&player.position.z>21.22)||(prevZ>=21.22&&player.position.z<21.22);
- if(crossedFront&&Math.abs(player.position.x-15)>1.32)player.position.z=prevZ;
- if(Math.abs(player.position.z-18)<3.25&&Math.abs(Math.abs(player.position.x-15)-4.12)<.48)player.position.x=prevX;
- if(Math.abs(player.position.x-15)<4.08&&Math.abs(player.position.z-14.78)<.48)player.position.z=prevZ;
- // Watchtower stairs rise from the terrain to the platform; edge rails are treated as solid boundaries.
- let floor=heightAt(player.position.x,player.position.z);
+ let nx=sweepAxis(baseX,baseZ,moveX,'x');
+ let nz=sweepAxis(nx,baseZ,moveZ,'z');
+ // Keep the player within the walkable island boundary without radial teleporting.
+ const radius=Math.hypot(nx,nz);
+ if(radius>76){let lo=0,hi=1;for(let i=0;i<12;i++){const q=(lo+hi)*.5;if(Math.hypot(baseX+(nx-baseX)*q,baseZ+(nz-baseZ)*q)<=76)lo=q;else hi=q;}nx=baseX+(nx-baseX)*lo;nz=baseZ+(nz-baseZ)*lo;}
+
+ const crossed=(a,b,line)=>(a<line&&b>=line)||(a>line&&b<=line);
+ // Starter lodge walls. Only block movement across the actual wall planes.
+ // The central opening is passable only while the hinged door is open.
+ const localOldX=oldX-15,localNewX=nx-15,localOldZ=oldZ-18,localNewZ=nz-18;
+ const doorOpen=!!shelterDoors[0]?.open;
+ if(crossed(oldZ,nz,21.22)&&Math.abs(localNewX)<4.2){
+  const inDoorway=Math.abs(localNewX)<=1.32;
+  if(!inDoorway||!doorOpen)nz=oldZ;
+ }
+ // Side and rear walls; the veranda is deliberately not included in these wall planes.
+ if(crossed(oldX,nx,10.88)&&oldZ>14.72&&oldZ<21.28)nx=oldX;
+ if(crossed(oldX,nx,19.12)&&oldZ>14.72&&oldZ<21.28)nx=oldX;
+ if(crossed(oldZ,nz,14.78)&&Math.abs(localNewX)<4.2)nz=oldZ;
+ // If the player starts in a wall because of an old save, keep the last side rather than ejecting them.
+ if(Math.abs(nx-10.88)<.12&&nz>14.72&&nz<21.28)nx=oldX;
+ if(Math.abs(nx-19.12)<.12&&nz>14.72&&nz<21.28)nx=oldX;
+ if(Math.abs(nz-14.78)<.12&&Math.abs(nx-15)<4.2)nz=oldZ;
+
+ // Raised veranda rails: block at the rail plane; never snap the avatar to the house or outside.
+ const oldHx=oldX-15,oldHz=oldZ-18,newHx=nx-15,newHz=nz-18;
+ const onPorchBand=(z)=>z>=3.15&&z<=5.72;
+ const nearStarterPorch=Math.abs(oldHx)<4.7&&Math.abs(newHx)<4.7;
+ if(nearStarterPorch&&onPorchBand(newHz)&&crossed(oldX,nx,10.92)&&oldHx>-4.12)nx=oldX;
+ if(nearStarterPorch&&onPorchBand(newHz)&&crossed(oldX,nx,19.08)&&oldHx<4.12)nx=oldX;
+ // This rail belongs only to the starter veranda. Never apply its Z coordinate to the whole island.
+ if(nearStarterPorch&&crossed(oldZ,nz,23.57)&&Math.abs(newHx)>1.72)nz=oldZ;
+
+ // Three tower stairways and platforms. The same movement sweep handles their rails,
+ // while height is interpolated along the ramp and kept flat on each landing.
+ let floor=heightAt(nx,nz);
  for(const tw of watchTowers){
-  const tx=player.position.x-tw.x,tz=player.position.z-tw.z,low=tw.lowZ??13.0,high=tw.highZ??1.8;
-  if(Math.abs(tx)<1.65&&tz>high-.45&&tz<low+.45){
-   if(Math.abs(tx)>.98)player.position.x=tw.x+Math.sign(tx)*.98;
-   const q=Math.max(0,Math.min(1,(low-tz)/(low-high)));floor=tw.baseY+q*tw.deckY;
+  const tx=nx-tw.x,tz=nz-tw.z,oldTx=oldX-tw.x,oldTz=oldZ-tw.z;
+  const low=tw.lowZ??13.0,high=tw.highZ??1.8;
+  const inStairZ=tz>high-.35&&tz<low+.35;
+  if(inStairZ){
+   // Rail clearance applies across the whole stair corridor, including attempts to enter from the side.
+   if(Math.abs(tx)>.78&&crossed(oldX,nx,tw.x+Math.sign(tx)*.78))nx=oldX;
+   if(Math.abs(tx)<1.28){const q=Math.max(0,Math.min(1,(low-tz)/(low-high)));floor=tw.baseY+q*tw.deckY;}
   }
-  if(Math.abs(tx)<1.72&&Math.abs(tz)<1.72){
+  const onDeck=Math.abs(tx)<1.72&&Math.abs(tz)<1.72;
+  if(onDeck){
    floor=tw.baseY+tw.deckY;
-   if(Math.abs(tx)>1.42)player.position.x=tw.x+Math.sign(tx)*1.42;
-   if(tz<-1.42)player.position.z=tw.z-1.42;
-   if(tz>1.42&&Math.abs(tx)>.98)player.position.z=tw.z+1.42;
+   if(crossed(oldX,nx,tw.x-1.68)||crossed(oldX,nx,tw.x+1.68))nx=oldX;
+   if(crossed(oldZ,nz,tw.z-1.68))nz=oldZ;
+   if(crossed(oldZ,nz,tw.z+1.68)&&Math.abs(tx)>1.22)nz=oldZ;
   }
  }
- // Starter house and veranda share one continuous floor height, including the full doorway threshold.
- let finalHx=player.position.x-15,finalHz=player.position.z-18;
- // The veranda rails are solid: keep the player inside the side rails and behind the split front rail.
- if(finalHz>=3.15&&finalHz<=5.72&&Math.abs(finalHx)>4.08){player.position.x=15+Math.sign(finalHx)*4.08;finalHx=player.position.x-15;}
- if(finalHz>5.45&&Math.abs(finalHx)>1.72){player.position.z=23.45;finalHz=player.position.z-18;}
- const houseBase=heightAt(15,18),houseFloor=houseBase+.60;
- if(Math.abs(finalHx)<4.08&&finalHz>=-3.25&&finalHz<=5.62)floor=houseFloor;
- // Five-step approach: interpolate continuously from the veranda to natural ground so no hidden gap can drop the player.
- if(Math.abs(finalHx)<1.72&&finalHz>5.42&&finalHz<8.05){
-  const q=Math.max(0,Math.min(1,(8.05-finalHz)/(8.05-5.42)));
+
+ // Main house floor and the five-step exit remain at known continuous heights.
+ const hx=nx-15,hz=nz-18,houseBase=heightAt(15,18),houseFloor=houseBase+.60;
+ if(Math.abs(hx)<4.08&&hz>=-3.25&&hz<=5.62)floor=houseFloor;
+ if(Math.abs(hx)<1.72&&hz>5.42&&hz<8.05){
+  const q=Math.max(0,Math.min(1,(8.05-hz)/(8.05-5.42)));
   const stairGround=heightAt(15,25.95);floor=stairGround+q*(houseFloor-stairGround);
  }
+ // Other player-built cabins use their actual floor footprint (not a wide trigger zone).
  for(const structure of structures){
-  if(Math.abs(player.position.x-structure.position.x)<5.55&&Math.abs(player.position.z-structure.position.z)<4.75)floor=heightAt(structure.position.x,structure.position.z)+.58;
+  const sx=nx-structure.position.x,sz=nz-structure.position.z;
+  if(Math.abs(sx)<5.72&&Math.abs(sz)<4.72)floor=heightAt(structure.position.x,structure.position.z)+.58;
  }
+
+ if(!Number.isFinite(nx)||!Number.isFinite(nz)||!Number.isFinite(floor)){
+  nx=oldX;nz=oldZ;floor=heightAt(oldX,oldZ);
+ }
+ player.position.x=nx;player.position.z=nz;
+ if(keys.Space&&grounded){jumpV=6;grounded=false;playJumpSound();}
+ jumpV-=16*dt;player.position.y+=jumpV*dt;
  if(player.position.y<=floor){if(!grounded)playLandSound();player.position.y=floor;jumpV=0;grounded=true;}
+ // Invalid legacy coordinates are recovered to the last known ground point, never teleported to the house.
+ if(!Number.isFinite(player.position.y)||player.position.y<floor-12||player.position.y>floor+18){player.position.set(oldX,floor,oldZ);jumpV=0;grounded=true;}
  hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<100)hp=Math.min(100,hp+.04*dt);
 }
 function cameraUpdate(){player.visible=third;const torch=player.userData.carriedTorch;if(third){if(torch&&torch.parent!==player){torch.parent?.remove(torch);player.add(torch);}if(torch)torch.position.set(.58,1.22,.24);const target=player.position.clone();const offset=new THREE.Vector3(Math.sin(yaw)*cameraDistance,3.3+pitch*2,Math.cos(yaw)*cameraDistance);camera.position.copy(target).add(offset);camera.fov=baseCameraFov;camera.updateProjectionMatrix();camera.lookAt(target.x,target.y+1.25,target.z);}else{if(torch&&torch.parent!==camera){torch.parent?.remove(torch);camera.add(torch);}if(torch){torch.position.set(.42,-.42,-.76);torch.rotation.set(.16,0,-.14);}camera.position.set(player.position.x-Math.sin(yaw)*.12,player.position.y+1.72,player.position.z-Math.cos(yaw)*.12);const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir));}}
@@ -1484,9 +1579,9 @@ function updateLocalFogScreams(dt){
  localScreamTimer=8+Math.random()*11;
 }
 
-const clock=new THREE.Clock();let netTimer=0;
+const clock=new THREE.Clock();let netTimer=0,waterUpdateTimer=0,aimUpdateTimer=0,statsUpdateTimer=0,buildUpdateTimer=0,cachedAimTarget=null;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
-if(!isMobile||Math.floor(t*8)%2===0){for(let i=0;i<waterPos.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2];waterPos.array[i*3+1]=waterBase[i*3+1]+Math.sin(x*.11+t*.7)*.055+Math.cos(z*.14+t*.55)*.045;}waterPos.needsUpdate=true;}
+waterUpdateTimer+=dt;if(waterUpdateTimer>=(isLowEnd?.16:.08)){waterUpdateTimer=0;for(let i=0;i<waterPos.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2];waterPos.array[i*3+1]=waterBase[i*3+1]+Math.sin(x*.11+t*.7)*.055+Math.cos(z*.14+t*.55)*.045;}waterPos.needsUpdate=true;}
 clouds.children.forEach(c=>{c.position.x+=dt*.16;if(c.position.x>90)c.position.x=-90;});motes.material.opacity=.35+Math.sin(t*1.4)*.12;foam.material.opacity=.14+Math.sin(t*.8)*.05;
 if(playing){const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;move(dt);const walked=Math.hypot(player.position.x-beforeMoveX,player.position.z-beforeMoveZ);if(grounded&&walked>.012){footstepTimer-=dt;if(footstepTimer<=0){const runningNow=!!keys.ShiftLeft&&stamina>.5;playFootstep(runningNow,player.position.x,player.position.z);footstepTimer=runningNow?.31:.46;}}else footstepTimer=Math.min(footstepTimer,.06);updateAmbientAudio(dt);updateWildlifeAudio(dt);if(!online){for(const r of resources){if(!r.userData.active&&r.userData.respawnAt&&Date.now()>=r.userData.respawnAt){r.userData.active=true;r.userData.respawnAt=0;r.visible=true;}}}
  const pose=player.userData.pose||'stand';
@@ -1508,7 +1603,7 @@ if(playing){const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;mo
  const moving=(pose==='stand')&&!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),swing=moving?Math.sin(performance.now()*(keys.ShiftLeft?.018:.012))*(keys.ShiftLeft?.72:.5):0;
  if(pose==='stand'){if(!grounded){player.userData.leftArm.rotation.x=-.85;player.userData.rightArm.rotation.x=-.85;}else if(!moving&&player.userData.leftArm){player.userData.leftArm.rotation.x=Math.sin(t*1.4)*.035;player.userData.rightArm.rotation.x=-Math.sin(t*1.4)*.035;}if(player.userData.leftArm){player.userData.leftArm.rotation.x=swing;player.userData.rightArm.rotation.x=-swing;player.userData.leftLeg.rotation.x=-swing;player.userData.rightLeg.rotation.x=swing;}}
  if(player.userData.weapon)player.userData.weapon.visible=!!hasSpear;
- updateCreatures(dt);updateLocalFogScreams(dt);attackCooldown=Math.max(0,attackCooldown-dt);if(!online)day+=dt*.018;updateWeather(dt);updateDamageVignette(dt,t);if(player.userData.torchLight){const lit=hasTorch&&torchEquipped;player.userData.carriedTorch.visible=lit;player.userData.torchLight.intensity=lit?2.15+Math.sin(t*17)*.22:0;player.userData.torchFlame.rotation.z=Math.sin(t*13)*.08;player.userData.torchFlame.scale.set(1+Math.sin(t*19)*.08,1+Math.sin(t*15)*.11,1);}if(selectedBuild)updateBuildPreview();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}const aimed=getAimedTarget();let promptText='';if(aimed?.type==='chest')promptText='[E] Открыть сундук';else if(aimed?.type==='door')promptText=aimed.data.open?'[E] Закрыть дверь':'[E] Открыть дверь';else if(aimed?.type==='furniture'){if(aimed.data.kind==='sofa'){const free=sofaSeatCandidates(aimed.data).filter(seat=>!sofaSeatIsOccupied(seat)).length;promptText=free?`[E] Лечь на диван · свободно мест: ${free}/2`:'Диван занят · 0/2';}else promptText='[E] '+(aimed.data.kind==='bed'?'Лечь':'Сесть');}else if(aimed?.type==='resource')promptText='[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[aimed.data.userData.type]||'ресурс');else if(aimed?.type==='tree')promptText=hasAxe?'[E] Рубить дерево':'[E] Нужен топор';else if(aimed?.type==='animal')promptText='ЛКМ — атаковать';$('prompt').textContent=promptText;$('prompt').style.opacity=promptText?'1':'0';setStats();}
+ updateCreatures(dt);updateLocalFogScreams(dt);attackCooldown=Math.max(0,attackCooldown-dt);if(!online)day+=dt*.018;updateWeather(dt);updateDamageVignette(dt,t);if(player.userData.torchLight){const lit=hasTorch&&torchEquipped;player.userData.carriedTorch.visible=lit;player.userData.torchLight.intensity=lit?2.15+Math.sin(t*17)*.22:0;player.userData.torchFlame.rotation.z=Math.sin(t*13)*.08;player.userData.torchFlame.scale.set(1+Math.sin(t*19)*.08,1+Math.sin(t*15)*.11,1);}if(selectedBuild){buildUpdateTimer+=dt;if(buildUpdateTimer>.10){buildUpdateTimer=0;updateBuildPreview();}}netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}aimUpdateTimer+=dt;statsUpdateTimer+=dt;if(aimUpdateTimer>.10){aimUpdateTimer=0;cachedAimTarget=getAimedTarget();}if(statsUpdateTimer>.10){statsUpdateTimer=0;setStats();}const aimed=cachedAimTarget;let promptText='';if(aimed?.type==='chest')promptText='[E] Открыть сундук';else if(aimed?.type==='door')promptText=aimed.data.open?'[E] Закрыть дверь':'[E] Открыть дверь';else if(aimed?.type==='furniture'){if(aimed.data.kind==='sofa'){const free=sofaSeatCandidates(aimed.data).filter(seat=>!sofaSeatIsOccupied(seat)).length;promptText=free?`[E] Лечь на диван · свободно мест: ${free}/2`:'Диван занят · 0/2';}else promptText='[E] '+(aimed.data.kind==='bed'?'Лечь':'Сесть');}else if(aimed?.type==='resource')promptText='[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[aimed.data.userData.type]||'ресурс');else if(aimed?.type==='tree')promptText=hasAxe?'[E] Рубить дерево':'[E] Нужен топор';else if(aimed?.type==='animal')promptText='ЛКМ — атаковать';$('prompt').textContent=promptText;$('prompt').style.opacity=promptText?'1':'0';}
  for(const entry of remotePlayers.values()){
   const m=entry.mesh,alpha=1-Math.exp(-14*dt);
   const tx=entry.targetX,tz=entry.targetZ;
@@ -1528,6 +1623,6 @@ if(playing){const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;mo
  cameraUpdate();
  renderer.render(scene,camera);
 }
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?1.0:1.35));renderer.setSize(innerWidth,innerHeight);});
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?.85:1.2));renderer.setSize(innerWidth,innerHeight);});
 </script>
 </body></html>

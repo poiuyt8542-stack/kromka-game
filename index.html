@@ -67,7 +67,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 </head>
 <body>
 <div id="game"></div>
-<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 1.0 EQUIPMENT & SURVIVAL</small></div>
+<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 1.4 HOUSE & MOBILE</small></div>
 <div id="stats" class="panel">
  <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
  <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
@@ -78,7 +78,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  <div class="item">🌿 Волокно <span id="fiber">0</span></div><div class="item">🍓 Ягоды <span id="berries">0</span></div>
  <div class="item">🥩 Мясо <span id="meat">0</span></div><div class="item">🦌 Шкура <span id="hide">0</span></div>
 </div></div>
-<div id="topActions"><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ</button><button id="bagBtn">🎒 РЮКЗАК [I]</button><button id="bookBtn">📖 СПРАВОЧНИК [H]</button></div>
+<div id="topActions"><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ</button><button id="buildBtn">СТРОИТЬ [G]</button><button id="craftBtn">КРАФТ [C]</button><button id="bagBtn">🎒 РЮКЗАК [I]</button><button id="bookBtn">📖 СПРАВОЧНИК [H]</button></div>
 <div id="objective" class="panel"><strong>ПЕРВАЯ ЗАДАЧА</strong><span id="task">Собери ресурсы, создай нож и отбейся от лесных ищeeк.</span></div>
 <div id="controls" class="panel">WASD — движение · SHIFT — бег<br>E — собрать · B — укрытие · G — строительство · C — крафт<br>V — камера · ЛКМ — атака<br>SPACE — прыжок · ESC — курсор</div>
 <div id="prompt" class="panel"></div><div id="crosshair"></div><div id="toast" class="panel"></div><div id="mapLabel">ОСТРОВ · СЕКТОР 01</div>
@@ -248,7 +248,48 @@ function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
 function save(){const data={x:player.position.x,z:player.position.z,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
 function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;player.position.set(d.x,heightAt(d.x,d.z),d.z);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
-function placeShelter(x,z,notify=true){const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const wood=mat(0x815b38);const floor=new THREE.Mesh(new THREE.BoxGeometry(3.2,.22,3.2),wood);floor.position.y=.2;g.add(floor);for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(.16,2.1,.16),wood);p.position.set(i%2?1.45:-1.45,1.25,i<2?1.45:-1.45);g.add(p);}const wallMat=mat(0x8c6848),glassMat=new THREE.MeshPhysicalMaterial({color:0x9bdedc,transparent:true,opacity:.28,roughness:.12,metalness:.05,clearcoat:1});for(const zSide of [-1.45,1.45]){const w=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.65,.12),wallMat);w.position.set(0,1.05,zSide);g.add(w);}for(const xSide of [-1.45,1.45]){const w=new THREE.Mesh(new THREE.BoxGeometry(.12,1.65,2.8),wallMat);w.position.set(xSide,1.05,0);g.add(w);const pane=new THREE.Mesh(new THREE.BoxGeometry(.035,.9,1.2),glassMat);pane.position.set(xSide*.96,1.35,0);g.add(pane);}const door=new THREE.Group();door.position.set(-.58,.22,1.52);const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.8,.09),wood);doorPanel.position.set(.52,.9,0);door.add(doorPanel);g.add(door);const roof=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.4,4),mat(0x52654b));roof.rotation.y=Math.PI/4;roof.position.y=2.6;g.add(roof);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});island.add(g);structures.push(g);if(notify)toast('Укрытие построено');}
+const shelterDoors=[];
+function placeShelter(x,z,notify=true){
+ const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);
+ const wood=mat(0x765033),plank=mat(0x9a7048),trim=mat(0x4d3425),roofMat=mat(0x34483b);
+ const glass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.22,roughness:.08,metalness:.08,clearcoat:1,side:THREE.DoubleSide});
+ function part(w,h,d,m,px,py,pz){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
+ // raised plank floor and perimeter foundation
+ part(3.55,.22,3.55,trim,0,.12,0);
+ for(let i=0;i<9;i++)part(.37,.07,3.35,plank,-1.48+i*.37,.27,0);
+ // back wall
+ part(3.25,2.15,.16,wood,0,1.43,-1.62);
+ // front wall with a real open doorway in the middle
+ part(.99,2.15,.16,wood,-1.13,1.43,1.62);part(.99,2.15,.16,wood,1.13,1.43,1.62);part(1.27,.42,.16,wood,0,2.30,1.62);
+ // side walls with framed glass windows, leaving the window opening transparent
+ for(const side of [-1,1]){
+  part(.16,2.15,.62,wood,side*1.62,1.43,-1.25);part(.16,2.15,.62,wood,side*1.62,1.43,1.25);
+  part(.16,.55,1.88,wood,side*1.62,.62,0);part(.16,.55,1.88,wood,side*1.62,2.23,0);
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(.035,1.05,1.82),glass);pane.position.set(side*1.62,1.42,0);g.add(pane);
+  for(const zz of [-.96,.96])part(.12,1.15,.10,plank,side*1.62,1.42,zz);
+  part(.12,.10,2.0,plank,side*1.62,.86,0);part(.12,.10,2.0,plank,side*1.62,1.98,0);
+ }
+ // hinged door leaf, pivoted at the left side of the opening
+ const hinge=new THREE.Group();hinge.position.set(-.63,.28,1.70);
+ const leaf=new THREE.Mesh(new THREE.BoxGeometry(1.18,1.82,.10),plank);leaf.position.set(.59,.91,0);leaf.castShadow=true;hinge.add(leaf);
+ for(let yy=.35;yy<1.65;yy+=.42){const strip=new THREE.Mesh(new THREE.BoxGeometry(1.12,.035,.115),wood);strip.position.set(.59,yy,.01);hinge.add(strip);}
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),mat(0xd5b56b,.3));knob.position.set(1.03,.94,.09);hinge.add(knob);g.add(hinge);shelterDoors.push({hinge,x,z,open:false});
+ // simple pitched roof with visible wooden underside
+ const roofA=part(2.45,.16,3.75,roofMat,-.66,2.72,0);roofA.rotation.z=-.38;
+ const roofB=part(2.45,.16,3.75,roofMat,.66,2.72,0);roofB.rotation.z=.38;
+ // roof ridge and corner beams
+ part(.14,.14,3.85,trim,0,3.18,0);
+ for(const xx of [-1.55,1.55])for(const zz of [-1.55,1.55])part(.13,2.35,.13,trim,xx,1.43,zz);
+ island.add(g);structures.push(g);
+ // furnished starter interior: chair, armchair, sofa and bed; all are real interactable furniture pieces
+ if(typeof makeBuildMesh==='function'){
+  makeBuildMesh('bed',x-.72,z-.55,'shelter-bed-'+x+'-'+z);
+  makeBuildMesh('sofa',x+.70,z-.65,'shelter-sofa-'+x+'-'+z);
+  makeBuildMesh('chair',x-.78,z+.65,'shelter-chair-'+x+'-'+z);
+  makeBuildMesh('armchair',x+.78,z+.62,'shelter-armchair-'+x+'-'+z);
+ }
+ if(notify)toast('Укрытие построено');
+}
 
 const buildCosts={
  foundation:{wood:4,stone:2},floor:{wood:2},wall:{wood:3},door:{wood:4,fiber:2},
@@ -267,9 +308,9 @@ function makeBuildMesh(kind,x,z,id){
  if(kind==='roof'){const a=new THREE.Mesh(new THREE.BoxGeometry(2.2,.14,1.5),plank);a.position.set(0,2.05,0);a.rotation.z=-.35;a.castShadow=true;group.add(a);const b=a.clone();b.position.x=.65;b.rotation.z=.35;group.add(b);}
  if(kind==='stairs'){for(let i=0;i<5;i++)box(2,.22,.38,plank,0,.12+i*.32,-.8+i*.35);}
  if(kind==='fence'){box(2,.9,.12,wood,0,.45,0);for(let x=-.8;x<=.81;x+=.4)box(.12,1.15,.16,plank,x,.55,0);}
- if(kind==='chair'||kind==='armchair'||kind==='sofa'||kind==='bed'){const seat=kind==='sofa'?2.2:kind==='bed'?2.15:kind==='armchair'?1.05:.72;const depth=kind==='bed'?1.45:.78;const cushion=mat(kind==='bed'?0x9cae9c:kind==='sofa'?0x526d78:0x765b4d,.92);box(seat,.18,depth,wood,0,.55,0);box(seat-.12,.2,depth-.12,cushion,0,.73,0);if(kind==='bed'){box(seat,.12,.16,wood,0,.84,-depth/2+.08);box(seat,.12,.16,wood,0,.84,depth/2-.08);}else{box(seat,.72,.16,wood,0,.99,-depth/2+.06);if(kind==='sofa'||kind==='armchair'){box(.14,.78,depth,wood,-seat/2+.07,.9,0);box(.14,.78,depth,wood,seat/2-.07,.9,0);}}for(const sx of [-1,1])for(const sz of [-1,1])box(.12,.55,.12,wood,sx*(seat/2-.1),.28,sz*(depth/2-.1));group.userData.furniture=true;}
+ if(kind==='chair'||kind==='armchair'||kind==='sofa'||kind==='bed'){const seat=kind==='sofa'?2.2:kind==='bed'?2.15:kind==='armchair'?1.05:.72;const depth=kind==='bed'?1.45:.78;const cushion=mat(kind==='bed'?0x9cae9c:kind==='sofa'?0x526d78:0x765b4d,.92);box(seat,.18,depth,wood,0,.55,0);box(seat-.12,.2,depth-.12,cushion,0,.73,0);if(kind==='bed'){box(seat,.12,.16,wood,0,.84,-depth/2+.08);box(seat,.12,.16,wood,0,.84,depth/2-.08);}else{box(seat,.72,.16,wood,0,.99,-depth/2+.06);if(kind==='sofa'||kind==='armchair'){box(.14,.78,depth,wood,-seat/2+.07,.9,0);box(.14,.78,depth,wood,seat/2-.07,.9,0);}}for(const sx of [-1,1])for(const sz of [-1,1])box(.12,.55,.12,wood,sx*(seat/2-.1),.28,sz*(depth/2-.1));}
  if(kind==='campfire'){const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.13,6,12),stone);ring.rotation.x=Math.PI/2;ring.position.y=.15;group.add(ring);const flame=new THREE.Mesh(new THREE.ConeGeometry(.28,.85,7),new THREE.MeshBasicMaterial({color:0xff9b42}));flame.position.y=.58;group.add(flame);}
- group.userData={netId:id,kind,x,z};island.add(group);builtPieces.set(id,group);return group;
+ group.userData={netId:id,kind,x,z,furniture:['chair','armchair','sofa','bed'].includes(kind)};island.add(group);builtPieces.set(id,group);return group;
 }
 function openBuild(){buildOpen=!buildOpen;$('buildPanel').style.display=buildOpen?'block':'none';if(buildOpen){document.exitPointerLock?.();}else if(playing)renderer.domElement.requestPointerLock?.();}
 function placeSelectedBuild(){
@@ -285,10 +326,10 @@ function placeSelectedBuild(){
  syncInventory();makeBuildMesh(selectedBuild,x,z,'local-'+Date.now()+Math.random());toast('Элемент построен');return true;
 }
 document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{selectedBuild=b.dataset.build;$('buildHint').textContent='Выбрано: '+b.textContent.split('\\n')[0]+' · ЛКМ для размещения';toast('Режим строительства: '+selectedBuild);});
-$('closeBuild').onclick=()=>openBuild();
+$('closeBuild').onclick=()=>openBuild();$('buildBtn').onclick=()=>openBuild();$('craftBtn').onclick=()=>toggleCraft();
 function nearResource(){let best=null,dist=2.8;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
 function nearbyFurniture(){let best=null,dist=2.2;for(const g of builtPieces.values()){if(!g.userData.furniture)continue;const d=Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z);if(d<dist){dist=d;best=g;}}return best;}
-let resting=false;function useFurniture(){const f=nearbyFurniture();if(!f){resting=false;return false;}resting=!resting;const kind=f.userData.kind;player.position.set(f.position.x,heightAt(f.position.x,f.position.z)+ (kind==='bed'?.05:0),f.position.z);player.rotation.y=f.rotation.y;toast(resting?(kind==='bed'?'Ты лёг отдохнуть':'Ты сел отдохнуть'):'Ты встал');return true;}
+let resting=false;function toggleNearbyShelterDoor(){let best=null,dist=2.7;for(const d of shelterDoors){const n=Math.hypot(player.position.x-d.x,player.position.z-d.z);if(n<dist){dist=n;best=d;}}if(!best)return false;best.open=!best.open;best.hinge.rotation.y=best.open?-Math.PI*.48:0;toast(best.open?'Дверь открыта':'Дверь закрыта');return true;}function useFurniture(){if(toggleNearbyShelterDoor())return true;const f=nearbyFurniture();if(!f){resting=false;return false;}resting=!resting;const kind=f.userData.kind;player.position.set(f.position.x,heightAt(f.position.x,f.position.z)+ (kind==='bed'?.05:0),f.position.z);player.rotation.y=f.rotation.y;toast(resting?(kind==='bed'?'Ты лёг отдохнуть':'Ты сел отдохнуть'):'Ты встал');return true;}
 function gather(){const r=nearResource();if(!r)return toast('Рядом нет ресурсов');const d=r.userData;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}d.active=false;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);}
 function build(){if(inventory.wood<5||inventory.stone<3||inventory.fiber<2)return toast('Нужно: 5 дерева, 3 камня, 2 волокна');const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const x=player.position.x+dir.x*3,z=player.position.z+dir.z*3;if(Math.hypot(x,z)>30)return toast('Нельзя строить за пределами острова');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'place',x,z}));return;}inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;placeShelter(x,z);syncInventory();save();}
 function switchCamera(){third=!third;player.visible=third;$('cameraBtn').textContent=third?'ВИД: 3 ЛИЦО [V]':'ВИД: 1 ЛИЦО [V]';cameraUpdate();}
@@ -515,7 +556,7 @@ if(playing){move(dt);
   const groundY=heightAt(m.position.x,m.position.z);
   m.position.y+=(groundY-m.position.y)*Math.min(1,alpha*1.4);
   let da=((entry.targetAngle-m.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
-  m.rotation.y+=da*alpha;m.rotation.x+=(entry.resting?-1.15:0-m.rotation.x)*alpha;
+  m.rotation.y+=da*alpha;m.rotation.x+=((entry.resting?-1.15:0)-m.rotation.x)*alpha;
  }
  renderer.render(scene,camera);}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});

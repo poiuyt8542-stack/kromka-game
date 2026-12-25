@@ -1,6 +1,6 @@
 const http=require('http'),fs=require('fs'),path=require('path'),WebSocket=require('ws');
 const PORT=Number(process.env.PORT||3000),ROOT=__dirname;
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.wav':'audio/wav'};
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent((req.url||'/').split('?')[0]),file=pathname==='/'?'index.html':pathname.replace(/^\/+/,'');
  const full=path.resolve(ROOT,file);
@@ -31,7 +31,7 @@ function broadcast(){const s=state();for(const p of world.players.values())send(
 function err(ws,message){send(ws,{type:'error',message});}
 function inventory(p){send(p.ws,{type:'inventory',inventory:inv(p),gear:gearData(p)});}
 function near(p,x,y,r){return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-p.x,y-p.y)<=r;}
-const towerSafeZones=[{x:-49,z:13,r:6.7,kind:'watchtower'},{x:45,z:-43,r:6.7,kind:'watchtower'},{x:42,z:34,r:6.7,kind:'watchtower'}];
+const towerSafeZones=[{x:-50,z:4,r:6.7,kind:'watchtower'},{x:14,z:-40,r:6.7,kind:'watchtower'},{x:54,z:16,r:6.7,kind:'watchtower'}];
 function safeZones(){
  const zones=[{x:15,z:18,r:8.2,kind:'house'},...towerSafeZones];
  for(const s of world.shelters)zones.push({x:s.x,z:s.y,r:8.0,kind:'shelter'});
@@ -70,7 +70,7 @@ function spawnFogMonster(){
   let y=Math.max(-67,Math.min(67,target.y+Math.sin(angle)*distance));
   if(Math.hypot(x,y)>72||Math.hypot(x,y)<9||isProtected(x,y))continue;
   if(world.animals.some(a=>!a.dead&&a.kind==='fog'&&Math.hypot(a.x-x,a.y-y)<9))continue;
-  world.animals.push({id:'fog-'+world.nextFogId++,kind:'fog',name:'Туманник',x,y,hp:72,maxHp:72,dead:false,attackCooldown:1.1,screamCooldown:0,screamSeq:0,alerted:false,speed:5.85,attack:7,alertRange:26,fogBorn:true});
+  world.animals.push({id:'fog-'+world.nextFogId++,kind:'fog',name:'Туманник',x,y,hp:72,maxHp:72,dead:false,angle:0,attackCooldown:1.1,screamCooldown:0,screamSeq:0,alerted:false,speed:5.85,attack:7,alertRange:26,fogBorn:true});
   return true;
  }
  return false;
@@ -202,12 +202,14 @@ setInterval(()=>{
   if(a.kind==='deer'){
    if(d<5&&d>0.1){
     const step=(a.speed||2.4)*dt;
+    a.angle=Math.atan2(-dx,-dz);
     a.x-=dx/d*step;a.y-=dz/d*step;
     const r=Math.hypot(a.x,a.y);if(r>72){a.x*=72/r;a.y*=72/r;}
    }
    continue;
   }
   const isFog=a.kind==='fog';
+  if(d>0.05)a.angle=Math.atan2(dx,dz);
   const alertRange=isFog?(a.alertRange||26):13;
   const attackRange=isFog?1.9:1.8;
   const speed=isFog?5.85:1.8;

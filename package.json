@@ -1,8 +1,8 @@
 {
   "name": "kromka-island-server",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "private": true,
-  "description": "KROMKA cooperative survival sandbox 1.4 House & Mobile",
+  "description": "KROMKA cooperative survival sandbox 1.6 Mobile Optimized",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

@@ -106,4 +106,4 @@ setInterval(()=>{
  }
  broadcast();
 },250);
-server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 1.4 HOUSE & MOBILE listening on 0.0.0.0:${PORT}`));
+server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 1.6 MOBILE OPTIMIZED listening on 0.0.0.0:${PORT}`));

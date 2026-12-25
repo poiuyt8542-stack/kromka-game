@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>КРОМКА — Затерянный остров 2.0 Island Life</title>
+<title>КРОМКА — Затерянный остров 2.1 Homestead & Forest</title>
 <style>
 :root{--glass:rgba(8,18,22,.78);--line:rgba(210,240,226,.17);--mint:#a6f2c8;--muted:#a9c2b6}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071318;color:#effaf2;font-family:Inter,system-ui,Segoe UI,sans-serif}
@@ -75,7 +75,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 <body>
 <div id="game"></div>
 <div id="mobileRotate"><div class="rotateCard"><span>↻</span>Поверни телефон горизонтально<br><small style="display:block;margin-top:12px;color:#a9c2b6;font-weight:400">Так обзор и управление будут удобнее</small></div></div>
-<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 1.8 HOUSE REBUILD</small></div>
+<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.1 HOMESTEAD & FOREST</small></div>
 <div id="stats" class="panel">
  <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
  <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
@@ -88,7 +88,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 </div></div>
 <div id="topActions"><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ</button><button id="buildBtn">СТРОИТЬ [G]</button><button id="craftBtn">КРАФТ [C]</button><button id="bagBtn">🎒 РЮКЗАК [I]</button><button id="bookBtn">📖 СПРАВОЧНИК [H]</button></div>
 <div id="objective" class="panel"><strong>ПЕРВАЯ ЗАДАЧА</strong><span id="task">Собери ресурсы, создай нож и отбейся от лесных ищeeк.</span></div>
-<div id="controls" class="panel">WASD — движение · SHIFT — бег<br>E — собрать · B — укрытие · G — строительство · C — крафт<br>V — камера · ЛКМ — атака<br>SPACE — прыжок · ESC — курсор</div>
+<div id="controls" class="panel">WASD — движение · SHIFT — бег<br>E — собрать / рубить · B — большой дом · G — строительство · C — крафт<br>V — камера · ЛКМ — атака<br>SPACE — прыжок · ESC — курсор</div>
 <div id="prompt" class="panel"></div><div id="crosshair"></div><div id="toast" class="panel"></div><div id="mapLabel">ОСТРОВ · СЕКТОР 01</div>
 <div id="mobileControls" aria-label="Мобильное управление">
  <div id="lookArea"></div>
@@ -107,7 +107,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  </div>
 </div>
 <div id="buildPanel" class="panel" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:min(520px,calc(100% - 24px));padding:16px">
- <b style="color:var(--mint);letter-spacing:.12em">СТРОИТЕЛЬСТВО · G</b>
+ <b style="color:var(--mint);letter-spacing:.12em">СТРОИТЕЛЬСТВО · G · БОЛЬШОЙ ДОМ</b>
  <p style="font-size:11px;color:#b5c9be">Выбери элемент, наведи центральный прицел на свободное место и подтверди ЛКМ или кнопкой «Действие». Постройка появится в зелёном призраке; красный означает, что место занято.</p>
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
   <button data-build="foundation">Фундамент<br><small>4 дерево · 2 камня</small></button>
@@ -178,15 +178,15 @@ scene.add(new THREE.HemisphereLight(0xd8f2ff,0x33442a,1.85));const fillLight=new
 const sun=new THREE.DirectionalLight(0xffe2b4,2.4);sun.position.set(-35,55,22);sun.castShadow=!isMobile;sun.shadow.mapSize.set(isMobile?512:3072,isMobile?512:3072);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const sand=mat(0xc6b58a),grass=mat(0x547d4a),darkGrass=mat(0x365d3d),bark=mat(0x60432e),leaf=mat(0x285b3b),leaf2=mat(0x39734a),rockMat=mat(0x737d78),woodMat=mat(0x9b7047),stoneMat=mat(0x929d99),fiberMat=mat(0x9aaf65),berryMat=mat(0xb94f4b);
-const water=new THREE.Mesh(new THREE.PlaneGeometry(180,180,isMobile?28:70,isMobile?28:70),new THREE.MeshPhysicalMaterial({color:0x267c88,roughness:.19,metalness:.08,clearcoat:.9,clearcoatRoughness:.12,transparent:true,opacity:.91}));water.rotation.x=-Math.PI/2;water.position.y=-.8;water.receiveShadow=true;scene.add(water);const waterPos=water.geometry.attributes.position,waterBase=Float32Array.from(waterPos.array);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(260,260,isMobile?34:88,isMobile?34:88),new THREE.MeshPhysicalMaterial({color:0x267c88,roughness:.19,metalness:.08,clearcoat:.9,clearcoatRoughness:.12,transparent:true,opacity:.91}));water.rotation.x=-Math.PI/2;water.position.y=-.8;water.receiveShadow=true;scene.add(water);const waterPos=water.geometry.attributes.position,waterBase=Float32Array.from(waterPos.array);
 const island=new THREE.Group();scene.add(island);
-function heightAt(x,z){const r=Math.hypot(x,z);return Math.max(-.12,Math.min(3.0,(1-r/52)*2.7)) + Math.sin(x*.18)*.25+Math.cos(z*.16)*.21;}
+function heightAt(x,z){const r=Math.hypot(x,z);return Math.max(-.12,Math.min(3.0,(1-r/94)*3.2)) + Math.sin(x*.18)*.25+Math.cos(z*.16)*.21;}
 const geo=new THREE.PlaneGeometry(112,112,isMobile?70:120,isMobile?70:120);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}geo.computeVertexNormals();const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x759b61,roughness:.96}));ground.receiveShadow=true;island.add(ground);
-const beachGeo=new THREE.RingGeometry(47,54,120);beachGeo.rotateX(-Math.PI/2);const beach=new THREE.Mesh(beachGeo,sand);beach.position.y=-.08;island.add(beach);
+const beachGeo=new THREE.RingGeometry(86,96,160);beachGeo.rotateX(-Math.PI/2);const beach=new THREE.Mesh(beachGeo,sand);beach.position.y=-.08;island.add(beach);
 // scatter rocks and vegetation
 let seed=93821;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-const obstacles=[];
-function tree(x,z,scale=1){
+const obstacles=[];const treeMeshes=new Map();const foliage=[];
+function tree(x,z,scale=1,id=null){
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.scale.set(scale,scale*1.32,scale);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,4.6,9),bark);trunk.position.y=2.3;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);
  const branchMat=mat(0x705039);
@@ -195,12 +195,12 @@ function tree(x,z,scale=1){
  for(let i=0;i<11;i++){const a=i*2.399,r=.45+rand()*.85,y=3.1+rand()*2.8;const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.85+rand()*.45,1),greens[i%greens.length]);crown.position.set(Math.cos(a)*r,y,Math.sin(a)*r);crown.scale.set(1.05,.82,1);crown.castShadow=true;crown.receiveShadow=true;g.add(crown);}
  island.add(g);obstacles.push({x,z,r:.78*scale});
 }
-for(let i=0;i<(isMobile?74:130);i++){const a=rand()*Math.PI*2,r=9+rand()*34,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
+for(let i=0;i<(isMobile?74:130);i++){const a=rand()*Math.PI*2,r=9+rand()*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
 function rock(x,z,s=1){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
-for(let i=0;i<(isMobile?24:42);i++){const a=rand()*Math.PI*2,r=6+rand()*40,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
+for(let i=0;i<(isMobile?24:42);i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
 const grassMat=mat(0x719653),flowerMats=[mat(0xe7d49a),mat(0xd98d7d),mat(0xe6e5ce)];
-for(let i=0;i<(isMobile?190:620);i++){const a=rand()*Math.PI*2,r=4+rand()*42,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>47||obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+.45))continue;const tuft=new THREE.Group();tuft.position.set(x,heightAt(x,z),z);for(let j=0;j<3+Math.floor(rand()*4);j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.07+rand()*.04,.45+rand()*.4,4),grassMat);blade.position.set((rand()-.5)*.24,.2,(rand()-.5)*.24);blade.rotation.z=(rand()-.5)*.7;tuft.add(blade);}if(i%11===0){const f=new THREE.Mesh(new THREE.SphereGeometry(.085,7,6),flowerMats[i%3]);f.position.y=.42;tuft.add(f);}island.add(tuft);}
-for(let i=0;i<(isMobile?26:55);i++){const a=rand()*Math.PI*2,r=7+rand()*39,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>46)continue;const bush=new THREE.Group();bush.position.set(x,heightAt(x,z),z);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.38+rand()*.22,1),j%2?leaf2:leaf);b.position.set((rand()-.5)*.9,.35+rand()*.35,(rand()-.5)*.9);b.castShadow=true;bush.add(b);}island.add(bush);}
+for(let i=0;i<(isMobile?190:620);i++){const a=rand()*Math.PI*2,r=4+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>82||obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+.45))continue;const tuft=new THREE.Group();tuft.position.set(x,heightAt(x,z),z);for(let j=0;j<3+Math.floor(rand()*4);j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.07+rand()*.04,.45+rand()*.4,4),grassMat);blade.position.set((rand()-.5)*.24,.2,(rand()-.5)*.24);blade.rotation.z=(rand()-.5)*.7;tuft.add(blade);}if(i%11===0){const f=new THREE.Mesh(new THREE.SphereGeometry(.085,7,6),flowerMats[i%3]);f.position.y=.42;tuft.add(f);}island.add(tuft);foliage.push({mesh:tuft,x,z,r:.42});}
+for(let i=0;i<(isMobile?26:55);i++){const a=rand()*Math.PI*2,r=7+rand()*75,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>82)continue;const bush=new THREE.Group();bush.position.set(x,heightAt(x,z),z);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.38+rand()*.22,1),j%2?leaf2:leaf);b.position.set((rand()-.5)*.9,.35+rand()*.35,(rand()-.5)*.9);b.castShadow=true;bush.add(b);}island.add(bush);foliage.push({mesh:bush,x,z,r:.75});}
 const clouds=new THREE.Group();scene.add(clouds);const cloudMat=new THREE.MeshStandardMaterial({color:0xf1f6ed,roughness:1,transparent:true,opacity:.22,depthWrite:false});
 for(let i=0;i<(isMobile?6:13);i++){const c=new THREE.Group();c.position.set((rand()-.5)*150,27+rand()*13,(rand()-.5)*150);for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(2.5+rand()*2.5,10,8),cloudMat);puff.position.set((rand()-.5)*7,(rand()-.5)*1.2,(rand()-.5)*4);puff.scale.y=.42;c.add(puff);}clouds.add(c);}
 
@@ -233,7 +233,7 @@ const player=makePlayer();player.position.set(0,heightAt(0,8),8);scene.add(playe
 function applyEquipment(target=player,gear=null){if(!target?.userData)return;const e=gear?.equipped||gear||{armor:equippedArmor,pack:equippedPack,helmet:equippedHelmet};if(target.userData.armorVisual)target.userData.armorVisual.visible=!!e.armor;if(target.userData.packVisual)target.userData.packVisual.visible=!!e.pack;if(target.userData.helmetVisual)target.userData.helmetVisual.visible=!!e.helmet;}
 function updateGearUI(){const rows=[['equipArmor',hasArmor,equippedArmor],['equipPack',hasPack,equippedPack],['equipHelmet',hasHelmet,equippedHelmet]];for(const [id,owned,on] of rows){const b=$(id);if(b){b.disabled=!owned;b.textContent=!owned?'НЕТ':on?'СНЯТЬ':'НАДЕТЬ';}}const status=[];if(equippedArmor)status.push('броня: −35% урона');if(equippedHelmet)status.push('шлем: −10% урона');if(equippedPack)status.push('рюкзак: +25% восстановления энергии');$('gearStatus').textContent=status.length?'Надето: '+status.join(' · '):'Экипировка пока не надета.';}
 function toggleGear(key){const owned=key==='armor'?hasArmor:key==='pack'?hasPack:hasHelmet;const on=key==='armor'?equippedArmor:key==='pack'?equippedPack:equippedHelmet;if(!owned)return toast('Сначала создай этот предмет в мастерской');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'equipGear',key,equipped:!on}));return;}if(key==='armor')equippedArmor=!equippedArmor;else if(key==='pack')equippedPack=!equippedPack;else equippedHelmet=!equippedHelmet;applyEquipment(player);updateGearUI();save();toast(on?'Экипировка снята':'Экипировка надета');}
-function setServerGear(g){if(!g)return;hasArmor=!!g.armor;hasPack=!!g.pack;hasHelmet=!!g.helmet;equippedArmor=!!g.equipped?.armor;equippedPack=!!g.equipped?.pack;equippedHelmet=!!g.equipped?.helmet;applyEquipment(player);updateGearUI();syncInventory();}
+function setServerGear(g){if(!g)return;hasAxe=!!g.axe;hasArmor=!!g.armor;hasPack=!!g.pack;hasHelmet=!!g.helmet;equippedArmor=!!g.equipped?.armor;equippedPack=!!g.equipped?.pack;equippedHelmet=!!g.equipped?.helmet;applyEquipment(player);updateGearUI();syncInventory();}
 $('equipArmor').onclick=()=>toggleGear('armor');$('equipPack').onclick=()=>toggleGear('pack');$('equipHelmet').onclick=()=>toggleGear('helmet');
 
 const inventory={wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0};let hasArmor=false,hasPack=false,hasHelmet=false,equippedArmor=false,equippedPack=false,equippedHelmet=false;let hp=100,stamina=100,hunger=100,third=true,playing=false,locked=false,online=false,ws=null,playerId=null,lastNet=0,day=0,attackCooldown=0,jumpV=0,grounded=true;
@@ -270,14 +270,14 @@ labPart(.72,.65,.42,labTrim,1.15,.48,-.8);labPart(.76,.12,.46,labPlank,1.15,.86,
 island.add(lab);
 
 const foamMat=new THREE.MeshBasicMaterial({color:0xc8eee6,transparent:true,opacity:.2,side:THREE.DoubleSide});
-const foam=new THREE.Mesh(new THREE.RingGeometry(29.2,30.2,128),foamMat);foam.rotation.x=-Math.PI/2;foam.position.y=-.02;island.add(foam);
+const foam=new THREE.Mesh(new THREE.RingGeometry(83.2,84.2,160),foamMat);foam.rotation.x=-Math.PI/2;foam.position.y=-.02;island.add(foam);
 const moteGeo=new THREE.BufferGeometry(),moteCount=isMobile?35:110,motePositions=new Float32Array(moteCount*3);
-for(let i=0;i<moteCount;i++){const a=rand()*Math.PI*2,r=4+rand()*25;motePositions[i*3]=Math.cos(a)*r;motePositions[i*3+1]=.4+rand()*5;motePositions[i*3+2]=Math.sin(a)*r;}
+for(let i=0;i<moteCount;i++){const a=rand()*Math.PI*2,r=4+rand()*76;motePositions[i*3]=Math.cos(a)*r;motePositions[i*3+1]=.4+rand()*5;motePositions[i*3+2]=Math.sin(a)*r;}
 moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));
 const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xd5e8bb,size:.07,transparent:true,opacity:.5,depthWrite:false}));island.add(motes);
 const resources=[];const resourceMeshes=new Map();let structures=[];
 function addResource(id,type,x,z){const group=new THREE.Group();group.position.set(x,heightAt(x,z),z);let mesh;if(type==='wood'){mesh=new THREE.Group();for(let j=0;j<3;j++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.2,7),woodMat);log.rotation.z=Math.PI/2;log.position.set((j-1)*.22,.16,0);mesh.add(log);}}else if(type==='stone'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.43,0),stoneMat);mesh.scale.set(1.1,.8,.9);mesh.position.y=.3;}else if(type==='fiber'){mesh=new THREE.Group();for(let j=0;j<5;j++){const stem=new THREE.Mesh(new THREE.ConeGeometry(.12,.9,5),fiberMat);stem.position.set(Math.cos(j*1.25)*.17,.42,Math.sin(j*1.25)*.17);stem.rotation.z=(rand()-.5)*.6;mesh.add(stem);}}else{mesh=new THREE.Group();const bush=new THREE.Mesh(new THREE.SphereGeometry(.38,8,7),leaf2);bush.position.y=.25;mesh.add(bush);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),berryMat);b.position.set(Math.cos(j*1.25)*.3,.35+rand()*.2,Math.sin(j*1.25)*.3);mesh.add(b);}}group.add(mesh);group.userData={id,type,x,z,active:true};island.add(group);resources.push(group);resourceMeshes.set(id,group);}
-let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*25,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>46)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
+let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>84)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
 function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasSpear)eq.push('🔱 Копьё');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();}
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
 function save(){const data={x:player.position.x,z:player.position.z,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
@@ -285,52 +285,64 @@ function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));i
 const shelterDoors=[];
 // The fixed expedition outpost has a real interactive hinged door too.
 shelterDoors.push({hinge:labDoor,x:14.38,z:19.79,open:false,group:lab});
+function clearBuildingSite(x,z,rx=7,rz=6){
+ for(const [id,t] of treeMeshes){if(Math.abs(t.x-x)<rx+1.5&&Math.abs(t.z-z)<rz+1.5){island.remove(t.mesh);treeMeshes.delete(id);const i=obstacles.indexOf(t.obstacle);if(i>=0)obstacles.splice(i,1);}}
+ for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){island.remove(f.mesh);foliage.splice(i,1);}}
+}
 function placeShelter(x,z,notify=true){
+ clearBuildingSite(x,z,6.6,5.6);
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);
- const wood=mat(0x765033),plank=mat(0x9a7048),trim=mat(0x4d3425),roofMat=mat(0x34483b);
- const glass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.22,roughness:.08,metalness:.08,clearcoat:1,side:THREE.DoubleSide});
+ const wood=mat(0x765033),plank=mat(0x9a7048),trim=mat(0x493326),roofMat=mat(0x34483b),dark=mat(0x29231c);
+ const glass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.28,roughness:.08,metalness:.08,clearcoat:1,side:THREE.DoubleSide});
  function part(w,h,d,m,px,py,pz){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
- // raised plank floor and perimeter foundation
- part(3.55,.22,3.55,trim,0,.12,0);
- for(let i=0;i<9;i++)part(.37,.07,3.35,plank,-1.48+i*.37,.27,0);
- // back wall
- part(3.25,2.15,.16,wood,0,1.43,-1.62);
- // front wall with a real open doorway in the middle
- part(.99,2.15,.16,wood,-1.13,1.43,1.62);part(.99,2.15,.16,wood,1.13,1.43,1.62);part(1.27,.42,.16,wood,0,2.30,1.62);
- // side walls with framed glass windows, leaving the window opening transparent
+ // spacious 12 x 10 timber cabin: raised stone footings, layered plank floor and perimeter beams
+ for(let xx=-5;xx<=5;xx+=2.5)for(let zz=-4;zz<=4;zz+=2.5){const foot=new THREE.Mesh(new THREE.BoxGeometry(.55,.38,.55),mat(0x73766d));foot.position.set(xx,.19,zz);foot.castShadow=true;g.add(foot);}
+ part(11.8,.22,9.8,trim,0,.42,0);
+ for(let i=0;i<24;i++)part(.47,.09,9.55,plank,-5.4+i*.47,.58,0);
+ // framed rear wall with horizontal timber courses
+ for(let y=.9;y<3.05;y+=.42)part(11.4,.34,.18,wood,0,y,-4.78);
+ for(let xx=-5.55;xx<=5.56;xx+=1.85)part(.16,2.65,.22,trim,xx,1.95,-4.78);
+ // front wall leaves a wide entry; side panels flank the hinged double door
+ for(let y=.9;y<2.75;y+=.42){part(3.65,.34,.18,wood,-3.72,y,4.78);part(3.65,.34,.18,wood,3.72,y,4.78);}
+ for(const xx of [-5.55,-1.82,1.82,5.55])part(.18,2.55,.24,trim,xx,1.9,4.78);
+ part(3.75,.22,.22,trim,0,2.78,4.78);
+ // side walls: large real glazed windows with sill, lintel, mullions and shutters
  for(const side of [-1,1]){
-  part(.16,2.15,.62,wood,side*1.62,1.43,-1.25);part(.16,2.15,.62,wood,side*1.62,1.43,1.25);
-  part(.16,.55,1.88,wood,side*1.62,.62,0);part(.16,.55,1.88,wood,side*1.62,2.23,0);
-  const pane=new THREE.Mesh(new THREE.BoxGeometry(.035,1.05,1.82),glass);pane.position.set(side*1.62,1.42,0);g.add(pane);
-  for(const zz of [-.96,.96])part(.12,1.15,.10,plank,side*1.62,1.42,zz);
-  part(.12,.10,2.0,plank,side*1.62,.86,0);part(.12,.10,2.0,plank,side*1.62,1.98,0);
+  for(let y=.9;y<3.05;y+=.42){part(.18,.34,9.45,wood,side*5.68,y,0);}
+  for(const zz of [-4.72,-2.35,0,2.35,4.72])part(.22,2.6,.18,trim,side*5.68,1.92,zz);
+  for(const zz of [-2.35,2.35]){
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(.045,1.38,1.95),glass);pane.position.set(side*5.68,2.0,zz);g.add(pane);
+   part(.28,1.58,.12,plank,side*5.68,2.0,zz-1.02);part(.28,1.58,.12,plank,side*5.68,2.0,zz+1.02);
+   part(.3,.14,2.18,trim,side*5.68,1.24,zz);part(.3,.14,2.18,trim,side*5.68,2.76,zz);
+   part(.3,.09,1.95,plank,side*5.68,2.0,zz);
+  }
  }
- // hinged door leaf, pivoted at the left side of the opening
- const hinge=new THREE.Group();hinge.position.set(-.63,.28,1.70);
- const leaf=new THREE.Mesh(new THREE.BoxGeometry(1.18,1.82,.10),plank);leaf.position.set(.59,.91,0);leaf.castShadow=true;hinge.add(leaf);
- for(let yy=.35;yy<1.65;yy+=.42){const strip=new THREE.Mesh(new THREE.BoxGeometry(1.12,.035,.115),wood);strip.position.set(.59,yy,.01);hinge.add(strip);}
- const knob=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),mat(0xd5b56b,.3));knob.position.set(1.03,.94,.09);hinge.add(knob);g.add(hinge);shelterDoors.push({hinge,x,z,open:false,group:g});
- // simple pitched roof with visible wooden underside
- const roofA=part(2.25,.22,3.95,roofMat,-.58,2.82,0);roofA.rotation.z=.38;
- const roofB=part(2.25,.22,3.95,roofMat,.58,2.82,0);roofB.rotation.z=-.38;
- // ridge cap, fascia and rafters make the roof read as a proper gable.
- part(.2,.2,4.08,trim,0,3.24,0);
- for(const xx of [-1.45,-.72,.72,1.45]){const r=part(.11,.12,3.82,trim,xx,2.52,0);r.rotation.z=xx<0?.38:-.38;}
- for(const zz of [-1.94,1.94]){part(2.2,.12,.12,plank,0,2.42,zz);}
- for(const xx of [-1.55,1.55])for(const zz of [-1.55,1.55])part(.13,2.35,.13,trim,xx,1.43,zz);
- // Interior beams, warm ceiling lamp and a small storage chest.
- for(const zz of [-1.42,1.42])part(3.05,.09,.09,trim,0,2.36,zz);
- const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xffa53a,emissiveIntensity:1.1}));lamp.position.set(0,2.25,-.25);g.add(lamp);
- part(.72,.55,.48,trim,1.12,.55,-1.02);part(.78,.12,.52,plank,1.12,.88,-1.02);
+ // two-leaf front door with visible iron straps and brass handles
+ const doorGroup=new THREE.Group();doorGroup.position.set(-1.65,.62,4.84);
+ for(const side of [0,1]){const leafDoor=new THREE.Group();leafDoor.position.x=side*1.65;const panel=new THREE.Mesh(new THREE.BoxGeometry(1.62,2.12,.13),plank);panel.position.set((side?-.81:.81),1.06,0);panel.castShadow=true;leafDoor.add(panel);for(let yy=.38;yy<2;yy+=.5){const rail=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.16),trim);rail.position.set(side?-.81:.81,yy,.02);leafDoor.add(rail);}const handle=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(0xd5b56b,.3));handle.position.set(side?-.28:.28,1.05,.12);leafDoor.add(handle);doorGroup.add(leafDoor);}
+ g.add(doorGroup);shelterDoors.push({hinge:doorGroup,x,z,open:false,group:g});
+ // pitched roof with broad overhang, exposed rafters and dark shingles
+ const roofA=part(6.55,.25,10.7,roofMat,-3.05,3.9,0);roofA.rotation.z=.38;
+ const roofB=part(6.55,.25,10.7,roofMat,3.05,3.9,0);roofB.rotation.z=-.38;
+ part(.24,.24,10.85,trim,0,6.0,0);
+ for(const xx of [-5.4,-3.6,-1.8,0,1.8,3.6,5.4]){const r=part(.13,.14,9.8,trim,xx,3.35,0);r.rotation.z=xx<0?.38:-.38;}
+ for(const zz of [-5.15,5.15])for(const xx of [-5.5,5.5])part(.18,2.8,.18,trim,xx,1.95,zz);
+ // interior ceiling cross beams, warm hanging lamps and a central woven rug
+ for(const zz of [-3.7,0,3.7])part(11.1,.13,.15,trim,0,3.15,zz);
+ const lampMat=new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xffa53a,emissiveIntensity:1.35});
+ for(const xx of [-2.8,2.8]){part(.06,.65,.06,trim,xx,3.25,0);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.2,14,12),lampMat);lamp.position.set(xx,2.86,0);g.add(lamp);}
+ const rug=new THREE.Mesh(new THREE.BoxGeometry(3.8,.035,2.7),mat(0x8b5140));rug.position.set(0,.73,0);g.add(rug);
+ // detailed kitchen/storage wall: counter, cabinets, shelves and a chest
+ for(const xx of [-4.35,-2.95]){part(.85,.9,.75,trim,xx,.98,-3.65);part(.92,.12,.82,plank,xx,1.48,-3.65);part(.72,.42,.05,wood,xx,1.03,-3.24);}
+ for(let yy of [1.75,2.35]){part(2.6,.12,.38,plank,3.9,yy,-4.35);for(const xx of [2.75,3.55,4.35,5.05]){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.3,10),mat(0x9baf91));jar.position.set(xx,yy+.2,-4.35);g.add(jar);}}
+ part(1.5,.9,.75,trim,4.45,.98,3.55);part(1.58,.14,.8,plank,4.45,1.5,3.55);
  island.add(g);structures.push(g);
- // furnished starter interior: chair, armchair, sofa and bed; all are real interactable furniture pieces
- if(typeof makeBuildMesh==='function'){
-  makeBuildMesh('bed',x-.72,z-.55,'shelter-bed-'+x+'-'+z);
-  makeBuildMesh('sofa',x+.70,z-.65,'shelter-sofa-'+x+'-'+z);
-  makeBuildMesh('chair',x-.78,z+.65,'shelter-chair-'+x+'-'+z);
-  makeBuildMesh('armchair',x+.78,z+.62,'shelter-armchair-'+x+'-'+z);
- }
- if(notify)toast('Укрытие построено');
+ // Furnished interior: bed, sofa, armchairs, dining table and chairs are usable furniture objects.
+ const furniture=[['bed',-3.55,-1.75,Math.PI],['sofa',2.75,1.65,0],['armchair',1.25,1.65,0],['armchair',4.2,1.65,0],['chair',-1.0,2.75,Math.PI],['chair',1.0,2.75,Math.PI]];
+ for(const [kind,dx,dz,rot] of furniture){const f=makeBuildMesh(kind,x+dx,z+dz,`house-${kind}-${x}-${z}-${dx}-${dz}`,rot);f.userData.houseFurniture=true;}
+ // Dining table and bookcase are fixed decorative meshes attached to the cabin interior.
+ const table=new THREE.Group();table.position.set(x-.0,heightAt(x,z),z-2.65);const tm=mat(0x9a7048);const top=new THREE.Mesh(new THREE.BoxGeometry(2.5,.16,1.25),tm);top.position.y=1.0;table.add(top);for(const ax of [-1,1])for(const az of [-.45,.45]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.95,.13),trim);leg.position.set(ax*1.08,.48,az);table.add(leg);}island.add(table);
+ if(notify)toast('Большой деревянный дом построен · мебель и окна установлены');
 }
 
 const buildCosts={
@@ -373,6 +385,7 @@ function makeBuildMesh(kind,x,z,id,rotation=0){
  if(kind==='campfire'){const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.13,6,12),stone);ring.rotation.x=Math.PI/2;ring.position.y=.15;group.add(ring);const flame=new THREE.Mesh(new THREE.ConeGeometry(.28,.85,7),new THREE.MeshBasicMaterial({color:0xff9b42}));flame.position.y=.58;group.add(flame);}
  group.userData={netId:id,kind,x,z,furniture:['chair','armchair','sofa','bed'].includes(kind)};island.add(group);builtPieces.set(id,group);return group;
 }
+clearBuildingSite(15,18,3.2,3.0);
 function openBuild(){buildOpen=!buildOpen;$('buildPanel').style.display=buildOpen?'block':'none';if(buildOpen){document.exitPointerLock?.();}else if(playing)renderer.domElement.requestPointerLock?.();}
 let buildPreview=null,buildTarget=null;
 const buildRaycaster=new THREE.Raycaster();
@@ -383,9 +396,9 @@ function getBuildTarget(){
  const hits=buildRaycaster.intersectObject(ground,false);
  if(!hits.length)return null;
  const hit=hits[0].point,dist=Math.hypot(hit.x-player.position.x,hit.z-player.position.z);
- if(dist<1.6||dist>10||Math.hypot(hit.x,hit.z)>30)return null;
+ if(dist<1.6||dist>18||Math.hypot(hit.x,hit.z)>84)return null;
  const grid=buildGrid(selectedBuild),x=Math.round(hit.x/grid)*grid,z=Math.round(hit.z/grid)*grid;
- if(Math.hypot(x-player.position.x,z-player.position.z)>14||Math.hypot(x,z)>46)return null;
+ if(Math.hypot(x-player.position.x,z-player.position.z)>14||Math.hypot(x,z)>84)return null;
  const rotation=Math.round(yaw/(Math.PI/2))*(Math.PI/2);
  const isFurniture=['chair','armchair','sofa','bed','campfire'].includes(selectedBuild);const occupied=[...builtPieces.values()].some(o=>{if(o.userData.preview)return false;const d=Math.hypot(o.position.x-x,o.position.z-z);if(isFurniture&&o.userData.furniture)return d<.85;return o.userData.kind===selectedBuild&&d<.25;});
  return {x,z,rotation,valid:!occupied};
@@ -410,7 +423,7 @@ function placeSelectedBuild(){
  if(!selectedBuild)return false;
  const cost=buildCosts[selectedBuild];if(!cost)return false;
  for(const [k,v] of Object.entries(cost)){if((inventory[k]||0)<v){toast('Не хватает материалов');return true;}}
- const target=getBuildTarget();if(!target){toast('Наведи прицел на землю в пределах 10 м');return true;}
+ const target=getBuildTarget();if(!target){toast('Наведи прицел на землю в пределах 18 м');return true;}
  if(!target.valid){toast('Это место уже занято — выбери свободное');return true;}
  const {x,z,rotation}=target;
  if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'buildPiece',kind:selectedBuild,x,z,rotation}));return true;}
@@ -422,8 +435,10 @@ $('closeBuild').onclick=()=>openBuild();$('buildBtn').onclick=()=>openBuild();$(
 function nearResource(){let best=null,dist=2.8;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
 function nearbyFurniture(){let best=null,dist=2.2;for(const g of builtPieces.values()){if(!g.userData.furniture)continue;const d=Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z);if(d<dist){dist=d;best=g;}}return best;}
 let resting=false;function toggleNearbyShelterDoor(){let best=null,dist=3.1;for(const d of shelterDoors){const n=Math.hypot(player.position.x-d.x,player.position.z-d.z);if(n<dist){dist=n;best=d;}}if(!best)return false;const shelterId=best.group?.userData?.netId;if(online&&ws?.readyState===1&&shelterId){ws.send(JSON.stringify({type:'toggleDoor',shelterId}));return true;}best.open=!best.open;best.hinge.rotation.y=best.open?-Math.PI*.5:0;toast(best.open?'Дверь открыта':'Дверь закрыта');return true;}function useFurniture(){if(toggleNearbyShelterDoor())return true;const f=nearbyFurniture();if(!f){resting=false;return false;}resting=!resting;const kind=f.userData.kind;player.position.set(f.position.x,heightAt(f.position.x,f.position.z)+ (kind==='bed'?.05:0),f.position.z);player.rotation.y=f.rotation.y;toast(resting?(kind==='bed'?'Ты лёг отдохнуть':'Ты сел отдохнуть'):'Ты встал');return true;}
-function gather(){const r=nearResource();if(!r)return toast('Рядом нет ресурсов');const d=r.userData;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}d.active=false;d.respawnAt=Date.now()+90000;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);}
-function build(){if(inventory.wood<5||inventory.stone<3||inventory.fiber<2)return toast('Нужно: 5 дерева, 3 камня, 2 волокна');const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const x=player.position.x+dir.x*3,z=player.position.z+dir.z*3;if(Math.hypot(x,z)>46)return toast('Нельзя строить за пределами острова');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'place',x,z}));return;}inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;placeShelter(x,z);syncInventory();save();}
+function nearTree(){let best=null,dist=3.7;for(const [id,t] of treeMeshes){const d=Math.hypot(player.position.x-t.x,player.position.z-t.z);if(d<dist){dist=d;best={id,...t};}}return best;}
+function chopTree(){const t=nearTree();if(!t)return false;if(!hasAxe)return toast('Нужен топор: создай его в мастерской');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'chopTree',treeId:t.id}));return true;}const live=treeMeshes.get(t.id);if(!live)return false;live.hp--;toast(live.hp>0?`Дерево повреждено · осталось ударов: ${live.hp}`:'Дерево срублено · +8 дерева');if(live.hp<=0){island.remove(live.mesh);treeMeshes.delete(t.id);const i=obstacles.indexOf(live.obstacle);if(i>=0)obstacles.splice(i,1);inventory.wood+=8;syncInventory();}return true;}
+function gather(){if(chopTree())return;const r=nearResource();if(!r)return toast('Рядом нет ресурсов');const d=r.userData;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}d.active=false;d.respawnAt=Date.now()+90000;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);}
+function build(){if(inventory.wood<5||inventory.stone<3||inventory.fiber<2)return toast('Нужно: 5 дерева, 3 камня, 2 волокна');const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const x=player.position.x+dir.x*3,z=player.position.z+dir.z*3;if(Math.hypot(x,z)>84)return toast('Нельзя строить за пределами острова');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'place',x,z}));return;}inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;placeShelter(x,z);syncInventory();save();}
 function switchCamera(){third=!third;player.visible=third;$('cameraBtn').textContent=third?'ВИД: 3 ЛИЦО [V]':'ВИД: 1 ЛИЦО [V]';cameraUpdate();}
 $('cameraBtn').onclick=switchCamera;$('saveBtn').onclick=save;
 function togglePanel(id){const el=$(id),open=el.style.display!=='block';$('bagPanel').style.display='none';$('bookPanel').style.display='none';if(open){el.style.display='block';document.exitPointerLock?.();}else if(playing)renderer.domElement.requestPointerLock?.();}
@@ -485,7 +500,7 @@ function connect(){
   ws.onmessage=e=>{
    const m=JSON.parse(e.data);
    if(m.type==='welcome'){
-    online=true;playerId=m.id;syncAnimals(m.animals||[]);
+    online=true;playerId=m.id;syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
     for(const r of resources){island.remove(r);resourceMeshes.delete(r.userData.id);}
     resources.length=0;resourceMeshes.clear();
     for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);
@@ -495,7 +510,7 @@ function connect(){
     toast('Подключено к общему миру · '+(m.players||[]).length+'/4');
    }
    if(m.type==='state'){
-    syncAnimals(m.animals||[]);
+    syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
     for(const n of m.nodes){
      const r=resourceMeshes.get(n.id);
      if(r){r.userData.active=n.active;r.visible=n.active;}
@@ -508,7 +523,7 @@ function connect(){
     for(const piece of m.pieces||[])if(!builtPieces.has(piece.id))makeBuildMesh(piece.kind,piece.x,piece.y,piece.id,piece.rotation||0);
     updateRemotePlayers(m.players||[]);
    }
-   if(m.type==='inventory')setServerInventory(m.inventory,m.gear);
+   if(m.type==='inventory')setServerInventory(m.inventory,m.gear);if(m.type==='treeHit')toast('Удар по дереву · осталось ударов: '+m.hp);if(m.type==='treeChopped'){const live=treeMeshes.get(m.treeId);if(live){island.remove(live.mesh);treeMeshes.delete(m.treeId);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
    if(m.type==='damage'){const dealt=Number(m.amount)||0;hp=Math.max(0,hp-dealt);setStats();const attacker=m.attackerName||'Неизвестный монстр';toast(attacker+' атаковал тебя! −'+dealt+' HP'+(Number(m.rawAmount)>dealt?' (экипировка смягчила удар)':''));}
    if(m.type==='gathered')toast('Ресурс добавлен в общий инвентарь');
    if(m.type==='error')toast(m.message);
@@ -551,7 +566,7 @@ $('touchBook')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing
 $('touchCamera')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)switchCamera();});
 $('touchSave')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)save();});
 function move(dt){const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
-const r=Math.hypot(player.position.x,player.position.z);if(r>48){player.position.x*=48/r;player.position.z*=48/r;}
+const r=Math.hypot(player.position.x,player.position.z);if(r>88){player.position.x*=88/r;player.position.z*=88/r;}
 for(const o of obstacles){const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}}
 if(keys.Space&&grounded){jumpV=6;grounded=false;}jumpV-=16*dt;player.position.y+=jumpV*dt;const floor=heightAt(player.position.x,player.position.z);if(player.position.y<=floor){player.position.y=floor;jumpV=0;grounded=true;}
 hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<100)hp=Math.min(100,hp+.04*dt);
@@ -649,7 +664,7 @@ function spend(cost){for(const [k,v] of Object.entries(cost)){if(inventory[k]<v)
 $('craftKnife').onclick=()=>{if(hasKnife)return toast('Каменный нож уже создан');if(spend({stone:3,fiber:2})){hasKnife=true;$('task').textContent='Каменный нож готов. Исследуй лес и остерегайся красноглазых существ.';toast('Каменный нож создан: урон увеличен');}};
 $('craftBandage').onclick=()=>{if(spend({fiber:2,berries:2})){hp=Math.min(100,hp+35);setStats();toast('Повязка использована: +35 здоровья');}};
 $('craftFood').onclick=()=>{if(spend({berries:3})){hunger=Math.min(100,hunger+30);setStats();toast('Полевой паёк съеден');}};
-$('craftAxe').onclick=()=>{if(hasAxe)return toast('Усиленный топор уже создан');if(spend({wood:4,stone:2})){hasAxe=true;toast('Усиленный топор создан: сбор эффективнее');}};
+$('craftAxe').onclick=()=>{if(hasAxe)return toast('Усиленный топор уже создан');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'axe'}));return;}if(spend({wood:4,stone:2})){hasAxe=true;syncInventory();toast('Усиленный топор создан: теперь можно рубить деревья');}};
 $('craftSpear').onclick=()=>{if(hasSpear)return toast('Копьё уже создано');if(spend({wood:3,fiber:2,stone:1})){hasSpear=true;toast('Копьё создано: урон увеличен');}};
 $('craftArmor').onclick=()=>{if(hasArmor)return toast('Кожаная броня уже создана');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'armor'}));return;}if(spend({hide:5,fiber:3})){hasArmor=true;syncInventory();toast('Кожаная броня создана — надень её в рюкзаке');}};
 $('craftPack').onclick=()=>{if(hasPack)return toast('Усиленный рюкзак уже создан');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'pack'}));return;}if(spend({hide:4,fiber:3,wood:2})){hasPack=true;syncInventory();toast('Усиленный рюкзак создан — надень его в рюкзаке');}};
@@ -665,7 +680,7 @@ if(playing){move(dt);if(!online){for(const r of resources){if(!r.userData.active
  if(!grounded){player.userData.leftArm.rotation.x=-.85;player.userData.rightArm.rotation.x=-.85;}else if(!moving&&player.userData.leftArm){player.userData.leftArm.rotation.x=Math.sin(t*1.4)*.035;player.userData.rightArm.rotation.x=-Math.sin(t*1.4)*.035;}
  if(player.userData.leftArm){player.userData.leftArm.rotation.x=swing;player.userData.rightArm.rotation.x=-swing;player.userData.leftLeg.rotation.x=-swing;player.userData.rightLeg.rotation.x=swing;}
  if(player.userData.weapon)player.userData.weapon.visible=!!hasSpear;
- updateCreatures(dt);attackCooldown=Math.max(0,attackCooldown-dt);day+=dt*.018;sun.position.set(Math.cos(day)*45,Math.max(10,Math.sin(day)*55),Math.sin(day)*40);sun.intensity=.7+Math.max(0,Math.sin(day))*1.8;scene.background.setHSL(.52,.24,.28+Math.max(0,Math.sin(day))*.27);scene.fog.color.copy(scene.background);cameraUpdate();if(selectedBuild)updateBuildPreview();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}const n=nearResource(),f=nearbyFurniture();$('prompt').textContent=f?'[E] '+(resting?'Встать':(f.userData.kind==='bed'?'Лечь':'Сесть')):n?'[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[n.userData.type]):'';$('prompt').style.opacity=(n||f)?'1':'0';setStats();}
+ updateCreatures(dt);attackCooldown=Math.max(0,attackCooldown-dt);day+=dt*.018;sun.position.set(Math.cos(day)*45,Math.max(10,Math.sin(day)*55),Math.sin(day)*40);sun.intensity=.7+Math.max(0,Math.sin(day))*1.8;scene.background.setHSL(.52,.24,.28+Math.max(0,Math.sin(day))*.27);scene.fog.color.copy(scene.background);cameraUpdate();if(selectedBuild)updateBuildPreview();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}const n=nearResource(),f=nearbyFurniture(),t=nearTree();$('prompt').textContent=t?(hasAxe?'[E] Рубить дерево':'[E] Нужен топор')+' · '+(t.hp||3):f?'[E] '+(resting?'Встать':(f.userData.kind==='bed'?'Лечь':'Сесть')):n?'[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[n.userData.type]):'';$('prompt').style.opacity=(n||f)?'1':'0';setStats();}
  for(const entry of remotePlayers.values()){
   const m=entry.mesh,alpha=1-Math.exp(-14*dt);
   const tx=entry.targetX,tz=entry.targetZ;

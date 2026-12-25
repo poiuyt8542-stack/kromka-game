@@ -1,8 +1,8 @@
 {
   "name": "kromka-island-server",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "KROMKA cooperative survival sandbox 2.0 Wildlife Models",
+  "description": "KROMKA 2.1 Homestead, expanded island and shared tree harvesting",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

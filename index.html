@@ -6,7 +6,7 @@
 <style>
 :root{--glass:rgba(8,18,22,.78);--line:rgba(210,240,226,.17);--mint:#a6f2c8;--muted:#a9c2b6}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071318;color:#effaf2;font-family:Inter,system-ui,Segoe UI,sans-serif}
-#game{position:fixed;inset:0}canvas{display:block}
+#game{position:fixed;inset:0}canvas{display:block;touch-action:none}
 body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 48%,rgba(5,18,17,.22) 100%),linear-gradient(180deg,rgba(10,30,27,.12),transparent 24%,transparent 76%,rgba(5,16,15,.22));z-index:2}
 .panel{backdrop-filter:blur(18px) saturate(1.25);box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06)}
 #brand b{text-shadow:0 0 22px rgba(166,242,200,.3)}#crosshair{width:7px;height:7px;box-shadow:0 0 10px #dffff0}
@@ -51,6 +51,18 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 .equipment{margin-top:15px;padding:13px;border:1px solid var(--line);border-radius:12px}.equipment>b{font-size:10px;color:var(--mint);letter-spacing:.13em}.equipment div{font-size:12px;color:#d6e6dc;margin-top:8px;line-height:1.7}.manualNote{font-size:10px;color:#8fa99c;line-height:1.5}
 .gearRows{display:grid;gap:7px;margin-top:10px}.gearRows>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:11px}.gearRows button{font-size:9px;padding:6px 8px}.manualBody{padding-top:8px}.manualBody section{padding:9px 2px;border-bottom:1px solid var(--line)}.manualBody h3{font-size:12px;color:var(--mint);margin:3px 0 6px}.manualBody p{font-size:11px;color:#d3e3d9;line-height:1.6;margin:5px 0}.manualBody b{color:#fff}
 @media(max-width:700px){#topActions{top:48px;left:10px;right:10px;transform:none;justify-content:center;flex-wrap:wrap}#topActions button{font-size:9px;padding:7px}.bagGrid{grid-template-columns:repeat(2,1fr)}.manualPanel{top:52%;max-height:78vh}}
+
+/* Mobile touch controls */
+#mobileControls{display:none;position:fixed;inset:0;z-index:3;pointer-events:none;touch-action:none}
+#movePad{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:142px;height:142px;border:2px solid #d8f6e455;border-radius:50%;background:#071b1b66;backdrop-filter:blur(5px);pointer-events:auto;touch-action:none}
+#moveNub{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:#a6f2c899;border:1px solid #dffff0aa;box-shadow:0 4px 20px #0008}
+#lookArea{position:absolute;right:0;top:22%;width:54%;height:55%;pointer-events:auto;touch-action:none}
+#mobileActions{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,58px);gap:9px;pointer-events:auto}
+#mobileActions button{width:58px;height:58px;border-radius:50%;font-size:20px;padding:0;background:#0b2422d9;border:1px solid #b9ebd477;box-shadow:0 4px 15px #0008;touch-action:none}
+#mobileActions button small{display:block;font-size:8px;line-height:1;color:#d9eee2}
+#mobileActions button:active{background:#9be6b8;color:#09221a}
+@media(pointer:coarse),(max-width:700px){#mobileControls{display:block}#controls{display:none}#objective{bottom:180px;max-width:165px}#inventory{display:none}#stats{width:142px}#topActions{max-width:calc(100% - 20px);gap:4px}#topActions button{font-size:8px;padding:6px 7px}#prompt{bottom:24%;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -70,6 +82,16 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 <div id="objective" class="panel"><strong>ПЕРВАЯ ЗАДАЧА</strong><span id="task">Собери ресурсы, создай нож и отбейся от лесных ищeeк.</span></div>
 <div id="controls" class="panel">WASD — движение · SHIFT — бег<br>E — собрать · B — укрытие · G — строительство · C — крафт<br>V — камера · ЛКМ — атака<br>SPACE — прыжок · ESC — курсор</div>
 <div id="prompt" class="panel"></div><div id="crosshair"></div><div id="toast" class="panel"></div><div id="mapLabel">ОСТРОВ · СЕКТОР 01</div>
+<div id="mobileControls" aria-label="Мобильное управление">
+ <div id="lookArea"></div>
+ <div id="movePad"><div id="moveNub"></div></div>
+ <div id="mobileActions">
+  <button id="touchUse" type="button">E<small>ДЕЙСТВИЕ</small></button>
+  <button id="touchAttack" type="button">⚔<small>АТАКА</small></button>
+  <button id="touchJump" type="button">⬆<small>ПРЫЖОК</small></button>
+  <button id="touchRun" type="button">🏃<small>БЕГ</small></button>
+ </div>
+</div>
 <div id="buildPanel" class="panel" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:min(520px,calc(100% - 24px));padding:16px">
  <b style="color:var(--mint);letter-spacing:.12em">СТРОИТЕЛЬСТВО · G</b>
  <p style="font-size:11px;color:#b5c9be">Выбери элемент, затем нажми ЛКМ, чтобы поставить его перед собой. Сетка 2×2 м.</p>
@@ -83,6 +105,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
   <button data-build="stairs">Лестница<br><small>3 дерева</small></button>
   <button data-build="fence">Забор<br><small>2 дерева</small></button>
   <button data-build="campfire">Костёр<br><small>3 дерева · 2 камня</small></button>
+  <button data-build="chair">Стул<br><small>3 дерева</small></button><button data-build="armchair">Кресло<br><small>5 дерева · 2 волокна</small></button><button data-build="sofa">Диван<br><small>7 дерева · 3 волокна</small></button><button data-build="bed">Кровать<br><small>6 дерева · 3 волокна</small></button>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><small id="buildHint" style="color:#b5c9be">Выбери элемент</small><button id="closeBuild">ЗАКРЫТЬ</button></div>
 </div>
@@ -129,7 +152,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  </div>
 </div>
 
-<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 0.9 — меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E · B · V · ЛКМ · SPACE · ESC</div></div></div>
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.2 — дом, мебель и отдых · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -225,11 +248,11 @@ function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
 function save(){const data={x:player.position.x,z:player.position.z,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
 function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;player.position.set(d.x,heightAt(d.x,d.z),d.z);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
-function placeShelter(x,z,notify=true){const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const wood=mat(0x815b38);const floor=new THREE.Mesh(new THREE.BoxGeometry(3.2,.22,3.2),wood);floor.position.y=.2;g.add(floor);for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(.18,2.1,.18),wood);p.position.set(i%2?1.45:-1.45,1.25,i<2?1.45:-1.45);g.add(p);}const roof=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.4,4),mat(0x52654b));roof.rotation.y=Math.PI/4;roof.position.y=2.6;g.add(roof);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});island.add(g);structures.push(g);if(notify)toast('Укрытие построено');}
+function placeShelter(x,z,notify=true){const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const wood=mat(0x815b38);const floor=new THREE.Mesh(new THREE.BoxGeometry(3.2,.22,3.2),wood);floor.position.y=.2;g.add(floor);for(let i=0;i<4;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(.16,2.1,.16),wood);p.position.set(i%2?1.45:-1.45,1.25,i<2?1.45:-1.45);g.add(p);}const wallMat=mat(0x8c6848),glassMat=new THREE.MeshPhysicalMaterial({color:0x9bdedc,transparent:true,opacity:.28,roughness:.12,metalness:.05,clearcoat:1});for(const zSide of [-1.45,1.45]){const w=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.65,.12),wallMat);w.position.set(0,1.05,zSide);g.add(w);}for(const xSide of [-1.45,1.45]){const w=new THREE.Mesh(new THREE.BoxGeometry(.12,1.65,2.8),wallMat);w.position.set(xSide,1.05,0);g.add(w);const pane=new THREE.Mesh(new THREE.BoxGeometry(.035,.9,1.2),glassMat);pane.position.set(xSide*.96,1.35,0);g.add(pane);}const door=new THREE.Group();door.position.set(-.58,.22,1.52);const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.8,.09),wood);doorPanel.position.set(.52,.9,0);door.add(doorPanel);g.add(door);const roof=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.4,4),mat(0x52654b));roof.rotation.y=Math.PI/4;roof.position.y=2.6;g.add(roof);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});island.add(g);structures.push(g);if(notify)toast('Укрытие построено');}
 
 const buildCosts={
  foundation:{wood:4,stone:2},floor:{wood:2},wall:{wood:3},door:{wood:4,fiber:2},
- window:{wood:3,stone:1},roof:{wood:4,fiber:1},stairs:{wood:3},fence:{wood:2},campfire:{wood:3,stone:2}
+ window:{wood:3,stone:1},roof:{wood:4,fiber:1},stairs:{wood:3},fence:{wood:2},campfire:{wood:3,stone:2},chair:{wood:3},armchair:{wood:5,fiber:2},sofa:{wood:7,fiber:3},bed:{wood:6,fiber:3}
 };
 let selectedBuild=null,buildOpen=false;
 const builtPieces=new Map();
@@ -239,11 +262,12 @@ function makeBuildMesh(kind,x,z,id){
  function box(w,h,d,m,px,py,pz){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;group.add(o);}
  if(kind==='foundation'||kind==='floor'){box(2,.18,2,kind==='foundation'?stone:plank,0,.1,0);if(kind==='foundation')box(1.75,.08,1.75,wood,0,.23,0);}
  if(kind==='wall'){box(2,2,.16,wood,0,1,0);for(let y=.3;y<2;y+=.45)box(2.02,.05,.18,plank,0,y,0);}
- if(kind==='door'){box(.18,2,.18,wood,-.88,1,0);box(.18,2,.18,wood,.88,1,0);box(1.8,.16,.18,wood,0,1.92,0);box(1.45,1.75,.1,plank,0,.95,-.02);}
- if(kind==='window'){box(2,2,.16,wood,0,1,0);box(1.25,.9,.12,glass,0,1.12,.1);box(1.35,.08,.2,plank,0,1.12,.16);box(.08,1,.2,plank,0,1.12,.16);}
+ if(kind==='door'){box(.18,2,.18,wood,-.88,1,0);box(.18,2,.18,wood,.88,1,0);box(1.8,.16,.18,wood,0,1.92,0);const leafDoor=new THREE.Group();leafDoor.position.set(-.78,.08,.08);const panel=new THREE.Mesh(new THREE.BoxGeometry(1.42,1.72,.09),plank);panel.position.set(.71,.86,0);leafDoor.add(panel);const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(0xd0b16d,.35));knob.position.set(1.28,.88,.07);leafDoor.add(knob);leafDoor.userData.isDoor=true;group.add(leafDoor);}
+ if(kind==='window'){box(.18,2,.16,wood,-.91,1,0);box(.18,2,.16,wood,.91,1,0);box(2,.18,.16,wood,0,1.91,0);box(2,.18,.16,wood,0,.09,0);box(1.7,1.62,.035,glass,0,1,.025);box(.055,1.65,.08,wood,0,1,.07);box(1.75,.055,.08,wood,0,1,.07);}
  if(kind==='roof'){const a=new THREE.Mesh(new THREE.BoxGeometry(2.2,.14,1.5),plank);a.position.set(0,2.05,0);a.rotation.z=-.35;a.castShadow=true;group.add(a);const b=a.clone();b.position.x=.65;b.rotation.z=.35;group.add(b);}
  if(kind==='stairs'){for(let i=0;i<5;i++)box(2,.22,.38,plank,0,.12+i*.32,-.8+i*.35);}
  if(kind==='fence'){box(2,.9,.12,wood,0,.45,0);for(let x=-.8;x<=.81;x+=.4)box(.12,1.15,.16,plank,x,.55,0);}
+ if(kind==='chair'||kind==='armchair'||kind==='sofa'||kind==='bed'){const seat=kind==='sofa'?2.2:kind==='bed'?2.15:kind==='armchair'?1.05:.72;const depth=kind==='bed'?1.45:.78;const cushion=mat(kind==='bed'?0x9cae9c:kind==='sofa'?0x526d78:0x765b4d,.92);box(seat,.18,depth,wood,0,.55,0);box(seat-.12,.2,depth-.12,cushion,0,.73,0);if(kind==='bed'){box(seat,.12,.16,wood,0,.84,-depth/2+.08);box(seat,.12,.16,wood,0,.84,depth/2-.08);}else{box(seat,.72,.16,wood,0,.99,-depth/2+.06);if(kind==='sofa'||kind==='armchair'){box(.14,.78,depth,wood,-seat/2+.07,.9,0);box(.14,.78,depth,wood,seat/2-.07,.9,0);}}for(const sx of [-1,1])for(const sz of [-1,1])box(.12,.55,.12,wood,sx*(seat/2-.1),.28,sz*(depth/2-.1));group.userData.furniture=true;}
  if(kind==='campfire'){const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.13,6,12),stone);ring.rotation.x=Math.PI/2;ring.position.y=.15;group.add(ring);const flame=new THREE.Mesh(new THREE.ConeGeometry(.28,.85,7),new THREE.MeshBasicMaterial({color:0xff9b42}));flame.position.y=.58;group.add(flame);}
  group.userData={netId:id,kind,x,z};island.add(group);builtPieces.set(id,group);return group;
 }
@@ -263,6 +287,8 @@ function placeSelectedBuild(){
 document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{selectedBuild=b.dataset.build;$('buildHint').textContent='Выбрано: '+b.textContent.split('\\n')[0]+' · ЛКМ для размещения';toast('Режим строительства: '+selectedBuild);});
 $('closeBuild').onclick=()=>openBuild();
 function nearResource(){let best=null,dist=2.8;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
+function nearbyFurniture(){let best=null,dist=2.2;for(const g of builtPieces.values()){if(!g.userData.furniture)continue;const d=Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z);if(d<dist){dist=d;best=g;}}return best;}
+let resting=false;function useFurniture(){const f=nearbyFurniture();if(!f){resting=false;return false;}resting=!resting;const kind=f.userData.kind;player.position.set(f.position.x,heightAt(f.position.x,f.position.z)+ (kind==='bed'?.05:0),f.position.z);player.rotation.y=f.rotation.y;toast(resting?(kind==='bed'?'Ты лёг отдохнуть':'Ты сел отдохнуть'):'Ты встал');return true;}
 function gather(){const r=nearResource();if(!r)return toast('Рядом нет ресурсов');const d=r.userData;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}d.active=false;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);}
 function build(){if(inventory.wood<5||inventory.stone<3||inventory.fiber<2)return toast('Нужно: 5 дерева, 3 камня, 2 волокна');const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const x=player.position.x+dir.x*3,z=player.position.z+dir.z*3;if(Math.hypot(x,z)>30)return toast('Нельзя строить за пределами острова');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'place',x,z}));return;}inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;placeShelter(x,z);syncInventory();save();}
 function switchCamera(){third=!third;player.visible=third;$('cameraBtn').textContent=third?'ВИД: 3 ЛИЦО [V]':'ВИД: 1 ЛИЦО [V]';cameraUpdate();}
@@ -287,9 +313,9 @@ function updateRemotePlayers(list){
    const marker=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0x9fffd0}));
    marker.position.y=2.2;avatar.add(marker);scene.add(avatar);
    avatar.position.set(tx,heightAt(tx,tz),tz);avatar.rotation.y=ta;
-   entry={mesh:avatar,targetX:tx,targetZ:tz,targetAngle:ta,gear:p.gear||null};remotePlayers.set(p.id,entry);
+   entry={mesh:avatar,targetX:tx,targetZ:tz,targetAngle:ta,resting:!!p.resting,gear:p.gear||null};remotePlayers.set(p.id,entry);
   }else{
-   entry.targetX=tx;entry.targetZ=tz;entry.targetAngle=ta;
+   entry.targetX=tx;entry.targetZ=tz;entry.targetAngle=ta;entry.resting=!!p.resting;
   }
   if(p.gear){entry.gear=p.gear;applyEquipment(entry.mesh,p.gear);}
  }
@@ -346,6 +372,7 @@ function connect(){
       placeShelter(s.x,s.y,false);structures.at(-1).userData.netId=s.id;
      }
     }
+    for(const piece of m.pieces||[])if(!builtPieces.has(piece.id))makeBuildMesh(piece.kind,piece.x,piece.y,piece.id);
     updateRemotePlayers(m.players||[]);
    }
    if(m.type==='inventory')setServerInventory(m.inventory,m.gear);
@@ -363,12 +390,27 @@ function connect(){
 }
 function start(){playing=true;$('menu').style.display='none';if(location.protocol!=='file:')connect();renderer.domElement.requestPointerLock?.();}
 $('startBtn').onclick=start;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyV')switchCamera();if(e.code==='KeyE'&&playing)gather();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing)openBuild();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){$('bagPanel').style.display='none';$('bookPanel').style.display='none';document.exitPointerLock?.();}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyV')switchCamera();if(e.code==='KeyE'&&playing){if(!useFurniture())gather();}if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing)openBuild();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){$('bagPanel').style.display='none';$('bookPanel').style.display='none';document.exitPointerLock?.();}});
 addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('click',()=>{if(playing&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('pointerlockchange',()=>locked=!!document.pointerLockElement);
-document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0025;pitch=Math.max(-.55,Math.min(.7,pitch-e.movementY*.0018));}});
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0025;pitch=Math.max(-1.38,Math.min(.78,pitch-e.movementY*.0018));}});
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&playing&&!craftOpen&&!buildOpen&&$('bagPanel').style.display!=='block'&&$('bookPanel').style.display!=='block'){if(selectedBuild){if(placeSelectedBuild())return;}attack();}});
+// Touch controls: left virtual stick moves, right-side drag rotates the camera.
+const touchMove={x:0,y:0};let movePointer=null,lookPointer=null,lookLastX=0,lookLastY=0;
+const movePad=$('movePad'),moveNub=$('moveNub'),lookArea=$('lookArea');
+function resetTouchMove(){touchMove.x=0;touchMove.y=0;keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false;moveNub.style.left='50%';moveNub.style.top='50%';}
+movePad?.addEventListener('pointerdown',e=>{if(!playing)return;movePointer=e.pointerId;movePad.setPointerCapture(e.pointerId);updateMoveStick(e);e.preventDefault();});
+function updateMoveStick(e){const r=movePad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}touchMove.x=dx/max;touchMove.y=dy/max;moveNub.style.left=`calc(50% + ${dx}px)`;moveNub.style.top=`calc(50% + ${dy}px)`;keys.KeyA=touchMove.x<-.25;keys.KeyD=touchMove.x>.25;keys.KeyW=touchMove.y<-.25;keys.KeyS=touchMove.y>.25;}
+movePad?.addEventListener('pointermove',e=>{if(e.pointerId===movePointer)updateMoveStick(e);});
+function endMove(e){if(e.pointerId===movePointer){movePointer=null;resetTouchMove();}}movePad?.addEventListener('pointerup',endMove);movePad?.addEventListener('pointercancel',endMove);
+lookArea?.addEventListener('pointerdown',e=>{if(!playing||e.target.closest('button'))return;lookPointer=e.pointerId;lookLastX=e.clientX;lookLastY=e.clientY;lookArea.setPointerCapture(e.pointerId);e.preventDefault();});
+lookArea?.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lookLastX,dy=e.clientY-lookLastY;lookLastX=e.clientX;lookLastY=e.clientY;yaw-=dx*.006;pitch=Math.max(-1.52,Math.min(1.48,pitch-dy*.005));e.preventDefault();});
+function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}lookArea?.addEventListener('pointerup',endLook);lookArea?.addEventListener('pointercancel',endLook);
+$('touchUse')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing){if(!useFurniture())gather();}});
+$('touchAttack')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing&&!craftOpen&&!buildOpen){if(selectedBuild)placeSelectedBuild();else attack();}});
+$('touchJump')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing&&grounded){jumpV=6;grounded=false;}});
+$('touchRun')?.addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=true;});$('touchRun')?.addEventListener('pointerup',()=>keys.ShiftLeft=false);$('touchRun')?.addEventListener('pointercancel',()=>keys.ShiftLeft=false);
 function move(dt){const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
 const r=Math.hypot(player.position.x,player.position.z);if(r>31){player.position.x*=31/r;player.position.z*=31/r;}
 for(const o of obstacles){const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}}
@@ -464,7 +506,7 @@ if(playing){move(dt);
  const moving=!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),swing=moving?Math.sin(performance.now()*.012)*.55:0;
  if(player.userData.leftArm){player.userData.leftArm.rotation.x=swing;player.userData.rightArm.rotation.x=-swing;player.userData.leftLeg.rotation.x=-swing;player.userData.rightLeg.rotation.x=swing;}
  if(player.userData.weapon)player.userData.weapon.visible=!!hasSpear;
- updateCreatures(dt);attackCooldown=Math.max(0,attackCooldown-dt);day+=dt*.018;sun.position.set(Math.cos(day)*45,Math.max(10,Math.sin(day)*55),Math.sin(day)*40);sun.intensity=.7+Math.max(0,Math.sin(day))*1.8;scene.background.setHSL(.52,.24,.28+Math.max(0,Math.sin(day))*.27);scene.fog.color.copy(scene.background);cameraUpdate();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y}));netTimer=0;}const n=nearResource();$('prompt').textContent=n?'[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[n.userData.type]):'';$('prompt').style.opacity=n?'1':'0';setStats();}
+ updateCreatures(dt);attackCooldown=Math.max(0,attackCooldown-dt);day+=dt*.018;sun.position.set(Math.cos(day)*45,Math.max(10,Math.sin(day)*55),Math.sin(day)*40);sun.intensity=.7+Math.max(0,Math.sin(day))*1.8;scene.background.setHSL(.52,.24,.28+Math.max(0,Math.sin(day))*.27);scene.fog.color.copy(scene.background);cameraUpdate();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting}));netTimer=0;}const n=nearResource(),f=nearbyFurniture();$('prompt').textContent=f?'[E] '+(resting?'Встать':(f.userData.kind==='bed'?'Лечь':'Сесть')):n?'[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[n.userData.type]):'';$('prompt').style.opacity=(n||f)?'1':'0';setStats();}
  for(const entry of remotePlayers.values()){
   const m=entry.mesh,alpha=1-Math.exp(-14*dt);
   const tx=entry.targetX,tz=entry.targetZ;
@@ -473,7 +515,7 @@ if(playing){move(dt);
   const groundY=heightAt(m.position.x,m.position.z);
   m.position.y+=(groundY-m.position.y)*Math.min(1,alpha*1.4);
   let da=((entry.targetAngle-m.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
-  m.rotation.y+=da*alpha;
+  m.rotation.y+=da*alpha;m.rotation.x+=(entry.resting?-1.15:0-m.rotation.x)*alpha;
  }
  renderer.render(scene,camera);}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});

@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{
 });
 const wss=new WebSocket.Server({server});
 const world={players:new Map(),nodes:[],shelters:[],pieces:[],animals:[],seed:1042};
-const buildCosts={foundation:{wood:4,stone:2},floor:{wood:2},wall:{wood:3},door:{wood:4,fiber:2},window:{wood:3,stone:1},roof:{wood:4,fiber:1},stairs:{wood:3},fence:{wood:2},campfire:{wood:3,stone:2}};
+const buildCosts={foundation:{wood:4,stone:2},floor:{wood:2},wall:{wood:3},door:{wood:4,fiber:2},window:{wood:3,stone:1},roof:{wood:4,fiber:1},stairs:{wood:3},fence:{wood:2},campfire:{wood:3,stone:2},chair:{wood:3},armchair:{wood:5,fiber:2},sofa:{wood:7,fiber:3},bed:{wood:6,fiber:3}};
 function rng(n){const x=Math.sin(n*127.1+world.seed*311.7)*43758.5453;return x-Math.floor(x);}
 function reset(){
  world.nodes=[];world.shelters=[];world.pieces=[];
@@ -23,7 +23,7 @@ reset();
 function send(ws,o){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o));}
 function inv(p){return {...p.inventory};}
 function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,equipped:{...p.gear.equipped}};}
-function state(){return{type:'state',players:[...world.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle,gear:gearData(p)})),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
+function state(){return{type:'state',players:[...world.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle,resting:!!p.resting,gear:gearData(p)})),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
 function broadcast(){const s=state();for(const p of world.players.values())send(p.ws,s);}
 function err(ws,message){send(ws,{type:'error',message});}
 function inventory(p){send(p.ws,{type:'inventory',inventory:inv(p),gear:gearData(p)});}
@@ -36,7 +36,7 @@ wss.on('connection',ws=>{
    if(p)return;if(world.players.size>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
    p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:0,y:8,angle:0,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}}};
    world.players.set(p.id,p);
-   send(ws,{type:'welcome',id:p.id,seed:world.seed,nodes:world.nodes,players:[...world.players.values()].map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,angle:q.angle,gear:gearData(q)})),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,inventory:inv(p)});
+   send(ws,{type:'welcome',id:p.id,seed:world.seed,nodes:world.nodes,players:[...world.players.values()].map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,angle:q.angle,resting:!!q.resting,gear:gearData(q)})),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,inventory:inv(p)});
    broadcast();return;
   }
   if(!p)return err(ws,'Сначала подключитесь к комнате');
@@ -45,7 +45,7 @@ wss.on('connection',ws=>{
    if(![x,y,angle].every(Number.isFinite))return err(ws,'Некорректные координаты');
    if(Math.hypot(x-p.x,y-p.y)>2.5)return err(ws,'Слишком быстрое перемещение');
    if(Math.hypot(x,y)>32)return err(ws,'Вы за пределами острова');
-   p.x=x;p.y=y;p.angle=angle;broadcast();
+   p.x=x;p.y=y;p.angle=angle;p.resting=!!m.resting;broadcast();
   }else if(m.type==='gather'){
    const n=world.nodes.find(q=>q.id===m.nodeId);
    if(!n||!n.active)return err(ws,'Ресурс уже собран другим игроком');

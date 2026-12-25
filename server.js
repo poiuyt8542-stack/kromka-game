@@ -17,7 +17,7 @@ function reset(){
  for(let i=0;i<180;i++){const a=i*2.399963229728653+.37,r=13+((i*37)%6100)/100,x=Math.cos(a)*r,y=Math.sin(a)*r;if(Math.hypot(x,y)>84||Math.hypot(x,y)<9)continue;world.trees.push({id:'tree-'+i,x,y,hp:3,active:true});}
  for(let i=0;i<125;i++){const a=rng(i+1)*Math.PI*2,r=6+rng(i+100)*76,x=Math.cos(a)*r,y=Math.sin(a)*r;if(Math.hypot(x,y)>84)continue;world.nodes.push({id:'r'+i,x,y,type:['wood','stone','fiber','berries'][i%4],active:true});}
  world.animals=[];
- for(let i=0;i<2;i++){const a=rng(500+i)*Math.PI*2,r=17+rng(600+i)*10;world.animals.push({id:'a'+i,kind:'stalker',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:65,maxHp:65,dead:false,attackCooldown:0});}
+ for(let i=0;i<2;i++){const a=rng(500+i)*Math.PI*2,r=17+rng(600+i)*10;world.animals.push({id:'a'+i,kind:'stalker',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:65,maxHp:65,dead:false,attackCooldown:0,alerted:false,screamCooldown:0,screamSeq:0});}
  for(let i=0;i<4;i++){const a=rng(700+i)*Math.PI*2,r=9+rng(800+i)*17;world.animals.push({id:'a'+(i+5),kind:'deer',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:30,maxHp:30,dead:false,attackCooldown:0});}
 }
 reset();
@@ -70,7 +70,7 @@ function spawnFogMonster(){
   let y=Math.max(-67,Math.min(67,target.y+Math.sin(angle)*distance));
   if(Math.hypot(x,y)>72||Math.hypot(x,y)<9||isProtected(x,y))continue;
   if(world.animals.some(a=>!a.dead&&a.kind==='fog'&&Math.hypot(a.x-x,a.y-y)<9))continue;
-  world.animals.push({id:'fog-'+world.nextFogId++,kind:'fog',name:'Туманник',x,y,hp:72,maxHp:72,dead:false,attackCooldown:1.1,screamCooldown:3+Math.random()*5,screamSeq:0,speed:5.85,attack:7,alertRange:26,fogBorn:true});
+  world.animals.push({id:'fog-'+world.nextFogId++,kind:'fog',name:'Туманник',x,y,hp:72,maxHp:72,dead:false,attackCooldown:1.1,screamCooldown:0,screamSeq:0,alerted:false,speed:5.85,attack:7,alertRange:26,fogBorn:true});
   return true;
  }
  return false;
@@ -187,14 +187,14 @@ setInterval(()=>{
  for(const a of world.animals){
   if(a.dead)continue;
   if(!players.length)continue;
-  if(a.kind==='fog'){a.screamCooldown=(a.screamCooldown??7)-dt;if(a.screamCooldown<=0){a.screamSeq=(a.screamSeq||0)+1;a.screamCooldown=9+Math.random()*11;}}
+  
   let target=null,d=Infinity;
   for(const p of players){
    if(a.kind==='fog'&&isProtected(p.x,p.y))continue;
    const dd=Math.hypot(p.x-a.x,p.y-a.y);
    if(dd<d){d=dd;target=p;}
   }
-  if(!target)continue;
+  if(!target){a.alerted=false;continue;}
   const dx=target.x-a.x,dz=target.y-a.y;
   if(a.kind==='deer'){
    if(d<5&&d>0.1){
@@ -208,6 +208,15 @@ setInterval(()=>{
   const alertRange=isFog?(a.alertRange||26):13;
   const attackRange=isFog?1.9:1.8;
   const speed=isFog?5.85:1.8;
+  const seesPlayer=d<alertRange&&!isProtected(target.x,target.y);
+  if(seesPlayer){
+   a.screamCooldown=(a.screamCooldown??0)-dt;
+   if(!a.alerted||a.screamCooldown<=0){
+    a.screamSeq=(a.screamSeq||0)+1;
+    a.screamCooldown=isFog?7+Math.random()*4:9+Math.random()*5;
+   }
+   a.alerted=true;
+  }else a.alerted=false;
   if(d<alertRange&&d>attackRange){
    const step=Math.min(speed*dt,Math.max(0,d-attackRange));
    const nx=a.x+dx/(d||1)*step,nz=a.y+dz/(d||1)*step;

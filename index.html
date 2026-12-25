@@ -134,7 +134,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  <div class="recipe"><div><strong>🍖 Полевой паёк</strong><small>3 ягоды — +30 сытости</small></div><button id="craftFood">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🪓 Усиленный топор</strong><small>4 дерева · 2 камня — быстрее сбор</small></div><button id="craftAxe">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🗡 Копьё</strong><small>3 дерева · 2 волокна · 1 камень — сильная атака</small></div><button id="craftSpear">СОЗДАТЬ</button></div>
- <div class="recipe"><div><strong>🔥 Ручной факел</strong><small>3 дерева · 2 волокна · 1 камень — освещает ночь и пещеру · T — взять/убрать</small></div><button id="craftTorch">СОЗДАТЬ</button></div>
+ <div class="recipe"><div><strong>🔥 Ручной факел</strong><small>3 дерева · 2 волокна · 1 камень — освещает ночь и тёмные участки леса · T — взять/убрать</small></div><button id="craftTorch">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🛡 Кожаная броня</strong><small>5 шкур · 3 волокна — снижает получаемый урон на 35%</small></div><button id="craftArmor">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🎒 Усиленный рюкзак</strong><small>4 шкуры · 3 волокна · 2 дерева — быстрее восстанавливает энергию</small></div><button id="craftPack">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>⛑ Кожаный шлем</strong><small>3 шкуры · 2 волокна — снижает урон ещё на 10%</small></div><button id="craftHelmet">СОЗДАТЬ</button></div>
@@ -159,9 +159,10 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 <div id="bookPanel" class="panel manualPanel" style="display:none">
  <div class="manualHead"><div><b>📖 ПОЛЕВОЙ СПРАВОЧНИК</b><small>КРАТКОЕ РУКОВОДСТВО ВЫЖИВШЕГО</small></div><button id="closeBook">ЗАКРЫТЬ</button></div>
  <div class="manualBody">
-  <section><h3>⌨ Управление</h3><p><b>W A S D</b> — движение · <b>Shift</b> — бег · <b>Space</b> — прыжок · <b>V</b> — смена камеры.</p><p><b>E</b> — взаимодействие по прицелу · <b>ЛКМ</b> — удар · <b>T</b> — факел · <b>G</b> — меню строительства · <b>C</b> — мастерская · <b>I</b> — рюкзак · <b>H</b> — эта книга.</p></section>
+  <section><h3>⌨ Управление</h3><p><b>W A S D</b> — движение · <b>Shift</b> — бег · <b>Space</b> — прыжок · <b>V</b> — смена камеры.</p><p><b>E</b> — взаимодействие с предметами рядом или по прицелу · <b>ЛКМ</b> — удар · <b>T</b> — факел · <b>G</b> — меню строительства · <b>C</b> — мастерская · <b>I</b> — рюкзак · <b>H</b> — эта книга.</p></section>
   <section><h3>🌲 Сбор ресурсов</h3><p>Подойди к дереву, камню, кусту или ягодам. Когда появится подсказка внизу экрана, нажми <b>E</b>. Ресурсы пополняют общий запас команды в сетевой игре.</p></section>
   <section><h3>🛠 Создание предметов</h3><p>Нажми <b>C</b>, чтобы открыть мастерскую. Нож и копьё усиливают атаки, топор ускоряет сбор дерева, повязка восстанавливает здоровье, паёк — сытость. Для рецептов нужны указанные материалы.</p></section>
+  <section><h3>🗼 Вышки и безопасные площадки</h3><p>На острове есть три сторожевые вышки. Поднимайся по широкой лестнице с земли. Высокие ограждения не дают упасть с площадок и веранды.</p></section>
   <section><h3>🏕 Строительство</h3><p>Нажми <b>G</b>, выбери фундамент, пол, стену, дверь, окно, крышу, лестницу, забор или костёр. Затем наведи взгляд на место перед собой и нажми <b>ЛКМ</b>. Если материалов не хватает, сначала собери их.</p></section>
   <section><h3>🎒 Экипировка</h3><p>Открой рюкзак клавишей <b>I</b>. В мастерской (C) создай кожаную броню, усиленный рюкзак или шлем из шкур и волокна. В рюкзаке нажми <b>НАДЕТЬ</b>. Броня и шлем уменьшают входящий урон, рюкзак ускоряет восстановление энергии.</p></section>
   <section><h3>🐾 Животные и монстры</h3><p>Олени убегают при приближении. Лесные ищейки опасны: они преследуют игрока, но атакуют только вблизи. Следи за индикатором угрозы и отступай, если здоровье падает.</p></section>
@@ -169,19 +170,19 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  </div>
 </div>
 
-<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.4 — дом, мебель, двери и мобильное управление · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.5 — вышки, ограждения, мебель и оптимизированный остров · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccbc8);scene.fog=new THREE.FogExp2(0x9ccbc8,.009);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
-const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const isLowEnd=isMobile||navigator.hardwareConcurrency<=4;const renderer=new THREE.WebGLRenderer({antialias:!isLowEnd,powerPreference:'high-performance',stencil:false,depth:true});renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?1.15:1.35));renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=!isLowEnd;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;$('game').appendChild(renderer.domElement);
+const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const isLowEnd=isMobile||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;const renderer=new THREE.WebGLRenderer({antialias:!isLowEnd,powerPreference:'high-performance',stencil:false,depth:true});renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?1.0:1.35));renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=!isLowEnd;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;$('game').appendChild(renderer.domElement);
 const hemiLight=new THREE.HemisphereLight(0xd8f2ff,0x33442a,1.85);scene.add(hemiLight);const fillLight=new THREE.DirectionalLight(0xb7d8ff,.48);fillLight.position.set(28,18,-35);scene.add(fillLight);
-const sun=new THREE.DirectionalLight(0xffe2b4,2.4);sun.position.set(-35,55,22);sun.castShadow=!isMobile;sun.shadow.mapSize.set(isLowEnd?512:1536,isLowEnd?512:1536);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe2b4,2.4);sun.position.set(-35,55,22);sun.castShadow=!isLowEnd;sun.shadow.mapSize.set(isLowEnd?512:1536,isLowEnd?512:1536);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const sand=mat(0xc6b58a),grass=mat(0x547d4a),darkGrass=mat(0x365d3d),bark=mat(0x60432e),leaf=mat(0x285b3b),leaf2=mat(0x39734a),rockMat=mat(0x737d78),woodMat=mat(0x9b7047),stoneMat=mat(0x929d99),fiberMat=mat(0x9aaf65),berryMat=mat(0xb94f4b);
-const water=new THREE.Mesh(new THREE.PlaneGeometry(220,220,isLowEnd?24:48,isLowEnd?24:48),new THREE.MeshPhysicalMaterial({color:0x267c88,roughness:.19,metalness:.08,clearcoat:.9,clearcoatRoughness:.12,transparent:true,opacity:.91}));water.rotation.x=-Math.PI/2;water.position.y=-.8;water.receiveShadow=true;scene.add(water);const waterPos=water.geometry.attributes.position,waterBase=Float32Array.from(waterPos.array);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(220,220,isMobile?12:isLowEnd?16:48,isMobile?12:isLowEnd?16:48),new THREE.MeshPhysicalMaterial({color:0x267c88,roughness:.19,metalness:.08,clearcoat:.9,clearcoatRoughness:.12,transparent:true,opacity:.91}));water.rotation.x=-Math.PI/2;water.position.y=-.8;water.receiveShadow=true;scene.add(water);const waterPos=water.geometry.attributes.position,waterBase=Float32Array.from(waterPos.array);
 const island=new THREE.Group();scene.add(island);
 function heightAt(x,z){
  const r=Math.hypot(x,z),base=Math.max(-.12,Math.min(3.0,(1-r/82)*3.2));
@@ -190,9 +191,9 @@ function heightAt(x,z){
  const escarpment=plateau(-48,5,5.2,10.5,1.65)+plateau(41,31,4.3,8.5,1.35)+plateau(4,53,3.2,7.5,1.25);
  const brokenRidge=1.15*Math.sin(x*.39+z*.23)*Math.exp(-((x+6)**2+(z-40)**2)/420);
  return base+Math.sin(x*.18)*.25+Math.cos(z*.16)*.21+
- hill(-38,-25,3.0,10)+hill(35,-34,3.8,12)+hill(-45,28,2.6,9)+hill(43,32,3.2,11)+hill(5,-52,2.2,8)+escarpment+brokenRidge;
+ hill(35,-34,3.8,12)+hill(-45,28,2.6,9)+hill(43,32,3.2,11)+hill(5,-52,2.2,8)+escarpment+brokenRidge;
 }
-const geo=new THREE.PlaneGeometry(176,176,isLowEnd?64:96,isLowEnd?64:96);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}geo.computeVertexNormals();const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x759b61,roughness:.96}));ground.receiveShadow=true;island.add(ground);
+const geo=new THREE.PlaneGeometry(176,176,isMobile?40:isLowEnd?52:96,isMobile?40:isLowEnd?52:96);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}geo.computeVertexNormals();const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x759b61,roughness:.96}));ground.receiveShadow=true;island.add(ground);
 const beachGeo=new THREE.RingGeometry(72,84,isLowEnd?72:112);beachGeo.rotateX(-Math.PI/2);const beach=new THREE.Mesh(beachGeo,sand);beach.position.y=-.08;island.add(beach);
 // scatter rocks and vegetation
 let seed=93821;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
@@ -200,7 +201,7 @@ const obstacles=[];const treeMeshes=new Map();const foliage=[];
 const towerSites=[{x:-49,z:13},{x:45,z:-43},{x:42,z:34}];
 const monsterSafeZones=[{x:15,z:18,r:7.4,kind:'house'}];
 function tree(x,z,scale=1,id=null){
- if(Math.abs(x-15)<8&&Math.abs(z-18)<11)return;if(Math.hypot(x+31,z+29)<18)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<7))return;
+ if(Math.abs(x-15)<8&&Math.abs(z-18)<11)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<7))return;
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.scale.set(scale,scale*1.32,scale);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,4.6,9),bark);trunk.position.y=2.3;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);
  const branchMat=mat(0x705039);
@@ -212,7 +213,7 @@ function tree(x,z,scale=1,id=null){
 for(let i=0;i<(isMobile?58:(isLowEnd?82:100));i++){const a=rand()*Math.PI*2,r=9+rand()*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
 // Dense outer forest belt around most of the island perimeter.
 {
- const count=isMobile?70:(isLowEnd?125:190),placed=[];
+ const count=isMobile?65:(isLowEnd?108:190),placed=[];
  for(let attempt=0;attempt<count*9&&placed.length<count;attempt++){
   const a=rand()*Math.PI*2,r=43+rand()*30,x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(Math.hypot(x-15,z-18)<16)continue;
@@ -221,11 +222,44 @@ for(let i=0;i<(isMobile?58:(isLowEnd?82:100));i++){const a=rand()*Math.PI*2,r=9+
  }
 }
 
-function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;if(Math.hypot(x+31,z+29)<17)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<6))return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
+function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<6))return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
 for(let i=0;i<(isMobile?18:(isLowEnd?26:32));i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
 const grassMat=mat(0x719653),flowerMats=[mat(0xe7d49a),mat(0xd98d7d),mat(0xe6e5ce)];
-for(let i=0;i<(isMobile?130:(isLowEnd?260:360));i++){const a=rand()*Math.PI*2,r=4+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>78||obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+.45))continue;const tuft=new THREE.Group();tuft.position.set(x,heightAt(x,z),z);for(let j=0;j<3+Math.floor(rand()*4);j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.07+rand()*.04,.45+rand()*.4,4),grassMat);blade.position.set((rand()-.5)*.24,.2,(rand()-.5)*.24);blade.rotation.z=(rand()-.5)*.7;tuft.add(blade);}if(i%11===0){const f=new THREE.Mesh(new THREE.SphereGeometry(.085,7,6),flowerMats[i%3]);f.position.y=.42;tuft.add(f);}island.add(tuft);foliage.push({mesh:tuft,x,z,r:.42});}
-for(let i=0;i<(isMobile?18:(isLowEnd?30:40));i++){const a=rand()*Math.PI*2,r=7+rand()*75,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>78)continue;const bush=new THREE.Group();bush.position.set(x,heightAt(x,z),z);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.38+rand()*.22,1),j%2?leaf2:leaf);b.position.set((rand()-.5)*.9,.35+rand()*.35,(rand()-.5)*.9);b.castShadow=true;bush.add(b);}island.add(bush);foliage.push({mesh:bush,x,z,r:.75});}
+// Batched grass and flowers: thousands of tiny meshes are rendered in two draw calls.
+const grassTuftCount=isMobile?130:(isLowEnd?220:360);
+const grassBladeGeo=new THREE.ConeGeometry(.085,.62,4);
+const grassInstances=new THREE.InstancedMesh(grassBladeGeo,grassMat,grassTuftCount*6);
+grassInstances.castShadow=false;grassInstances.receiveShadow=false;
+const flowerGeo=new THREE.SphereGeometry(.085,7,6);
+const flowerBatchMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
+const flowerInstances=new THREE.InstancedMesh(flowerGeo,flowerBatchMat,Math.ceil(grassTuftCount/11)+2);
+grassInstances.instanceMatrix.setUsage(THREE.StaticDrawUsage);flowerInstances.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+const grassDummy=new THREE.Object3D(),grassTint=new THREE.Color();let grassBladeIndex=0,flowerIndex=0;
+for(let i=0;i<grassTuftCount;i++){
+ const a=rand()*Math.PI*2,r=4+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(r>78||obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+.45))continue;
+ const ids=[];
+ for(let j=0;j<3+Math.floor(rand()*4);j++){
+  const h=.45+rand()*.4;
+  grassDummy.position.set(x+(rand()-.5)*.24,heightAt(x,z)+.2,z+(rand()-.5)*.24);
+  grassDummy.rotation.set(0,rand()*Math.PI*2,(rand()-.5)*.7);
+  grassDummy.scale.set(.8+rand()*.35,h/.62,.8+rand()*.35);grassDummy.updateMatrix();
+  grassInstances.setMatrixAt(grassBladeIndex,grassDummy.matrix);
+  grassTint.setHSL(.25+rand()*.035,.35,.36+rand()*.12);grassInstances.setColorAt(grassBladeIndex,grassTint);
+  ids.push({mesh:grassInstances,id:grassBladeIndex++});
+ }
+ if(i%11===0){
+  grassDummy.position.set(x,heightAt(x,z)+.42,z);grassDummy.rotation.set(0,rand()*Math.PI*2,0);grassDummy.scale.setScalar(1);grassDummy.updateMatrix();
+  flowerInstances.setMatrixAt(flowerIndex,grassDummy.matrix);flowerInstances.setColorAt(flowerIndex,flowerMats[i%3].color);
+  ids.push({mesh:flowerInstances,id:flowerIndex++});
+ }
+ foliage.push({x,z,instances:ids,r:.42});
+}
+grassInstances.count=grassBladeIndex;flowerInstances.count=flowerIndex;
+grassInstances.instanceMatrix.needsUpdate=true;flowerInstances.instanceMatrix.needsUpdate=true;
+if(grassInstances.instanceColor)grassInstances.instanceColor.needsUpdate=true;if(flowerInstances.instanceColor)flowerInstances.instanceColor.needsUpdate=true;
+island.add(grassInstances,flowerInstances);
+for(let i=0;i<(isMobile?16:(isLowEnd?24:40));i++){const a=rand()*Math.PI*2,r=7+rand()*75,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>78)continue;const bush=new THREE.Group();bush.position.set(x,heightAt(x,z),z);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.38+rand()*.22,1),j%2?leaf2:leaf);b.position.set((rand()-.5)*.9,.35+rand()*.35,(rand()-.5)*.9);b.castShadow=true;bush.add(b);}island.add(bush);foliage.push({mesh:bush,x,z,r:.75});}
 // Tall grass grows in a few wet/raised clearings rather than covering the whole island.
 const tallGrassGeo=new THREE.ConeGeometry(.075,1,5);
 const tallGrassMat=new THREE.MeshStandardMaterial({color:0x638b42,roughness:1,flatShading:true});
@@ -233,7 +267,7 @@ function addTallGrassPatch(cx,cz,count,radius){
  const inst=new THREE.InstancedMesh(tallGrassGeo,tallGrassMat,count*3);const dummy=new THREE.Object3D();let n=0;
  for(let i=0;i<count;i++){
   const a=rand()*Math.PI*2,r=Math.sqrt(rand())*radius,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
-  if(Math.hypot(x+31,z+29)<20||Math.hypot(x-15,z-18)<14||towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<7))continue;
+  if(Math.hypot(x-15,z-18)<14||towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<7))continue;
   for(let j=0;j<3;j++){
    const h=1.05+rand()*1.05;dummy.position.set(x+(rand()-.5)*.42,heightAt(x,z)+h*.5,z+(rand()-.5)*.42);
    dummy.rotation.set((rand()-.5)*.25,rand()*Math.PI*2,(rand()-.5)*.28);dummy.scale.set(.75+rand()*.5,h,.75+rand()*.5);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);
@@ -305,54 +339,7 @@ $('equipArmor').onclick=()=>toggleGear('armor');$('equipPack').onclick=()=>toggl
 const inventory={wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0};let hasArmor=false,hasPack=false,hasHelmet=false,equippedArmor=false,equippedPack=false,equippedHelmet=false;let hp=100,stamina=100,hunger=100,third=true,playing=false,locked=false,online=false,ws=null,playerId=null,lastNet=0,day=0,attackCooldown=0,jumpV=0,grounded=true;
 const keys={};let yaw=0,pitch=.12,cameraDistance=7;const baseCameraFov=70;
 
-// A marked cave mouth and a ruined expedition outpost make the island readable.
-// A single rocky mountain shell with a real opening, a winding inner passage and a chamber.
-const mountainX=-31,mountainZ=-29,mountainGround=heightAt(mountainX,mountainZ),mountainY=mountainGround+9.0;
-const cave=new THREE.Group();cave.position.set(mountainX,mountainY,mountainZ);
-const caveRock=new THREE.MeshStandardMaterial({color:0x535d57,roughness:1,flatShading:true});
-const mountainMat=new THREE.MeshStandardMaterial({color:0x68736c,roughness:1,flatShading:true});
-const caveDark=new THREE.MeshStandardMaterial({color:0x101a19,roughness:1,side:THREE.BackSide});
-const mountainGeo=new THREE.SphereGeometry(1,72,48);const mPos=mountainGeo.attributes.position,mIndex=mountainGeo.index,filtered=[];
-const portalDir=new THREE.Vector3(0,-.34,.94).normalize(),portalCos=Math.cos(.31);
-for(let i=0;i<mIndex.count;i+=3){
- const ia=mIndex.getX(i),ib=mIndex.getX(i+1),ic=mIndex.getX(i+2);
- const c=new THREE.Vector3(mPos.getX(ia)+mPos.getX(ib)+mPos.getX(ic),mPos.getY(ia)+mPos.getY(ib)+mPos.getY(ic),mPos.getZ(ia)+mPos.getZ(ib)+mPos.getZ(ic)).normalize();
- if(c.dot(portalDir)>portalCos)continue;
- filtered.push(ia,ib,ic);
-}
-mountainGeo.setIndex(filtered);mountainGeo.computeVertexNormals();
-const mountainMesh=new THREE.Mesh(mountainGeo,mountainMat);mountainMesh.position.set(mountainX,mountainY,mountainZ);mountainMesh.scale.set(15.5,11.5,15.0);mountainMesh.castShadow=true;mountainMesh.receiveShadow=true;island.add(mountainMesh);
-// Jagged talus at the mountain foot visually joins the mountain to the terrain.
-for(let i=0;i<24;i++){const a=i/24*Math.PI*2+(rand()-.5)*.24,r=14.5+rand()*2.0;const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.8+rand()*.85,1),caveRock);b.position.set(mountainX+Math.cos(a)*r,mountainGround+.35+rand()*.45,mountainZ+Math.sin(a)*r);b.scale.set(1.25,.68+rand()*.4,1);b.rotation.set(rand()*.35,rand()*Math.PI,rand()*.3);b.castShadow=true;b.receiveShadow=true;island.add(b);}
-// Stone arch sits around the cut portal, not across its opening.
-const portalRing=new THREE.Mesh(new THREE.TorusGeometry(2.55,.46,14,36),caveRock);portalRing.position.set(0,-3.85,14.25);portalRing.castShadow=true;cave.add(portalRing);
-for(const side of [-1,1]){const p=new THREE.Mesh(new THREE.DodecahedronGeometry(.72,1),caveRock);p.position.set(side*2.55,-5.35,14.05);p.scale.set(.8,1.6,.85);p.castShadow=true;cave.add(p);}
-// Curved tunnel centerline: the roof and walls form one continuous cave lining.
-const cavePathPoints=[
- new THREE.Vector3(0,-6.0,13.9),new THREE.Vector3(.05,-6.0,11.2),
- new THREE.Vector3(-.8,-5.9,8.2),new THREE.Vector3(-2.25,-5.65,5.0),
- new THREE.Vector3(-2.0,-5.55,2.0),new THREE.Vector3(-.35,-5.75,-1.0),
- new THREE.Vector3(1.65,-6.0,-3.9),new THREE.Vector3(2.0,-6.05,-6.6),
- new THREE.Vector3(.75,-5.95,-9.0)
-];
-const cavePath=new THREE.CatmullRomCurve3(cavePathPoints,false,'catmullrom',.38);
-const tunnelShell=new THREE.Mesh(new THREE.TubeGeometry(cavePath,132,2.05,20,false),caveRock.clone());tunnelShell.material.side=THREE.BackSide;tunnelShell.castShadow=true;tunnelShell.receiveShadow=true;cave.add(tunnelShell);
-// Floor tiles bend with the tunnel and remain inside its walls.
-const tunnelSamples=cavePath.getPoints(132),caveFloorMat=new THREE.MeshStandardMaterial({color:0x626b65,roughness:1,flatShading:true});
-for(let i=0;i<tunnelSamples.length-1;i++){const a=tunnelSamples[i],b=tunnelSamples[i+1],mid=a.clone().add(b).multiplyScalar(.5);const len=Math.hypot(b.x-a.x,b.z-a.z)+.18;const slab=new THREE.Mesh(new THREE.BoxGeometry(3.75,.22,len),caveFloorMat);slab.position.set(mid.x,-8.05,mid.z);slab.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);slab.receiveShadow=true;cave.add(slab);}
-// Large natural chamber at the end of the tunnel, with a lower rock shelf.
-const chamberShell=new THREE.Mesh(new THREE.SphereGeometry(4.4,32,24),caveDark);chamberShell.position.set(.65,-6.0,-9.0);chamberShell.scale.set(1.14,.82,1.05);cave.add(chamberShell);
-const chamberFloor=new THREE.Mesh(new THREE.CylinderGeometry(3.8,4.05,.28,36),caveFloorMat);chamberFloor.position.set(.65,-8.05,-9.0);chamberFloor.receiveShadow=true;cave.add(chamberFloor);
-// Stalactites, stalagmites, mineral crystals and soft local light.
-for(let i=0;i<30;i++){const p=cavePath.getPoint((i+1)/32),top=i%2===0;const spike=new THREE.Mesh(new THREE.ConeGeometry(.14+rand()*.2,.65+rand()*.8,7),caveRock);spike.position.set(p.x+(rand()-.5)*2.2,p.y+(top?1.72:-1.62),p.z);spike.rotation.z=(rand()-.5)*.25;cave.add(spike);}
-for(let i=0;i<18;i++){const a=rand()*Math.PI*2,r=2.7+rand()*.8;const crystal=new THREE.Mesh(new THREE.ConeGeometry(.14+rand()*.16,.55+rand()*.75,6),new THREE.MeshStandardMaterial({color:i%2?0x63a8ae:0x8db9a8,emissive:0x183e42,emissiveIntensity:.6,roughness:.25}));crystal.position.set(.65+Math.cos(a)*r,-7.7,-9+Math.sin(a)*r);crystal.rotation.z=(rand()-.5)*.28;cave.add(crystal);}
-const caveLamp1=new THREE.PointLight(0x8cc7c4,.75,9);caveLamp1.position.set(-1,-3.8,2);cave.add(caveLamp1);const caveLamp2=new THREE.PointLight(0x78a9a5,1.1,12);caveLamp2.position.set(.65,-3.4,-9);cave.add(caveLamp2);
-island.add(cave);
-// Wide stone stair-ramp leading to the portal.
-const rampLowZ=mountainZ+26,rampHighZ=mountainZ+13.4,rampLowY=heightAt(mountainX,rampLowZ)+.15,rampHighY=mountainY-8.0,rampLen=rampLowZ-rampHighZ,rampAngle=Math.atan2(rampHighY-rampLowY,rampLen);
-const mountainRamp=new THREE.Mesh(new THREE.BoxGeometry(5.0,.34,rampLen),new THREE.MeshStandardMaterial({color:0x626b65,roughness:1}));mountainRamp.position.set(mountainX,(rampLowY+rampHighY)/2,(rampLowZ+rampHighZ)/2);mountainRamp.rotation.x=rampAngle;mountainRamp.castShadow=true;mountainRamp.receiveShadow=true;island.add(mountainRamp);
-for(let i=1;i<13;i++){const q=i/13,z=rampLowZ-rampLen*q,y=rampLowY+(rampHighY-rampLowY)*q;const step=new THREE.Mesh(new THREE.BoxGeometry(4.8,.12,.32),caveRock);step.position.set(mountainX,y+.16,z);step.rotation.x=rampAngle;step.castShadow=true;island.add(step);}
-
+// Open island terrain: the cave and its mountain landmark were removed for better performance and clearer exploration.
 const lab=new THREE.Group();lab.position.set(15,heightAt(15,18),18);
 // The old expedition box is replaced by the planned timber country house.
 const labWood=mat(0x765033),labPlank=mat(0x9b7047),labTrim=mat(0x4d3425);
@@ -403,12 +390,27 @@ const labDoor=new THREE.Group();labDoor.position.set(-.62,.55,3.34);
 const labDoorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.18,2.05,.13),labPlank);labDoorPanel.position.set(.59,1.03,0);labDoorPanel.castShadow=true;labDoor.add(labDoorPanel);
 for(const yy of [.35,1.05,1.75]){const brace=new THREE.Mesh(new THREE.BoxGeometry(1.08,.07,.16),labTrim);brace.position.set(.59,yy,.08);labDoor.add(brace);}
 const labKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mat(0xd5b56b,.3));labKnob.position.set(1.02,1.05,.12);labDoor.add(labKnob);lab.add(labDoor);
-// Covered front veranda with cross-braced railings and steps.
+// Covered front veranda with high, continuous guardrails and a clear stair opening.
 labPart(9.3,.2,2.45,labTrim,0,.48,4.45);
 for(let i=0;i<22;i++)labPart(.4,.07,2.3,labPlank,-4.2+i*.4,.61,4.45);
-for(const x of [-4.25,4.25]){labPart(.22,3.0,.22,labTrim,x,2.0,5.25);labPart(.18,.18,2.3,labTrim,x,1.55,4.45);labPart(.18,.18,2.3,labTrim,x,2.48,4.45);
- for(const z of [3.65,4.45,5.25]){labBeam(x,1.62,z-.35,x,2.4,z+.35,.065,labPlank);labBeam(x,2.4,z-.35,x,1.62,z+.35,.065,labPlank);}}
-for(let i=0;i<4;i++){const z=5.85+i*.48,y=.42-i*.09;labPart(3.1,.17,.54,labPlank,0,y,z);}
+// Side guards: 1.45 m above the deck, with closely spaced vertical balusters.
+for(const side of [-1,1]){
+ const x=side*4.28;
+ for(const z of [3.38,3.92,4.46,5.0,5.54])labPart(.16,1.48,.16,labTrim,x,1.35,z);
+ labPart(.18,.16,2.35,labPlank,x,2.09,4.46);
+ labPart(.14,.12,2.35,labTrim,x,.78,4.46);
+ for(let z=3.65;z<=5.3;z+=.27)labPart(.09,1.22,.1,labPlank,x,1.34,z);
+}
+// Front guardrail is split only where the stairs meet the veranda.
+for(const [a,b] of [[-4.28,-1.72],[1.72,4.28]]){
+ const mid=(a+b)/2,len=b-a;
+ labPart(len,.16,.16,labPlank,mid,2.09,5.57);
+ labPart(len,.12,.14,labTrim,mid,.78,5.57);
+ for(let x=a+.12;x<b;x+=.31)labPart(.09,1.22,.1,labPlank,x,1.34,5.57);
+ for(const x of [a,b])labPart(.17,1.55,.17,labTrim,x,1.34,5.57);
+}
+// Short steps and a solid walkable approach down to the terrain.
+for(let i=0;i<5;i++){const z=5.82+i*.43,y=.43-i*.085;labPart(3.1,.17,.5,labPlank,0,y,z);}
 // Brick chimney rising through the rear roof slope.
 labPart(.92,3.25,.9,labBrick,2.65,5.25,-1.65);
 for(let y=3.85;y<6.8;y+=.36)labPart(1.0,.055,.98,labTrim,2.65,y,-1.65);
@@ -498,28 +500,44 @@ const chestLock=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,.08),labBrick);chest
 island.add(chestMesh);
 island.add(lab);
 
-// Three wooden watchtowers around the island. Their narrow ramps are walkable by players.
+// Three prominent wooden watchtowers, each with a full-height stairway rising directly from the ground.
 const watchTowers=[];
 function makeWatchTower(site,index){
- const g=new THREE.Group(),x=site.x,z=site.z,baseY=heightAt(x,z),deckY=7.25,wood=mat(0x765039),plank=mat(0xa4774d),dark=mat(0x493426),metal=mat(0x4d5551);
+ const g=new THREE.Group(),x=site.x,z=site.z,baseY=heightAt(x,z),deckY=7.6,wood=mat(0x765039),plank=mat(0xa4774d),dark=mat(0x493426),metal=mat(0x4d5551);
  g.position.set(x,baseY,z);
  const box=(w,h,d,m,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
- for(const sx of [-1,1])for(const sz of [-1,1]){box(.34,deckY,.34,wood,sx*1.38,deckY/2,sz*1.38);box(.54,.32,.54,metal,sx*1.38,.16,sz*1.38);}
- box(3.65,.28,3.65,dark,0,deckY,0);for(let i=0;i<9;i++)box(.38,.07,3.45,plank,-1.52+i*.38,deckY+.17,0);
- // Guardrails with a front opening for the stair-ramp.
- for(const sx of [-1,1]){box(.15,1.15,.15,wood,sx*1.72,deckY+.72,-1.72);box(.15,1.15,.15,wood,sx*1.72,deckY+.72,1.72);box(.15,.14,3.45,plank,sx*1.72,deckY+1.22,0);}
- for(const sz of [-1.72,1.72]){box(3.4,.14,.15,plank,0,deckY+1.22,sz);for(let j=-1;j<=1;j++)box(.1,.95,.1,wood,j*1.05,deckY+.68,sz);}
+ // Four heavy stilts, cross-bracing and stone shoes make the tower read clearly from a distance.
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  box(.42,deckY,.42,wood,sx*1.42,deckY/2,sz*1.42);box(.62,.38,.62,metal,sx*1.42,.19,sz*1.42);
+ }
+ for(const side of [-1,1])for(const z1 of [-1.42,1.42]){
+  const beam=box(.14,deckY*.72,.14,plank,side*.95,deckY*.48,z1);beam.rotation.z=side*.43;
+ }
+ box(3.9,.3,3.9,dark,0,deckY,0);for(let i=0;i<11;i++)box(.32,.08,3.65,plank,-1.62+i*.324,deckY+.19,0);
+ // High solid lower guard panels plus a top rail. The south entrance stays open for the stairs.
+ for(const sx of [-1,1]){
+  box(.18,1.65,3.5,wood,sx*1.82,deckY+.91,0);
+  box(.22,.16,3.58,plank,sx*1.82,deckY+1.78,0);
+  for(let j=-1;j<=1;j++)box(.13,1.45,.13,plank,sx*1.82,deckY+.82,j*1.05);
+ }
+ for(const sz of [-1.82]){
+  box(3.55,1.65,.18,wood,0,deckY+.91,sz);box(3.65,.16,.22,plank,0,deckY+1.78,sz);
+  for(let j=-1;j<=1;j++)box(.13,1.45,.13,plank,j*1.05,deckY+.82,sz);
+ }
+ // Rear half of the front rail leaves a centered, 2.1 m access gap.
+ for(const side of [-1,1]){box(.82,1.65,.18,wood,side*1.42,deckY+.91,1.82);box(.88,.16,.22,plank,side*1.42,deckY+1.78,1.82);}
  // Roof canopy and lookout lantern.
- for(const sx of [-1,1])for(const sz of [-1,1])box(.13,1.2,.13,wood,sx*1.58,deckY+1.75,sz*1.58);
- box(3.7,.18,3.7,dark,0,deckY+2.4,0);const roof=box(4.15,.22,4.15,wood,0,deckY+2.62,0);roof.rotation.y=Math.PI/4;
- const lantern=new THREE.PointLight(0xffc77a,.55,7);lantern.position.set(0,deckY+1.3,0);g.add(lantern);
- // Player stair-ramp with visible steps on the south side.
- const lowZ=10.8,highZ=1.7,len=lowZ-highZ,angle=Math.atan2(deckY,len);
- const ramp=new THREE.Mesh(new THREE.BoxGeometry(1.75,.2,len+1),plank);ramp.position.set(0,deckY/2, (lowZ+highZ)/2);ramp.rotation.x=angle;ramp.castShadow=true;ramp.receiveShadow=true;g.add(ramp);
- for(let k=0;k<15;k++){const q=(k+.5)/15,stepZ=lowZ-len*q,stepY=deckY*q;box(1.95,.12,.38,plank,0,stepY,stepZ);}
- const railL=box(.12,1.0,len,wood,-.97,deckY/2+.35,(lowZ+highZ)/2);railL.rotation.x=angle;
- const railR=box(.12,1.0,len,wood,.97,deckY/2+.35,(lowZ+highZ)/2);railR.rotation.x=angle;
- island.add(g);site.baseY=baseY;site.deckY=deckY;site.group=g;watchTowers.push(site);
+ for(const sx of [-1,1])for(const sz of [-1,1])box(.16,1.3,.16,wood,sx*1.63,deckY+2.0,sz*1.63);
+ box(4.0,.2,4.0,dark,0,deckY+2.75,0);const roof=box(4.55,.25,4.55,wood,0,deckY+2.98,0);roof.rotation.y=Math.PI/4;
+ const lantern=new THREE.PointLight(0xffc77a,.68,8);lantern.position.set(0,deckY+1.45,0);g.add(lantern);
+ // Wide 12 m stair flight starts at ground level and meets the opening in the platform.
+ const lowZ=13.0,highZ=1.8,len=lowZ-highZ,angle=Math.atan2(deckY,len);
+ const ramp=new THREE.Mesh(new THREE.BoxGeometry(2.05,.24,len+.7),plank);ramp.position.set(0,deckY/2,(lowZ+highZ)/2);ramp.rotation.x=angle;ramp.castShadow=true;ramp.receiveShadow=true;g.add(ramp);
+ for(let k=0;k<18;k++){const q=(k+.5)/18,stepZ=lowZ-len*q,stepY=deckY*q;box(2.25,.14,.42,plank,0,stepY,stepZ);}
+ const railL=box(.16,1.25,len,wood,-1.17,deckY/2+.43,(lowZ+highZ)/2);railL.rotation.x=angle;
+ const railR=box(.16,1.25,len,wood,1.17,deckY/2+.43,(lowZ+highZ)/2);railR.rotation.x=angle;
+ for(let k=0;k<=9;k++){const q=k/9,rz=lowZ-len*q,ry=deckY*q;box(.18,.18,.18,wood,-1.17,ry+.8,rz);box(.18,.18,.18,wood,1.17,ry+.8,rz);}
+ island.add(g);site.baseY=baseY;site.deckY=deckY;site.lowZ=lowZ;site.highZ=highZ;site.group=g;watchTowers.push(site);
  monsterSafeZones.push({x,z,r:6.4,kind:'watchtower'});
 }
 towerSites.forEach((p,i)=>makeWatchTower({...p,index:i},i));
@@ -531,7 +549,7 @@ for(let i=0;i<moteCount;i++){const a=rand()*Math.PI*2,r=4+rand()*76;motePosition
 moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));
 const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xd5e8bb,size:.07,transparent:true,opacity:.5,depthWrite:false}));island.add(motes);
 const resources=[];const resourceMeshes=new Map();let structures=[];
-function addResource(id,type,x,z){if(Math.hypot(x+31,z+29)<17||towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<5))return;const group=new THREE.Group();group.position.set(x,heightAt(x,z),z);let mesh;if(type==='wood'){mesh=new THREE.Group();for(let j=0;j<3;j++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.2,7),woodMat);log.rotation.z=Math.PI/2;log.position.set((j-1)*.22,.16,0);mesh.add(log);}}else if(type==='stone'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.43,0),stoneMat);mesh.scale.set(1.1,.8,.9);mesh.position.y=.3;}else if(type==='fiber'){mesh=new THREE.Group();for(let j=0;j<5;j++){const stem=new THREE.Mesh(new THREE.ConeGeometry(.12,.9,5),fiberMat);stem.position.set(Math.cos(j*1.25)*.17,.42,Math.sin(j*1.25)*.17);stem.rotation.z=(rand()-.5)*.6;mesh.add(stem);}}else{mesh=new THREE.Group();const bush=new THREE.Mesh(new THREE.SphereGeometry(.38,8,7),leaf2);bush.position.y=.25;mesh.add(bush);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),berryMat);b.position.set(Math.cos(j*1.25)*.3,.35+rand()*.2,Math.sin(j*1.25)*.3);mesh.add(b);}}group.add(mesh);group.userData={id,type,x,z,active:true};island.add(group);resources.push(group);resourceMeshes.set(id,group);}
+function addResource(id,type,x,z){if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<5))return;const group=new THREE.Group();group.position.set(x,heightAt(x,z),z);let mesh;if(type==='wood'){mesh=new THREE.Group();for(let j=0;j<3;j++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.2,7),woodMat);log.rotation.z=Math.PI/2;log.position.set((j-1)*.22,.16,0);mesh.add(log);}}else if(type==='stone'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.43,0),stoneMat);mesh.scale.set(1.1,.8,.9);mesh.position.y=.3;}else if(type==='fiber'){mesh=new THREE.Group();for(let j=0;j<5;j++){const stem=new THREE.Mesh(new THREE.ConeGeometry(.12,.9,5),fiberMat);stem.position.set(Math.cos(j*1.25)*.17,.42,Math.sin(j*1.25)*.17);stem.rotation.z=(rand()-.5)*.6;mesh.add(stem);}}else{mesh=new THREE.Group();const bush=new THREE.Mesh(new THREE.SphereGeometry(.38,8,7),leaf2);bush.position.y=.25;mesh.add(bush);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),berryMat);b.position.set(Math.cos(j*1.25)*.3,.35+rand()*.2,Math.sin(j*1.25)*.3);mesh.add(b);}}group.add(mesh);group.userData={id,type,x,z,active:true};island.add(group);resources.push(group);resourceMeshes.set(id,group);}
 let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>78)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
 function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasSpear)eq.push('🔱 Копьё');if(hasTorch)eq.push(torchEquipped?'🔥 Факел в руке':'🔥 Факел в рюкзаке');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();}
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
@@ -542,7 +560,11 @@ const shelterDoors=[];
 shelterDoors.push({hinge:labDoor,x:14.38,z:21.34,open:false,group:lab});
 function clearBuildingSite(x,z,rx=7,rz=6){
  for(const [id,t] of treeMeshes){if(Math.abs(t.x-x)<rx+1.5&&Math.abs(t.z-z)<rz+1.5){island.remove(t.mesh);treeMeshes.delete(id);const i=obstacles.indexOf(t.obstacle);if(i>=0)obstacles.splice(i,1);}}
- for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){island.remove(f.mesh);foliage.splice(i,1);}}
+ for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){
+  if(f.instances){const hidden=new THREE.Object3D();hidden.position.set(0,-1000,0);hidden.scale.setScalar(0);hidden.updateMatrix();for(const item of f.instances){item.mesh.setMatrixAt(item.id,hidden.matrix);item.mesh.instanceMatrix.needsUpdate=true;}}
+  else if(f.mesh)island.remove(f.mesh);
+  foliage.splice(i,1);
+ }}
 }
 clearBuildingSite(15,18,7.5,7.5);
 for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];if(Math.abs(o.x-15)<7&&Math.abs(o.z-18)<10){obstacles.splice(i,1);}}
@@ -737,7 +759,18 @@ function getAimedTarget(){
   if(playerDistance>entry.range)return null;
   return {...entry,hitPoint:hit.point,distance:hit.distance,playerDistance};
  }
- return null;
+ // Interaction assist: furniture can still be used when its cushions are partly hidden or the reticle misses by a little.
+ let nearestFurniture=null,nearestDistance=3.15;
+ const facingX=-Math.sin(yaw),facingZ=-Math.cos(yaw);
+ for(const e of entries){
+  if(e.type!=='furniture')continue;
+  const dx=e.x-player.position.x,dz=e.z-player.position.z,d=Math.hypot(dx,dz);
+  if(d>=nearestDistance)continue;
+  const facing=d>.01?(dx*facingX+dz*facingZ)/d:1;
+  if(d>1.45&&facing<-.25)continue;
+  nearestDistance=d;nearestFurniture={...e,playerDistance:d,assisted:true};
+ }
+ return nearestFurniture;
 }
 
 function openHouseChest(){
@@ -777,6 +810,25 @@ function toggleAimedDoor(target){
  if(online&&ws?.readyState===1&&shelterId){ws.send(JSON.stringify({type:'toggleDoor',shelterId}));return true;}
  d.open=!d.open;d.hinge.rotation.y=d.open?-Math.PI*.5:0;toast(d.open?'Дверь открыта':'Дверь закрыта');return true;
 }
+function sofaSeatCandidates(f){
+ // The fixed lodge sofa is a wide, two-cushion sofa placed along the world's X axis.
+ if(!f.position&&Number.isFinite(f.x)&&Number.isFinite(f.z)){
+  const cx=f.x,cz=f.z,y=heightAt(cx,cz)+1.30;
+  return [-.49,.49].map(offset=>({x:cx+offset,y,z:cz,rotation:f.rotation||0}));
+ }
+ // Player-built sofas use their own local X axis, rotated with the sofa object.
+ const pos=f.position||new THREE.Vector3(f.x,heightAt(f.x,f.z),f.z),angle=Number(f.rotation)||0;
+ return [-.47,.47].map(offset=>{
+  const v=new THREE.Vector3(offset,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),angle);
+  return {x:pos.x+v.x,y:pos.y+.80,z:pos.z+v.z,rotation:angle};
+ });
+}
+function sofaSeatIsOccupied(seat){
+ const close=(x,z)=>Math.hypot(x-seat.x,z-seat.z)<.56;
+ if(resting&&player.userData.pose==='lie'&&close(player.position.x,player.position.z))return true;
+ for(const entry of remotePlayers.values())if(entry.resting&&close(entry.targetX,entry.targetZ))return true;
+ return false;
+}
 function useFurniture(target=getAimedTarget()){
  if(!target){if(resting){resting=false;player.userData.pose='stand';player.rotation.set(0,player.rotation.y,0);toast('Ты встал');return true;}return false;}
  if(target.type==='chest'){openHouseChest();return true;}
@@ -784,10 +836,29 @@ function useFurniture(target=getAimedTarget()){
  if(target.type!=='furniture')return false;
  if(resting){resting=false;player.userData.pose='stand';player.rotation.set(0,player.rotation.y,0);toast('Ты встал');return true;}
  const f=target.data,kind=f.kind;
- let x,z,rotation;
- if(f.staticHouse){x=f.seatX??f.x;z=f.seatZ??f.z;rotation=f.rotation;}
- else{x=f.position.x;z=f.position.z;rotation=f.rotation;}
- player.position.set(x,heightAt(x,z),z);player.rotation.set(0,rotation,0);resting=true;player.userData.pose=(kind==='bed'||kind==='sofa')?'lie':'sit';
+ let x,z,rotation,floorY;
+ if(kind==='sofa'){
+  const seats=sofaSeatCandidates(f),freeSeat=seats.find(seat=>!sofaSeatIsOccupied(seat));
+  if(!freeSeat){toast('Оба места на диване заняты');return true;}
+  ({x,y:floorY,z,rotation}=freeSeat);
+ }else{
+  if(f.staticHouse||(!f.position&&Number.isFinite(f.x)&&Number.isFinite(f.z))){x=f.seatX??f.x;z=f.seatZ??f.z;rotation=f.rotation;}
+  else{
+   rotation=f.rotation;
+   // Sit just in front of the furniture rather than inside its collision mesh.
+   const front=new THREE.Vector3(0,0,.72).applyAxisAngle(new THREE.Vector3(0,1,0),rotation);
+   x=f.position.x+front.x;z=f.position.z+front.z;
+  }
+  // The fixed starter house has a raised floor; place the player on that floor, not below it.
+  floorY=heightAt(x,z);
+  if(Math.abs(x-15)<4.0&&Math.abs(z-18)<3.0)floorY+=.60;
+  else if(Math.abs(x-15)<4.5&&z>=21.0&&z<=23.7)floorY+=.48;
+  else for(const structure of structures){
+   if(Math.abs(x-structure.position.x)<5.7&&Math.abs(z-structure.position.z)<4.9){floorY=heightAt(structure.position.x,structure.position.z)+.58;break;}
+  }
+ }
+ player.position.set(x,floorY,z);player.rotation.set(0,rotation,0);resting=true;player.userData.pose=(kind==='bed'||kind==='sofa')?'lie':'sit';
+ keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=keys.Space=false;
  toast(kind==='bed'?'Ты лёг на кровать':kind==='sofa'?'Ты лёг на диван':'Ты сел на мебель');return true;
 }
 function performUseAction(){const target=getAimedTarget();if(target?.type==='resource'||target?.type==='tree'){gather(target);return;}if(target)playUseSound();if(!useFurniture(target))gather(target);}
@@ -868,9 +939,9 @@ function syncAnimals(list){
   c.name=a.name||(c.fogBorn?'Туманник':c.passive?'Олень':'Лесной ищейка');
   c.dead=!!a.dead;
   c.screamSeq=Number(a.screamSeq)||0;
-  if(c.fogBorn&&c.screamSeq>previousScream&&previousScream>0){
+  if(c.screamSeq>previousScream){
    const distance=Math.hypot(player.position.x-c.x,player.position.z-c.z);
-   if(distance<42)playFogScream(c,distance);
+   if(distance<48){if(c.fogBorn)playFogScream(c,distance);else if(!c.passive)playStalkerGrowl(c,distance);}
   }
   if(c.dead){island.remove(c.mesh);continue;}
   c.mesh.position.set(c.x,heightAt(c.x,c.z),c.z);
@@ -971,57 +1042,71 @@ $('touchBag')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)
 $('touchBook')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)togglePanel('bookPanel');});
 $('touchCamera')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)switchCamera();});
 $('touchSave')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)save();});
-function move(dt){const prevX=player.position.x,prevZ=player.position.z;const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
-const r=Math.hypot(player.position.x,player.position.z);if(r>76){player.position.x*=76/r;player.position.z*=76/r;}
-for(const o of obstacles){const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}}
-if(keys.Space&&grounded){jumpV=6;grounded=false;playJumpSound();}jumpV-=16*dt;player.position.y+=jumpV*dt;const hx=player.position.x-15,hz=player.position.z-18;
- // Closed front door blocks the doorway; when hinged open the passage is clear.
+function move(dt){
+ const prevX=player.position.x,prevZ=player.position.z;
+ const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ let dx=0,dz=0;
+ if(forward||side){
+  const len=Math.hypot(forward,side),f=forward/len,sd=side/len;
+  dx=-Math.sin(yaw)*f+Math.cos(yaw)*sd;dz=-Math.cos(yaw)*f-Math.sin(yaw)*sd;
+  const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;
+  player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;
+  player.rotation.y=Math.atan2(dx,dz);
+  if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);
+ }else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
+ const radius=Math.hypot(player.position.x,player.position.z);
+ if(radius>76){player.position.x*=76/radius;player.position.z*=76/radius;}
+ for(const o of obstacles){
+  const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;
+  if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}
+ }
+ if(keys.Space&&grounded){jumpV=6;grounded=false;playJumpSound();}
+ jumpV-=16*dt;player.position.y+=jumpV*dt;
  const doorWorldX=14.97,doorWorldZ=21.34,doorOpen=!!shelterDoors[0]?.open;
- if(!doorOpen&&Math.abs(player.position.x-doorWorldX)<.78&&Math.abs(player.position.z-doorWorldZ)<.52){
-   player.position.z=prevZ>=doorWorldZ?doorWorldZ+.56:doorWorldZ-.56;
+ const nx=player.position.x,nz=player.position.z,hx=nx-15,hz=nz-18;
+ // A closed door is a solid panel. Stop at the side the player approached from; never teleport across it.
+ if(!doorOpen&&Math.abs(nx-doorWorldX)<.78&&Math.abs(nz-doorWorldZ)<.34){
+  const prevWasInside=Math.abs(prevX-doorWorldX)<.78&&Math.abs(prevZ-doorWorldZ)<.34;
+  if(!prevWasInside){player.position.x=prevX;player.position.z=prevZ;}
+  else player.position.z=doorWorldZ+(prevZ<doorWorldZ?-.38:.38);
  }
-
- // House collision: solid side/rear walls, but a clear front doorway.
- const inHouseX=Math.abs(hx)<4.05;
- if(inHouseX&&Math.abs(hz-3.22)<.48&&Math.abs(hx)>.78){player.position.z=18+3.72;}
- if(inHouseX&&Math.abs(hz+3.22)<.48){player.position.z=18-3.72;}
- if(Math.abs(hz)<3.18&&Math.abs(Math.abs(hx)-4.12)<.48){player.position.x=15+Math.sign(hx)*4.62;}
- // Smooth walkable approach replaces un-climbable decorative steps.
+ // Solid house walls. The front wall has a centered doorway; its sides cannot be walked through.
+ const crossedFront=(prevZ<=21.22&&player.position.z>21.22)||(prevZ>=21.22&&player.position.z<21.22);
+ if(crossedFront&&Math.abs(player.position.x-15)>1.32)player.position.z=prevZ;
+ if(Math.abs(player.position.z-18)<3.25&&Math.abs(Math.abs(player.position.x-15)-4.12)<.48)player.position.x=prevX;
+ if(Math.abs(player.position.x-15)<4.08&&Math.abs(player.position.z-14.78)<.48)player.position.z=prevZ;
+ // Watchtower stairs rise from the terrain to the platform; edge rails are treated as solid boundaries.
  let floor=heightAt(player.position.x,player.position.z);
- // Tower access ramps and raised platforms are solid walkable surfaces for players.
- for(const tw of watchTowers){const tx=player.position.x-tw.x,tz=player.position.z-tw.z;
-  if(Math.abs(tx)<1.2&&tz>1.2&&tz<11.1){const q=Math.max(0,Math.min(1,(11.1-tz)/9.5));floor=tw.baseY+q*tw.deckY;}
-  else if(Math.abs(tx)<1.9&&Math.abs(tz)<1.8)floor=tw.baseY+tw.deckY;
- }
- // Walk inside the mountain only along the carved tunnel or its terminal chamber.
- const mx=player.position.x-mountainX,mz=player.position.z-mountainZ;
- let nearestCave=Infinity;
- for(let ci=0;ci<cavePathPoints.length-1;ci++){const a=cavePathPoints[ci],b=cavePathPoints[ci+1],vx=b.x-a.x,vz=b.z-a.z,l2=vx*vx+vz*vz||1;const q=Math.max(0,Math.min(1,((mx-a.x)*vx+(mz-a.z)*vz)/l2));const d=Math.hypot(mx-(a.x+vx*q),mz-(a.z+vz*q));nearestCave=Math.min(nearestCave,d);}
- const inChamber=Math.hypot(mx-.65,mz+9)<3.75,inTunnel=nearestCave<1.82||inChamber;
- const onMountainRamp=Math.abs(mx)<2.65&&player.position.z<=rampLowZ&&player.position.z>=rampHighZ;
- if(onMountainRamp){const q=Math.max(0,Math.min(1,(rampLowZ-player.position.z)/(rampLowZ-rampHighZ)));floor=rampLowY+(rampHighY-rampLowY)*q;}
- if(inTunnel)floor=mountainY-8.05;
- if(!inTunnel&&!onMountainRamp){const norm=(mx/15.5)**2+((player.position.y-mountainY)/11.5)**2+(mz/15)**2;if(norm<.985){player.position.x=prevX;player.position.z=prevZ;floor=heightAt(prevX,prevZ);}}
-
- // Cave interior floor follows the island terrain and is walkable.
- const caveX=player.position.x+19,caveZ=player.position.z+14;
- const caveSections=[[-.3,0],[-2,.1],[-3.7,-.8],[-5.4,-1.15],[-7,-.35],[-8.5,.95],[-10.1,1.25],[-11.5,.25]];
- let caveCenter=null;
- for(let ci=0;ci<caveSections.length-1;ci++){const a=caveSections[ci],b=caveSections[ci+1];if(caveZ<=a[0]&&caveZ>=b[0]){const q=(caveZ-a[0])/(b[0]-a[0]);caveCenter=a[1]+(b[1]-a[1])*q;break;}}
- if(caveCenter!==null){
-  const offset=caveX-caveCenter,prevOffset=(prevX+19)-caveCenter;
-  if(Math.abs(offset)<1.35){
-   floor=heightAt(-19,-14)+.02;
-  }else if(Math.abs(prevOffset)<1.35){
-   // Stop at the tunnel wall only when the player actually crosses it from inside.
-   player.position.x=-19+caveCenter+Math.sign(offset)*1.34;
+ for(const tw of watchTowers){
+  const tx=player.position.x-tw.x,tz=player.position.z-tw.z,low=tw.lowZ??13.0,high=tw.highZ??1.8;
+  if(Math.abs(tx)<1.65&&tz>high-.45&&tz<low+.45){
+   if(Math.abs(tx)>.98)player.position.x=tw.x+Math.sign(tx)*.98;
+   const q=Math.max(0,Math.min(1,(low-tz)/(low-high)));floor=tw.baseY+q*tw.deckY;
+  }
+  if(Math.abs(tx)<1.72&&Math.abs(tz)<1.72){
+   floor=tw.baseY+tw.deckY;
+   if(Math.abs(tx)>1.42)player.position.x=tw.x+Math.sign(tx)*1.42;
+   if(tz<-1.42)player.position.z=tw.z-1.42;
+   if(tz>1.42&&Math.abs(tx)>.98)player.position.z=tw.z+1.42;
   }
  }
- if(Math.abs(hx)<4.0&&hz>=-3.0&&hz<=3.0)floor=heightAt(15,18)+.60;
- else if(Math.abs(hx)<4.5&&hz>3.0&&hz<=5.55)floor=heightAt(15,18)+.48;
- else if(Math.abs(hx)<1.75&&hz>5.55&&hz<8.0){const rise=Math.max(0,Math.min(1,(8.0-hz)/2.45));floor=heightAt(15,18)+.02+rise*.46;}
+ // Starter house and veranda share one continuous floor height, including the full doorway threshold.
+ let finalHx=player.position.x-15,finalHz=player.position.z-18;
+ // The veranda rails are solid: keep the player inside the side rails and behind the split front rail.
+ if(finalHz>=3.15&&finalHz<=5.72&&Math.abs(finalHx)>4.08){player.position.x=15+Math.sign(finalHx)*4.08;finalHx=player.position.x-15;}
+ if(finalHz>5.45&&Math.abs(finalHx)>1.72){player.position.z=23.45;finalHz=player.position.z-18;}
+ const houseBase=heightAt(15,18),houseFloor=houseBase+.60;
+ if(Math.abs(finalHx)<4.08&&finalHz>=-3.25&&finalHz<=5.62)floor=houseFloor;
+ // Five-step approach: interpolate continuously from the veranda to natural ground so no hidden gap can drop the player.
+ if(Math.abs(finalHx)<1.72&&finalHz>5.42&&finalHz<8.05){
+  const q=Math.max(0,Math.min(1,(8.05-finalHz)/(8.05-5.42)));
+  const stairGround=heightAt(15,25.95);floor=stairGround+q*(houseFloor-stairGround);
+ }
+ for(const structure of structures){
+  if(Math.abs(player.position.x-structure.position.x)<5.55&&Math.abs(player.position.z-structure.position.z)<4.75)floor=heightAt(structure.position.x,structure.position.z)+.58;
+ }
  if(player.position.y<=floor){if(!grounded)playLandSound();player.position.y=floor;jumpV=0;grounded=true;}
-hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<100)hp=Math.min(100,hp+.04*dt);
+ hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<100)hp=Math.min(100,hp+.04*dt);
 }
 function cameraUpdate(){player.visible=third;const torch=player.userData.carriedTorch;if(third){if(torch&&torch.parent!==player){torch.parent?.remove(torch);player.add(torch);}if(torch)torch.position.set(.58,1.22,.24);const target=player.position.clone();const offset=new THREE.Vector3(Math.sin(yaw)*cameraDistance,3.3+pitch*2,Math.cos(yaw)*cameraDistance);camera.position.copy(target).add(offset);camera.fov=baseCameraFov;camera.updateProjectionMatrix();camera.lookAt(target.x,target.y+1.25,target.z);}else{if(torch&&torch.parent!==camera){torch.parent?.remove(torch);camera.add(torch);}if(torch){torch.position.set(.42,-.42,-.76);torch.rotation.set(.16,0,-.14);}camera.position.set(player.position.x-Math.sin(yaw)*.12,player.position.y+1.72,player.position.z-Math.cos(yaw)*.12);const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir));}}
 
@@ -1175,7 +1260,14 @@ function updateCreatures(dt){
   if(!c.passive&&d<hostileD){hostileD=d;nearestHostile=c;}
   if(c.passive){if(d<5){c.x-=dx/(d||1)*c.speed*dt;c.z-=dz/(d||1)*c.speed*dt;c.mesh.rotation.y=Math.atan2(-dx,-dz);} }
   else{
+   const wasAlerted=!!c.alert;
    c.alert=d<(c.fogBorn?(c.alertRange||24):13);
+   c.alertScreamTimer=(c.alertScreamTimer??0)-dt;
+   if(c.alert&&(!wasAlerted||c.alertScreamTimer<=0)){
+    if(c.fogBorn)playFogScream(c,d);else playStalkerGrowl(c,d);
+    c.alertScreamTimer=c.fogBorn?8+rand()*4:10+rand()*5;
+   }
+   if(!c.alert)c.alertScreamTimer=0;
    if(c.alert&&d>1.8){
     let nx=c.x+dx/(d||1)*c.speed*dt,nz=c.z+dz/(d||1)*c.speed*dt;
     // Enemies cannot cross the protected radius of houses or watchtowers.
@@ -1227,7 +1319,7 @@ function clampMonsterOutside(x,z,fromX,fromZ){
 function spawnFogMonster(){
  for(let attempt=0;attempt<18;attempt++){
   const a=rand()*Math.PI*2,r=25+rand()*11,x=Math.max(-67,Math.min(67,player.position.x+Math.cos(a)*r)),z=Math.max(-67,Math.min(67,player.position.z+Math.sin(a)*r));
-  if(Math.hypot(x,z)>72||monsterSafeZones.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+2)||Math.hypot(x+31,z+29)<18)continue;
+  if(Math.hypot(x,z)>72||monsterSafeZones.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+2))continue;
   makeFogMonster(x,z);const c=creatures[creatures.length-1];c.localScreamCooldown=6+rand()*5;return true;
  }
  return false;
@@ -1416,7 +1508,7 @@ if(playing){const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;mo
  const moving=(pose==='stand')&&!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),swing=moving?Math.sin(performance.now()*(keys.ShiftLeft?.018:.012))*(keys.ShiftLeft?.72:.5):0;
  if(pose==='stand'){if(!grounded){player.userData.leftArm.rotation.x=-.85;player.userData.rightArm.rotation.x=-.85;}else if(!moving&&player.userData.leftArm){player.userData.leftArm.rotation.x=Math.sin(t*1.4)*.035;player.userData.rightArm.rotation.x=-Math.sin(t*1.4)*.035;}if(player.userData.leftArm){player.userData.leftArm.rotation.x=swing;player.userData.rightArm.rotation.x=-swing;player.userData.leftLeg.rotation.x=-swing;player.userData.rightLeg.rotation.x=swing;}}
  if(player.userData.weapon)player.userData.weapon.visible=!!hasSpear;
- updateCreatures(dt);updateLocalFogScreams(dt);attackCooldown=Math.max(0,attackCooldown-dt);if(!online)day+=dt*.018;updateWeather(dt);updateDamageVignette(dt,t);if(player.userData.torchLight){const lit=hasTorch&&torchEquipped;player.userData.carriedTorch.visible=lit;player.userData.torchLight.intensity=lit?2.15+Math.sin(t*17)*.22:0;player.userData.torchFlame.rotation.z=Math.sin(t*13)*.08;player.userData.torchFlame.scale.set(1+Math.sin(t*19)*.08,1+Math.sin(t*15)*.11,1);}if(selectedBuild)updateBuildPreview();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}const aimed=getAimedTarget();let promptText='';if(aimed?.type==='chest')promptText='[E] Открыть сундук';else if(aimed?.type==='door')promptText=aimed.data.open?'[E] Закрыть дверь':'[E] Открыть дверь';else if(aimed?.type==='furniture')promptText='[E] '+(aimed.data.kind==='bed'?'Лечь':aimed.data.kind==='sofa'?'Лечь на диван':'Сесть');else if(aimed?.type==='resource')promptText='[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[aimed.data.userData.type]||'ресурс');else if(aimed?.type==='tree')promptText=hasAxe?'[E] Рубить дерево':'[E] Нужен топор';else if(aimed?.type==='animal')promptText='ЛКМ — атаковать';$('prompt').textContent=promptText;$('prompt').style.opacity=promptText?'1':'0';setStats();}
+ updateCreatures(dt);updateLocalFogScreams(dt);attackCooldown=Math.max(0,attackCooldown-dt);if(!online)day+=dt*.018;updateWeather(dt);updateDamageVignette(dt,t);if(player.userData.torchLight){const lit=hasTorch&&torchEquipped;player.userData.carriedTorch.visible=lit;player.userData.torchLight.intensity=lit?2.15+Math.sin(t*17)*.22:0;player.userData.torchFlame.rotation.z=Math.sin(t*13)*.08;player.userData.torchFlame.scale.set(1+Math.sin(t*19)*.08,1+Math.sin(t*15)*.11,1);}if(selectedBuild)updateBuildPreview();netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,angle:player.rotation.y,resting,jumpHeight:Math.max(0,player.position.y-heightAt(player.position.x,player.position.z)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD),running:!!keys.ShiftLeft}));netTimer=0;}const aimed=getAimedTarget();let promptText='';if(aimed?.type==='chest')promptText='[E] Открыть сундук';else if(aimed?.type==='door')promptText=aimed.data.open?'[E] Закрыть дверь':'[E] Открыть дверь';else if(aimed?.type==='furniture'){if(aimed.data.kind==='sofa'){const free=sofaSeatCandidates(aimed.data).filter(seat=>!sofaSeatIsOccupied(seat)).length;promptText=free?`[E] Лечь на диван · свободно мест: ${free}/2`:'Диван занят · 0/2';}else promptText='[E] '+(aimed.data.kind==='bed'?'Лечь':'Сесть');}else if(aimed?.type==='resource')promptText='[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[aimed.data.userData.type]||'ресурс');else if(aimed?.type==='tree')promptText=hasAxe?'[E] Рубить дерево':'[E] Нужен топор';else if(aimed?.type==='animal')promptText='ЛКМ — атаковать';$('prompt').textContent=promptText;$('prompt').style.opacity=promptText?'1':'0';setStats();}
  for(const entry of remotePlayers.values()){
   const m=entry.mesh,alpha=1-Math.exp(-14*dt);
   const tx=entry.targetX,tz=entry.targetZ;
@@ -1436,6 +1528,6 @@ if(playing){const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;mo
  cameraUpdate();
  renderer.render(scene,camera);
 }
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?1.15:1.35));renderer.setSize(innerWidth,innerHeight);});
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?1.0:1.35));renderer.setSize(innerWidth,innerHeight);});
 </script>
 </body></html>

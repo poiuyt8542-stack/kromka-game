@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>КРОМКА — Затерянный остров 2.1 Homestead & Forest</title>
+<title>КРОМКА — Затерянный остров 2.2.1 Terrain Fix</title>
 <style>
 :root{--glass:rgba(8,18,22,.78);--line:rgba(210,240,226,.17);--mint:#a6f2c8;--muted:#a9c2b6}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071318;color:#effaf2;font-family:Inter,system-ui,Segoe UI,sans-serif}
@@ -75,7 +75,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 <body>
 <div id="game"></div>
 <div id="mobileRotate"><div class="rotateCard"><span>↻</span>Поверни телефон горизонтально<br><small style="display:block;margin-top:12px;color:#a9c2b6;font-weight:400">Так обзор и управление будут удобнее</small></div></div>
-<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.1 HOMESTEAD & FOREST</small></div>
+<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.2.1 TERRAIN FIX</small></div>
 <div id="stats" class="panel">
  <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
  <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
@@ -175,7 +175,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccbc8);scene.f
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
 const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance',stencil:false,depth:true});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.1:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;$('game').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd8f2ff,0x33442a,1.85));const fillLight=new THREE.DirectionalLight(0xb7d8ff,.48);fillLight.position.set(28,18,-35);scene.add(fillLight);
-const sun=new THREE.DirectionalLight(0xffe2b4,2.4);sun.position.set(-35,55,22);sun.castShadow=!isMobile;sun.shadow.mapSize.set(isMobile?512:3072,isMobile?512:3072);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe2b4,2.4);sun.position.set(-35,55,22);sun.castShadow=!isMobile;sun.shadow.mapSize.set(isMobile?512:3072,isMobile?512:3072);sun.shadow.camera.left=-105;sun.shadow.camera.right=105;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const sand=mat(0xc6b58a),grass=mat(0x547d4a),darkGrass=mat(0x365d3d),bark=mat(0x60432e),leaf=mat(0x285b3b),leaf2=mat(0x39734a),rockMat=mat(0x737d78),woodMat=mat(0x9b7047),stoneMat=mat(0x929d99),fiberMat=mat(0x9aaf65),berryMat=mat(0xb94f4b);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(260,260,isMobile?34:88,isMobile?34:88),new THREE.MeshPhysicalMaterial({color:0x267c88,roughness:.19,metalness:.08,clearcoat:.9,clearcoatRoughness:.12,transparent:true,opacity:.91}));water.rotation.x=-Math.PI/2;water.position.y=-.8;water.receiveShadow=true;scene.add(water);const waterPos=water.geometry.attributes.position,waterBase=Float32Array.from(waterPos.array);
@@ -290,7 +290,7 @@ function clearBuildingSite(x,z,rx=7,rz=6){
  for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){island.remove(f.mesh);foliage.splice(i,1);}}
 }
 function placeShelter(x,z,notify=true){
- clearBuildingSite(x,z,6.6,5.6);
+ clearBuildingSite(x,z,7.8,9.2);
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);
  const wood=mat(0x765033),plank=mat(0x9a7048),trim=mat(0x493326),roofMat=mat(0x34483b),dark=mat(0x29231c);
  const glass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.28,roughness:.08,metalness:.08,clearcoat:1,side:THREE.DoubleSide});
@@ -318,15 +318,39 @@ function placeShelter(x,z,notify=true){
   }
  }
  // two-leaf front door with visible iron straps and brass handles
- const doorGroup=new THREE.Group();doorGroup.position.set(-1.65,.62,4.84);
+ const doorGroup=new THREE.Group();doorGroup.position.set(-.825,.62,4.84);
  for(const side of [0,1]){const leafDoor=new THREE.Group();leafDoor.position.x=side*1.65;const panel=new THREE.Mesh(new THREE.BoxGeometry(1.62,2.12,.13),plank);panel.position.set((side?-.81:.81),1.06,0);panel.castShadow=true;leafDoor.add(panel);for(let yy=.38;yy<2;yy+=.5){const rail=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.16),trim);rail.position.set(side?-.81:.81,yy,.02);leafDoor.add(rail);}const handle=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(0xd5b56b,.3));handle.position.set(side?-.28:.28,1.05,.12);leafDoor.add(handle);doorGroup.add(leafDoor);}
  g.add(doorGroup);shelterDoors.push({hinge:doorGroup,x,z,open:false,group:g});
  // pitched roof with broad overhang, exposed rafters and dark shingles
- const roofA=part(6.55,.25,10.7,roofMat,-3.05,3.9,0);roofA.rotation.z=.38;
- const roofB=part(6.55,.25,10.7,roofMat,3.05,3.9,0);roofB.rotation.z=-.38;
- part(.24,.24,10.85,trim,0,6.0,0);
- for(const xx of [-5.4,-3.6,-1.8,0,1.8,3.6,5.4]){const r=part(.13,.14,9.8,trim,xx,3.35,0);r.rotation.z=xx<0?.38:-.38;}
- for(const zz of [-5.15,5.15])for(const xx of [-5.5,5.5])part(.18,2.8,.18,trim,xx,1.95,zz);
+ const roofA=part(6.65,.24,15.8,roofMat,-3.05,3.9,0);roofA.rotation.z=.38;
+ const roofB=part(6.65,.24,15.8,roofMat,3.05,3.9,0);roofB.rotation.z=-.38;
+ part(.26,.26,15.95,trim,0,6.0,0);
+ // exposed timber A-frame on both gable ends
+ for(const zz of [-7.55,5.28]){
+  part(.22,.22, .24,trim,0,5.92,zz);part(11.35,.24,.24,trim,0,2.92,zz);
+  for(const side of [-1,1]){const brace=part(.22,6.35,.24,trim,side*2.82,4.38,zz);brace.rotation.z=side*.49;const lower=part(.18,3.1,.22,trim,side*1.5,4.35,zz);lower.rotation.z=side*.78;}
+  for(let y=3.35;y<5.65;y+=.42){const width=11.0*(5.9-y)/3.0;part(Math.max(.2,width),.22,.16,wood,0,y,zz-.015);}
+ }
+ // deep porch deck, veranda posts, cross-braced railings and front stairs
+ part(12.0,.22,3.35,trim,0,.43,6.65);for(let i=0;i<24;i++)part(.47,.08,3.2,plank,-5.4+i*.47,.58,6.65);
+ for(const xx of [-5.45,5.45]){part(.24,3.7,.24,trim,xx,2.45,6.9);part(.22,3.25,.22,trim,xx,2.25,5.05);}
+ for(const xx of [-5.45,5.45]){part(.18,.18,3.5,trim,xx,1.55,6.7);part(.16,.16,3.5,trim,xx,2.55,6.7);}
+ // X-shaped porch balusters on both sides
+ for(const xx of [-5.45,5.45]){for(const z0 of [5.45,6.55,7.65]){const b1=part(.12,1.28,.12,plank,xx,2.02,z0);b1.rotation.z=.72;const b2=part(.12,1.28,.12,plank,xx,2.02,z0);b2.rotation.z=-.72;}}
+ // broad three-step stair with timber stringers and stone footings
+ for(let i=0;i<4;i++){const z0=8.25+i*.52,y=.38-i*.095;part(3.2,.18,.62,plank,0,y,z0);for(const xx of [-1.48,1.48])part(.18,.32,.62,trim,xx,y-.12,z0);}
+ for(const xx of [-5.4,-3.6,-1.8,0,1.8,3.6,5.4]){const r=part(.14,.16,15.1,trim,xx,3.35,0);r.rotation.z=xx<0?.38:-.38;}
+ for(const zz of [-7.55,5.15])for(const xx of [-5.5,5.5])part(.2,2.9,.2,trim,xx,1.95,zz);
+ // front-facing divided windows and wooden shutters beside the entrance
+ for(const xx of [-3.85,3.85]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.45,.045),glass);pane.position.set(xx,2.02,4.86);g.add(pane);for(const dx of [-.88,.88])part(.13,1.62,.16,trim,xx+dx,2.02,4.86);for(const yy of [1.22,2.82])part(1.9,.14,.16,trim,xx,yy,4.86);part(.12,1.45,.11,plank,xx,2.02,4.95);part(1.7,.12,.11,plank,xx,2.02,4.95);
+  for(const side of [-1,1]){part(.38,1.5,.12,wood,xx+side*1.15,2.02,4.7);for(let yy=1.4;yy<2.7;yy+=.28)part(.4,.035,.14,plank,xx+side*1.15,yy,4.62);}}
+ // chimney stack with masonry courses, dark cap and flue
+ const chimneyX=3.75,chimneyZ=-2.8;part(1.05,3.5,.95,mat(0x77736a),chimneyX,5.9,chimneyZ);for(let yy=4.45;yy<7.5;yy+=.38)part(1.12,.055,1.0,mat(0x514b43),chimneyX,yy,chimneyZ);part(1.35,.18,1.2,trim,chimneyX,7.72,chimneyZ);part(1.1,.12,.95,dark,chimneyX,7.88,chimneyZ);
+ // individually layered dark cedar shingles across both roof slopes
+ const shingleMat=[mat(0x3a493e),mat(0x465448),mat(0x52604c)];
+ for(const side of [-1,1])for(let row=0;row<8;row++){const xx=side*(.42+row*.76),yy=5.78-row*.34;for(let col=0;col<22;col++){const zz=-7.45+col*.69+(row%2)*.32;const tile=part(.78,.055,.68,shingleMat[(row+col)%3],xx,yy,zz);tile.rotation.z=side<0?.38:-.38;}}
+ // deep front eaves and decorative carved fascia
+ part(.18,.28,15.9,trim,-6.2,3.02,0);part(.18,.28,15.9,trim,6.2,3.02,0);
  // interior ceiling cross beams, warm hanging lamps and a central woven rug
  for(const zz of [-3.7,0,3.7])part(11.1,.13,.15,trim,0,3.15,zz);
  const lampMat=new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xffa53a,emissiveIntensity:1.35});

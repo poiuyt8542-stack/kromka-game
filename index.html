@@ -187,6 +187,7 @@ const beachGeo=new THREE.RingGeometry(72,84,isLowEnd?72:112);beachGeo.rotateX(-M
 let seed=93821;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 const obstacles=[];const treeMeshes=new Map();const foliage=[];
 function tree(x,z,scale=1,id=null){
+ if(Math.abs(x-15)<8&&Math.abs(z-18)<11)return;
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.scale.set(scale,scale*1.32,scale);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,4.6,9),bark);trunk.position.y=2.3;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);
  const branchMat=mat(0x705039);
@@ -196,7 +197,7 @@ function tree(x,z,scale=1,id=null){
  island.add(g);obstacles.push({x,z,r:.78*scale});
 }
 for(let i=0;i<(isMobile?58:(isLowEnd?82:100));i++){const a=rand()*Math.PI*2,r=9+rand()*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
-function rock(x,z,s=1){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
+function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
 for(let i=0;i<(isMobile?18:(isLowEnd?26:32));i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
 const grassMat=mat(0x719653),flowerMats=[mat(0xe7d49a),mat(0xd98d7d),mat(0xe6e5ce)];
 for(let i=0;i<(isMobile?130:(isLowEnd?260:360));i++){const a=rand()*Math.PI*2,r=4+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>78||obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+.45))continue;const tuft=new THREE.Group();tuft.position.set(x,heightAt(x,z),z);for(let j=0;j<3+Math.floor(rand()*4);j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.07+rand()*.04,.45+rand()*.4,4),grassMat);blade.position.set((rand()-.5)*.24,.2,(rand()-.5)*.24);blade.rotation.z=(rand()-.5)*.7;tuft.add(blade);}if(i%11===0){const f=new THREE.Mesh(new THREE.SphereGeometry(.085,7,6),flowerMats[i%3]);f.position.y=.42;tuft.add(f);}island.add(tuft);foliage.push({mesh:tuft,x,z,r:.42});}
@@ -264,7 +265,8 @@ for(let i=0;i<22;i++)labPart(.38,.08,6.45,labPlank,-4.05+i*.38,.57,0);
 // Stacked horizontal log walls with corner posts.
 for(let y=.82;y<2.95;y+=.34){
  labPart(8.25,.29,.2,labWood,0,y,-3.22);
- labPart(8.25,.29,.2,labWood,0,y,3.22);
+ // Front wall is deliberately segmented: clear door and two window openings.
+ for(const wx of [-3.82,-1.62,1.62,3.82])labPart(.62,.29,.2,labWood,wx,y,3.22);
  labPart(.2,.29,6.25,labWood,-4.12,y,0);
  labPart(.2,.29,6.25,labWood,4.12,y,0);
 }
@@ -308,6 +310,62 @@ labPart(1.02,.1,.95,labStone,2.65,7.06,-1.65);
 labPart(1.65,.12,.72,labPlank,-2.55,1.0,-1.95);
 labPart(.12,.9,.12,labTrim,-3.2,.52,-2.05);labPart(.12,.9,.12,labTrim,-1.9,.52,-2.05);
 const porchLamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:0xffd28a,emissive:0xffa43a,emissiveIntensity:1.1}));porchLamp.position.set(0,2.85,3.5);lab.add(porchLamp);
+
+// Detailed lived-in interior: floorboards, ceiling beams, fireplace, kitchen and furniture.
+const insideWood=mat(0x8b603d),insideDark=mat(0x493326),insideFabric=mat(0x657b68),insideCream=mat(0xd5c49b),insideMetal=mat(0x454b49);
+labPart(8.0,.08,6.0,mat(0x9a744d),0,.60,0);
+for(let z=-2.85;z<=2.86;z+=.42)labPart(7.95,.035,.035,insideDark,0,.655,z);
+for(const x of [-3.75,0,3.75])labPart(.12,.16,6.1,insideDark,x,3.0,0);
+for(const z of [-2.75,0,2.75])labPart(8.0,.14,.12,insideDark,0,3.0,z);
+
+// Fireplace and stone hearth on the left rear wall.
+labPart(2.05,.18,1.05,labStone,-2.55,.72,-2.45);
+labPart(1.45,1.8,.42,labStone,-2.55,1.62,-2.92);
+labPart(1.1,1.05,.12,insideDark,-2.55,1.25,-2.68);
+labPart(.95,.12,.18,labBrick,-2.55,.92,-2.58);
+const fireGlow=new THREE.PointLight(0xff8a42,1.15,7);fireGlow.position.set(-2.55,1.25,-2.2);lab.add(fireGlow);
+const flameMat=new THREE.MeshStandardMaterial({color:0xff9b42,emissive:0xff4b12,emissiveIntensity:1.8});
+for(let i=0;i<3;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.13,.48,7),flameMat);flame.position.set(-2.85+i*.28,1.15,-2.55);lab.add(flame);}
+for(let i=0;i<2;i++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.8,8),insideDark);log.rotation.z=Math.PI/2;log.position.set(-2.55, .93,-2.55);lab.add(log);}
+
+// Large dining table, chairs and a woven rug in the center.
+labPart(2.35,.16,1.3,insideWood,.2,.98,-.45);
+for(const x of [-.82,1.22])for(const z of [-.95,.05])labPart(.13,.82,.13,insideDark,x,.53,z);
+labPart(2.15,.055,1.1,mat(0x9d7650),.2,1.09,-.45);
+for(const x of [-.65,1.05]){labPart(.55,.12,.55,insideFabric,x,.72,-1.45);labPart(.12,.62,.12,insideDark,x,.42,-1.45);}
+const rug=new THREE.Mesh(new THREE.BoxGeometry(3.2,.025,2.1),mat(0x805044));rug.position.set(.35,.69,.95);lab.add(rug);
+for(let i=0;i<8;i++)labPart(3.0,.018,.018,mat(0xc39a70),.35,.71,.08+i*.24);
+
+// Sofa and two armchairs along the right side.
+labPart(2.25,.48,.82,insideFabric,2.55,.98,.8);
+labPart(2.25,.85,.22,insideFabric,2.55,1.38,1.1);
+for(const x of [1.48,3.62])labPart(.22,.62,.9,insideWood,x,1.12,.8);
+for(const x of [1.75,3.35])labPart(.7,.14,.62,insideCream,x,1.25,.65);
+for(const z of [-.55,2.05]){labPart(.85,.38,.78,insideFabric,3.25,.86,z);labPart(.85,.62,.18,insideWood,3.25,1.16,z+.3);}
+
+// Bed in the back-right corner with pillows and a folded blanket.
+labPart(2.15,.28,1.65,insideWood,2.55,.82,-2.05);
+labPart(2.05,.18,1.55,insideCream,2.55,1.03,-2.05);
+labPart(.72,.16,.5,mat(0xe4ddc9),2.08,1.16,-2.48);
+labPart(.72,.16,.5,mat(0xe4ddc9),2.98,1.16,-2.48);
+labPart(1.95,.12,.68,mat(0x657b68),2.55,1.16,-1.55);
+for(const x of [1.55,3.55])labPart(.14,.72,.14,insideDark,x,.55,-2.05);
+
+// Kitchen counter, cupboards, sink and shelves on the left wall.
+labPart(2.35,.82,.68,insideWood,-3.0,1.0,.25);
+labPart(2.48,.12,.78,insideCream,-3.0,1.47,.25);
+labPart(.82,.08,.52,insideMetal,-3.0,1.56,.22);
+labPart(.92,.08,.6,insideMetal,-3.0,1.57,.22);
+for(const x of [-3.75,-3.0,-2.25]){labPart(.62,.58,.08,labPlank,x,1.0,.62);labPart(.5,.06,.04,insideDark,x,1.0,.68);}
+for(const y of [1.95,2.48]){labPart(2.45,.1,.42,insideWood,-3.0,y,-1.45);for(let j=0;j<4;j++){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.28,10),mat([0x8d9d78,0xb58b55,0x7e9ca0,0x9b705d][j]));jar.position.set(-3.9+j*.6,y+.18,-1.45);lab.add(jar);}}
+labPart(.9,.12,.45,insideWood,-3.35,2.0,-2.1);
+for(let i=0;i<5;i++)labPart(.12,.28,.12,insideCream,-3.7+i*.18,2.2,-2.1);
+
+// Storage chest and small details.
+labPart(1.0,.65,.62,insideDark,-.65,.95,-2.35);
+labPart(1.05,.12,.68,insideWood,-.65,1.32,-2.35);
+labPart(.18,.12,.05,insideMetal,-.65,1.32,-1.99);
+for(const x of [-3.55,3.55]){const lantern=new THREE.PointLight(0xffc77c,.45,4);lantern.position.set(x,2.45,1.9);lab.add(lantern);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshStandardMaterial({color:0xffdf9c,emissive:0xffb34c,emissiveIntensity:1.4}));bulb.position.set(x,2.45,1.9);lab.add(bulb);}
 island.add(lab);
 
 const foamMat=new THREE.MeshBasicMaterial({color:0xc8eee6,transparent:true,opacity:.2,side:THREE.DoubleSide});
@@ -331,6 +389,8 @@ function clearBuildingSite(x,z,rx=7,rz=6){
  for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){island.remove(f.mesh);foliage.splice(i,1);}}
 }
 clearBuildingSite(15,18,7.5,7.5);
+for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];if(Math.abs(o.x-15)<7&&Math.abs(o.z-18)<10){obstacles.splice(i,1);}}
+
 function placeShelter(x,z,notify=true){
  clearBuildingSite(x,z,7.8,9.2);
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);
@@ -644,7 +704,18 @@ $('touchSave')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing
 function move(dt){const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let dx=0,dz=0;if(forward||side){const len=Math.hypot(forward,side);const f=forward/len,s=side/len;dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s);dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s);const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);if(running)stamina=Math.max(0,stamina-17*dt);else stamina=Math.min(100,stamina+9*dt);}else stamina=Math.min(100,stamina+(equippedPack?16.25:13)*dt);
 const r=Math.hypot(player.position.x,player.position.z);if(r>76){player.position.x*=76/r;player.position.z*=76/r;}
 for(const o of obstacles){const ox=player.position.x-o.x,oz=player.position.z-o.z,d=Math.hypot(ox,oz),min=o.r+.42;if(d<min&&d>.001){player.position.x=o.x+ox/d*min;player.position.z=o.z+oz/d*min;}}
-if(keys.Space&&grounded){jumpV=6;grounded=false;}jumpV-=16*dt;player.position.y+=jumpV*dt;const floor=heightAt(player.position.x,player.position.z);if(player.position.y<=floor){player.position.y=floor;jumpV=0;grounded=true;}
+if(keys.Space&&grounded){jumpV=6;grounded=false;}jumpV-=16*dt;player.position.y+=jumpV*dt;const hx=player.position.x-15,hz=player.position.z-18;
+ // House collision: solid side/rear walls, but a clear front doorway.
+ const inHouseX=Math.abs(hx)<4.05;
+ if(inHouseX&&Math.abs(hz-3.22)<.48&&Math.abs(hx)>.78){player.position.z=18+3.72;}
+ if(inHouseX&&Math.abs(hz+3.22)<.48){player.position.z=18-3.72;}
+ if(Math.abs(hz)<3.18&&Math.abs(Math.abs(hx)-4.12)<.48){player.position.x=15+Math.sign(hx)*4.62;}
+ // Smooth walkable approach replaces un-climbable decorative steps.
+ let floor=heightAt(player.position.x,player.position.z);
+ if(Math.abs(hx)<4.0&&hz>=-3.0&&hz<=3.0)floor=heightAt(15,18)+.60;
+ else if(Math.abs(hx)<4.5&&hz>3.0&&hz<=5.55)floor=heightAt(15,18)+.48;
+ else if(Math.abs(hx)<1.75&&hz>5.55&&hz<8.0){const rise=Math.max(0,Math.min(1,(8.0-hz)/2.45));floor=heightAt(15,18)+.02+rise*.46;}
+ if(player.position.y<=floor){player.position.y=floor;jumpV=0;grounded=true;}
 hunger=Math.max(0,hunger-.12*dt);if(hunger===0)hp=Math.max(0,hp-.5*dt);if(hunger>0&&hp<100)hp=Math.min(100,hp+.04*dt);
 }
 function cameraUpdate(){player.visible=third;const target=player.position.clone();if(third){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.3+pitch*2,Math.cos(yaw)*7);camera.position.copy(target).add(offset);camera.lookAt(target.x,target.y+1.25,target.z);}else{camera.position.set(player.position.x-Math.sin(yaw)*.12,player.position.y+1.72,player.position.z-Math.cos(yaw)*.12);const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir));}}

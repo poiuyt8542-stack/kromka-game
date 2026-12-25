@@ -245,28 +245,69 @@ const caveRock=mat(0x414c47),caveDark=mat(0x101b1b);
 const arch=new THREE.Mesh(new THREE.TorusGeometry(2.2,.65,8,14,Math.PI),caveRock);arch.rotation.z=Math.PI;arch.position.y=1.8;cave.add(arch);
 const caveVoid=new THREE.Mesh(new THREE.CircleGeometry(1.65,16),caveDark);caveVoid.position.set(0,1.45,-.12);cave.add(caveVoid);island.add(cave);
 const lab=new THREE.Group();lab.position.set(15,heightAt(15,18),18);
-// Expedition outpost rebuilt as a timber cabin instead of the old solid grey box.
+// The old expedition box is replaced by the planned timber country house.
 const labWood=mat(0x765033),labPlank=mat(0x9b7047),labTrim=mat(0x4d3425);
-const labGlass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.2,roughness:.08,metalness:.05,clearcoat:1,side:THREE.DoubleSide});
+const labRoof=mat(0x3d493c),labStone=mat(0x77736a),labBrick=mat(0x985b43);
+const labGlass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.3,roughness:.08,metalness:.05,clearcoat:1,side:THREE.DoubleSide});
 function labPart(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;lab.add(o);return o;}
-// raised floor and timber walls; front has a real open doorway
-labPart(4.5,.18,3.6,labTrim,0,.12,0);
-for(let i=0;i<12;i++)labPart(.36,.08,3.45,labPlank,-1.98+i*.36,.25,0);
-labPart(4.25,2.25,.16,labWood,0,1.35,-1.72);
-labPart(.16,2.25,3.45,labWood,-2.17,1.35,0);labPart(.16,2.25,3.45,labWood,2.17,1.35,0);
-labPart(1.55,2.1,.16,labWood,-1.38,1.3,1.72);labPart(1.55,2.1,.16,labWood,1.38,1.3,1.72);labPart(1.25,.35,.16,labWood,0,2.25,1.72);
-// glazed side windows with wooden frames
-for(const side of [-1,1]){const pane=new THREE.Mesh(new THREE.BoxGeometry(.035,1.05,1.35),labGlass);pane.position.set(side*2.18,1.45,-.15);lab.add(pane);for(const zz of [-.88,.58])labPart(.12,1.18,.1,labPlank,side*2.2,1.45,zz);labPart(.12,.1,1.55,labPlank,side*2.2,.88,-.15);labPart(.12,.1,1.55,labPlank,side*2.2,2.02,-.15);}
-// pitched roof panels with visible timber ridge
-const labRoofA=labPart(2.65,.22,4.05,labTrim,-.68,2.82,0);labRoofA.rotation.z=.38;
-const labRoofB=labPart(2.65,.22,4.05,labTrim,.68,2.82,0);labRoofB.rotation.z=-.38;
-labPart(.22,.2,4.18,labWood,0,3.32,0);
-for(const xx of [-1.75,-.9,.9,1.75]){const rafter=labPart(.12,.12,3.92,labWood,xx,2.55,0);rafter.rotation.z=xx<0?.38:-.38;}
-// visible door leaf is hinged at the left jamb, leaving the entrance readable
-const labDoor=new THREE.Group();labDoor.position.set(-.62,.25,1.79);const labDoorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.18,1.82,.1),labPlank);labDoorPanel.position.set(.59,.91,0);labDoor.add(labDoorPanel);const labKnob=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),mat(0xd5b56b,.3));labKnob.position.set(1.02,.92,.08);labDoor.add(labKnob);lab.add(labDoor);
-// expedition desk and storage visible through the doorway/windows
-labPart(1.35,.12,.62,labPlank,-.75,.92,-.55);labPart(.12,.9,.12,labTrim,-1.3,.48,-.78);labPart(.12,.9,.12,labTrim,-.2,.48,-.78);
-labPart(.72,.65,.42,labTrim,1.15,.48,-.8);labPart(.76,.12,.46,labPlank,1.15,.86,-.8);
+function labBeam(x1,y1,z1,x2,y2,z2,r,m=labTrim){
+ const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),dir=b.clone().sub(a);
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),8),m);
+ o.position.copy(a.add(b).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());o.castShadow=true;o.receiveShadow=true;lab.add(o);return o;
+}
+// Stone footings and raised timber floor.
+for(const x of [-3.8,-1.9,0,1.9,3.8])for(const z of [-2.7,0,2.7]){
+ const foot=new THREE.Mesh(new THREE.BoxGeometry(.48,.34,.48),labStone);foot.position.set(x,.17,z);foot.castShadow=true;lab.add(foot);
+}
+labPart(8.7,.22,6.7,labTrim,0,.42,0);
+for(let i=0;i<22;i++)labPart(.38,.08,6.45,labPlank,-4.05+i*.38,.57,0);
+// Stacked horizontal log walls with corner posts.
+for(let y=.82;y<2.95;y+=.34){
+ labPart(8.25,.29,.2,labWood,0,y,-3.22);
+ labPart(8.25,.29,.2,labWood,0,y,3.22);
+ labPart(.2,.29,6.25,labWood,-4.12,y,0);
+ labPart(.2,.29,6.25,labWood,4.12,y,0);
+}
+for(const x of [-4.12,4.12])for(const z of [-3.22,3.22])labPart(.28,2.55,.28,labTrim,x,1.85,z);
+// Gable end triangles and dark pitched roof.
+labPart(8.45,.18,.2,labTrim,0,3.05,-3.25);labPart(8.45,.18,.2,labTrim,0,3.05,3.25);
+for(let y=3.25;y<5.05;y+=.32){const width=8.0*(5.15-y)/2.0;labPart(Math.max(.25,width),.24,.16,labPlank,0,y,-3.28);labPart(Math.max(.25,width),.24,.16,labPlank,0,y,3.28);}
+const roofL=labPart(4.85,.22,7.65,labRoof,-2.12,4.0,0);roofL.rotation.z=.42;
+const roofR=labPart(4.85,.22,7.65,labRoof,2.12,4.0,0);roofR.rotation.z=-.42;
+labPart(.22,.24,7.85,labTrim,0,5.0,0);
+for(const side of [-1,1])for(let row=0;row<5;row++){
+ const x=side*(.48+row*.78),y=4.83-row*.34;
+ for(let col=0;col<12;col++){const tile=labPart(.78,.045,.62,row%2?labRoof:labTrim,x,y,-3.55+col*.64);tile.rotation.z=side<0?.42:-.42;}
+}
+// Front door, framed windows and wooden shutters.
+for(const x of [-2.65,2.65]){
+ const pane=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.35,.05),labGlass);pane.position.set(x,2.0,3.34);lab.add(pane);
+ for(const dx of [-.84,.84])labPart(.14,1.55,.16,labTrim,x+dx,2.0,3.38);
+ for(const yy of [1.22,2.78])labPart(1.82,.14,.16,labTrim,x,yy,3.38);
+ for(const side of [-1,1]){
+  labPart(.38,1.42,.13,labPlank,x+side*1.12,2.0,3.43);
+  for(let yy=1.42;yy<2.65;yy+=.25)labPart(.4,.045,.15,labTrim,x+side*1.12,yy,3.36);
+ }
+}
+const labDoor=new THREE.Group();labDoor.position.set(-.62,.55,3.34);
+const labDoorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.18,2.05,.13),labPlank);labDoorPanel.position.set(.59,1.03,0);labDoorPanel.castShadow=true;labDoor.add(labDoorPanel);
+for(const yy of [.35,1.05,1.75]){const brace=new THREE.Mesh(new THREE.BoxGeometry(1.08,.07,.16),labTrim);brace.position.set(.59,yy,.08);labDoor.add(brace);}
+const labKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mat(0xd5b56b,.3));labKnob.position.set(1.02,1.05,.12);labDoor.add(labKnob);lab.add(labDoor);
+// Covered front veranda with cross-braced railings and steps.
+labPart(9.3,.2,2.45,labTrim,0,.48,4.45);
+for(let i=0;i<22;i++)labPart(.4,.07,2.3,labPlank,-4.2+i*.4,.61,4.45);
+for(const x of [-4.25,4.25]){labPart(.22,3.0,.22,labTrim,x,2.0,5.25);labPart(.18,.18,2.3,labTrim,x,1.55,4.45);labPart(.18,.18,2.3,labTrim,x,2.48,4.45);
+ for(const z of [3.65,4.45,5.25]){labBeam(x,1.62,z-.35,x,2.4,z+.35,.065,labPlank);labBeam(x,2.4,z-.35,x,1.62,z+.35,.065,labPlank);}}
+for(let i=0;i<4;i++){const z=5.85+i*.48,y=.42-i*.09;labPart(3.1,.17,.54,labPlank,0,y,z);}
+// Brick chimney rising through the rear roof slope.
+labPart(.92,3.25,.9,labBrick,2.65,5.25,-1.65);
+for(let y=3.85;y<6.8;y+=.36)labPart(1.0,.055,.98,labTrim,2.65,y,-1.65);
+labPart(1.25,.18,1.18,labTrim,2.65,6.92,-1.65);
+labPart(1.02,.1,.95,labStone,2.65,7.06,-1.65);
+// Simple interior details visible through the doorway.
+labPart(1.65,.12,.72,labPlank,-2.55,1.0,-1.95);
+labPart(.12,.9,.12,labTrim,-3.2,.52,-2.05);labPart(.12,.9,.12,labTrim,-1.9,.52,-2.05);
+const porchLamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:0xffd28a,emissive:0xffa43a,emissiveIntensity:1.1}));porchLamp.position.set(0,2.85,3.5);lab.add(porchLamp);
 island.add(lab);
 
 const foamMat=new THREE.MeshBasicMaterial({color:0xc8eee6,transparent:true,opacity:.2,side:THREE.DoubleSide});
@@ -284,11 +325,12 @@ function save(){const data={x:player.position.x,z:player.position.z,inventory,hp
 function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;player.position.set(d.x,heightAt(d.x,d.z),d.z);Object.assign(inventory,d.inventory||{});hp=d.hp??100;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
 const shelterDoors=[];
 // The fixed expedition outpost has a real interactive hinged door too.
-shelterDoors.push({hinge:labDoor,x:14.38,z:19.79,open:false,group:lab});
+shelterDoors.push({hinge:labDoor,x:14.38,z:21.34,open:false,group:lab});
 function clearBuildingSite(x,z,rx=7,rz=6){
  for(const [id,t] of treeMeshes){if(Math.abs(t.x-x)<rx+1.5&&Math.abs(t.z-z)<rz+1.5){island.remove(t.mesh);treeMeshes.delete(id);const i=obstacles.indexOf(t.obstacle);if(i>=0)obstacles.splice(i,1);}}
  for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){island.remove(f.mesh);foliage.splice(i,1);}}
 }
+clearBuildingSite(15,18,7.5,7.5);
 function placeShelter(x,z,notify=true){
  clearBuildingSite(x,z,7.8,9.2);
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);

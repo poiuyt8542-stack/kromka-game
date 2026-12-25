@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':mime[path.extname(full)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(full).pipe(res);
 });
 const wss=new WebSocket.Server({server});
-const world={players:new Map(),nodes:[],trees:[],shelters:[],pieces:[],animals:[],seed:1042};
+const world={players:new Map(),nodes:[],trees:[],shelters:[],pieces:[],animals:[],seed:1042,weather:{clock:0,day:0,fogActive:false,fogStrength:0},nextFogId:1};
 const buildCosts={foundation:{wood:4,stone:2},floor:{wood:2},wall:{wood:3},door:{wood:4,fiber:2},window:{wood:3,stone:1},roof:{wood:4,fiber:1},stairs:{wood:3},fence:{wood:2},campfire:{wood:3,stone:2},chair:{wood:3},armchair:{wood:5,fiber:2},sofa:{wood:7,fiber:3},bed:{wood:6,fiber:3}};
 function rng(n){const x=Math.sin(n*127.1+world.seed*311.7)*43758.5453;return x-Math.floor(x);}
 function reset(){
@@ -23,21 +23,67 @@ function reset(){
 reset();
 function send(ws,o){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o));}
 function inv(p){return {...p.inventory};}
-function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,axe:!!p.hasAxe,equipped:{...p.gear.equipped}};}
-function state(){return{type:'state',trees:world.trees.map(t=>({id:t.id,active:t.active})),players:[...world.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle,resting:!!p.resting,jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,gear:gearData(p)})),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
+function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,axe:!!p.hasAxe,torch:!!p.hasTorch,torchEquipped:!!p.torchEquipped,equipped:{...p.gear.equipped}};}
+function weatherData(){return {...world.weather};}
+function playerData(p){return {id:p.id,name:p.name,x:p.x,y:p.y,angle:p.angle,resting:!!p.resting,jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,hp:p.hp,gear:gearData(p)};}
+function state(){return{type:'state',weather:weatherData(),trees:world.trees.map(t=>({id:t.id,active:t.active})),players:[...world.players.values()].map(playerData),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
 function broadcast(){const s=state();for(const p of world.players.values())send(p.ws,s);}
 function err(ws,message){send(ws,{type:'error',message});}
 function inventory(p){send(p.ws,{type:'inventory',inventory:inv(p),gear:gearData(p)});}
 function near(p,x,y,r){return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-p.x,y-p.y)<=r;}
+const towerSafeZones=[{x:-49,z:13,r:6.7,kind:'watchtower'},{x:45,z:-43,r:6.7,kind:'watchtower'},{x:42,z:34,r:6.7,kind:'watchtower'}];
+function safeZones(){
+ const zones=[{x:15,z:18,r:8.2,kind:'house'},...towerSafeZones];
+ for(const s of world.shelters)zones.push({x:s.x,z:s.y,r:8.0,kind:'shelter'});
+ for(const piece of world.pieces){
+  if(['wall','door','window','roof','stairs','foundation','floor','fence'].includes(piece.kind))
+   zones.push({x:piece.x,z:piece.y,r:1.55,kind:'buildPiece'});
+ }
+ return zones;
+}
+function isProtected(x,z){
+ return safeZones().some(q=>Math.hypot(x-q.x,z-q.z)<q.r);
+}
+function keepMonsterOutside(x,z,fromX,fromZ){
+ for(const zone of safeZones()){
+  const dx=x-zone.x,dz=z-zone.z,d=Math.hypot(dx,dz);
+  if(d<zone.r){
+   let vx=dx,vz=dz;
+   if(d<0.001){vx=fromX-zone.x;vz=fromZ-zone.z;}
+   const len=Math.hypot(vx,vz)||1;
+   x=zone.x+vx/len*(zone.r+0.2);
+   z=zone.z+vz/len*(zone.r+0.2);
+  }
+ }
+ const r=Math.hypot(x,z);
+ if(r>72){x*=72/r;z*=72/r;}
+ return {x,z};
+}
+function smooth01(a,b,v){const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);}
+function spawnFogMonster(){
+ const players=[...world.players.values()].filter(p=>!isProtected(p.x,p.y));
+ if(!players.length)return false;
+ for(let attempt=0;attempt<50;attempt++){
+  const target=players[Math.floor(Math.random()*players.length)];
+  const angle=Math.random()*Math.PI*2,distance=25+Math.random()*11;
+  let x=Math.max(-67,Math.min(67,target.x+Math.cos(angle)*distance));
+  let y=Math.max(-67,Math.min(67,target.y+Math.sin(angle)*distance));
+  if(Math.hypot(x,y)>72||Math.hypot(x,y)<9||isProtected(x,y))continue;
+  if(world.animals.some(a=>!a.dead&&a.kind==='fog'&&Math.hypot(a.x-x,a.y-y)<9))continue;
+  world.animals.push({id:'fog-'+world.nextFogId++,kind:'fog',name:'Туманник',x,y,hp:72,maxHp:72,dead:false,attackCooldown:1.1,screamCooldown:3+Math.random()*5,screamSeq:0,speed:5.85,attack:7,alertRange:26,fogBorn:true});
+  return true;
+ }
+ return false;
+}
 wss.on('connection',ws=>{
  let p=null;
  ws.on('message',raw=>{
   let m;try{m=JSON.parse(raw);}catch{return err(ws,'Некорректный запрос');}
   if(m.type==='join'){
    if(p)return;if(world.players.size>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
-   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:0,y:8,angle:0,jumpHeight:0,moving:false,running:false,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false};
+   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:0,y:8,angle:0,jumpHeight:0,moving:false,running:false,hp:100,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
    world.players.set(p.id,p);
-   send(ws,{type:'welcome',id:p.id,seed:world.seed,nodes:world.nodes,players:[...world.players.values()].map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,angle:q.angle,resting:!!q.resting,jumpHeight:q.jumpHeight||0,moving:!!q.moving,running:!!q.running,gear:gearData(q)})),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p)});
+   send(ws,{type:'welcome',id:p.id,seed:world.seed,weather:weatherData(),nodes:world.nodes,players:[...world.players.values()].map(playerData),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p),hp:p.hp});
    broadcast();return;
   }
   if(!p)return err(ws,'Сначала подключитесь к комнате');
@@ -46,7 +92,7 @@ wss.on('connection',ws=>{
    if(![x,y,angle].every(Number.isFinite))return err(ws,'Некорректные координаты');
    if(Math.hypot(x-p.x,y-p.y)>2.5)return err(ws,'Слишком быстрое перемещение');
    if(Math.hypot(x,y)>88)return err(ws,'Вы за пределами острова');
-   p.x=x;p.y=y;p.angle=angle;p.resting=!!m.resting;p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;broadcast();
+   p.x=x;p.y=y;p.angle=angle;p.resting=!!m.resting;p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;if(Number.isFinite(Number(m.hp)))p.hp=Math.max(0,Math.min(100,Number(m.hp)));broadcast();
   }else if(m.type==='gather'){
    const n=world.nodes.find(q=>q.id===m.nodeId);
    if(!n||!n.active)return err(ws,'Ресурс уже собран другим игроком');
@@ -85,38 +131,103 @@ wss.on('connection',ws=>{
    const piece={id:'b'+Date.now()+Math.random().toString(36).slice(2,7),kind,x,y,rotation,owner:p.id};
    world.pieces.push(piece);inventory(p);broadcast();
   }else if(m.type==='craftGear'){
-   const recipes={armor:{hide:5,fiber:3},pack:{hide:4,fiber:3,wood:2},helmet:{hide:3,fiber:2},axe:{wood:4,stone:2}};
+   const recipes={armor:{hide:5,fiber:3},pack:{hide:4,fiber:3,wood:2},helmet:{hide:3,fiber:2},axe:{wood:4,stone:2},torch:{wood:3,fiber:2,stone:1}};
    const key=String(m.key||''),cost=recipes[key];
    if(!cost)return err(ws,'Неизвестный предмет экипировки');
-   if(key==='axe'?p.hasAxe:p.gear[key])return err(ws,'Этот предмет уже создан');
+   if(key==='axe'?p.hasAxe:key==='torch'?p.hasTorch:p.gear[key])return err(ws,'Этот предмет уже создан');
    for(const [k,v] of Object.entries(cost))if((p.inventory[k]||0)<v)return err(ws,'Недостаточно ресурсов для создания');
    for(const [k,v] of Object.entries(cost))p.inventory[k]-=v;
-   if(key==='axe')p.hasAxe=true;else p.gear[key]=true;inventory(p);broadcast();
+   if(key==='axe')p.hasAxe=true;else if(key==='torch'){p.hasTorch=true;p.torchEquipped=true;}else p.gear[key]=true;inventory(p);broadcast();
   }else if(m.type==='equipGear'){
    const key=String(m.key||'');
    if(!['armor','pack','helmet'].includes(key))return err(ws,'Неизвестный слот экипировки');
    if(!p.gear[key])return err(ws,'Сначала создай этот предмет');
    p.gear.equipped[key]=m.equipped===true;
    inventory(p);broadcast();
+  }else if(m.type==='toggleTorch'){
+   if(!p.hasTorch)return err(ws,'Сначала создай факел');
+   p.torchEquipped=!p.torchEquipped;inventory(p);broadcast();
   }else if(m.type==='attackAnimal'){
    const a=world.animals.find(q=>q.id===m.animalId);
    if(!a||a.dead)return err(ws,'Животное уже недоступно');
    if(!near(p,a.x,a.y,4.5))return err(ws,'Подойди ближе, чтобы атаковать');
    const damage=Math.max(1,Math.min(50,Number(m.damage)||10));a.hp=Math.max(0,a.hp-damage);
-   if(a.hp===0){a.dead=true;p.inventory.meat+=a.kind==='deer'?3:1;p.inventory.hide+=a.kind==='deer'?1:2;p.inventory.fiber+=1;inventory(p);}
+   if(a.hp===0){a.dead=true;if(a.kind==='fog')a.despawnAt=Date.now()+1400;p.inventory.meat+=a.kind==='deer'?3:1;p.inventory.hide+=a.kind==='deer'?1:2;p.inventory.fiber+=1;inventory(p);}
    broadcast();
   }
  });
  ws.on('close',()=>{if(p){world.players.delete(p.id);broadcast();}});
 });
+let lastTick=Date.now(),lastSnapshot=0,fogSpawnTimer=7;
 setInterval(()=>{
- const now=Date.now();for(const n of world.nodes){if(!n.active&&n.respawnAt&&now>=n.respawnAt){n.active=true;n.respawnAt=0;}}
- for(const a of world.animals){if(a.dead)continue;const targets=[...world.players.values()];if(!targets.length)continue;
-  let nearest=null,d=Infinity;for(const p of targets){const dd=Math.hypot(p.x-a.x,p.y-a.y);if(dd<d){d=dd;nearest=p;}}
-  if(a.kind==='stalker'&&nearest&&d<13&&d>1.5){const step=.045;a.x+=(nearest.x-a.x)/d*step;a.y+=(nearest.y-a.y)/d*step;}
-  if(a.kind==='deer'&&nearest&&d<5&&d>.1){const step=.08;a.x-=(nearest.x-a.x)/d*step;a.y-=(nearest.y-a.y)/d*step;}
-  if(a.kind==='stalker'&&nearest&&d<=1.8){a.attackCooldown-=.25;if(a.attackCooldown<=0){const reduction=(nearest.gear.equipped.armor?0.35:0)+(nearest.gear.equipped.helmet?0.10:0);const dealt=Math.max(1,Math.round(8*(1-Math.min(0.6,reduction))));send(nearest.ws,{type:'damage',amount:dealt,rawAmount:8,attackerId:a.id,attackerName:'Лесной ищейка',distance:Number(d.toFixed(2))});a.attackCooldown=1.35;}}
+ const now=Date.now(),dt=Math.max(0.01,Math.min(0.2,(now-lastTick)/1000));lastTick=now;
+ const weather=world.weather;
+ weather.clock+=dt;
+ weather.day=(weather.day+dt*0.018)%(Math.PI*2);
+ const phase=weather.clock%150,wasFog=weather.fogActive;
+ weather.fogStrength=smooth01(47,59,phase)*(1-smooth01(91,103,phase));
+ weather.fogActive=weather.fogStrength>.22;
+ if(!wasFog&&weather.fogActive){fogSpawnTimer=2;console.log('KROMKA: shared fog event started');}
+ if(wasFog&&!weather.fogActive){
+  for(const a of world.animals)if(a.kind==='fog'&&!a.dead){a.dead=true;a.despawnAt=now+1200;}
+  console.log('KROMKA: shared fog event ended');
  }
- broadcast();
-},250);
-server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 2.1 HOMESTEAD FOREST listening on 0.0.0.0:${PORT}`));
+ if(weather.fogActive){
+  fogSpawnTimer-=dt;
+  if(fogSpawnTimer<=0){
+   const living=world.animals.filter(a=>a.kind==='fog'&&!a.dead).length;
+   if(living<3)spawnFogMonster();
+   fogSpawnTimer=11;
+  }
+ }
+ // Resource respawn is room-wide.
+ for(const n of world.nodes)if(!n.active&&n.respawnAt&&now>=n.respawnAt){n.active=true;n.respawnAt=0;}
+ // Server-authoritative wildlife and fog creature movement.
+ const players=[...world.players.values()];
+ for(const a of world.animals){
+  if(a.dead)continue;
+  if(!players.length)continue;
+  if(a.kind==='fog'){a.screamCooldown=(a.screamCooldown??7)-dt;if(a.screamCooldown<=0){a.screamSeq=(a.screamSeq||0)+1;a.screamCooldown=9+Math.random()*11;}}
+  let target=null,d=Infinity;
+  for(const p of players){
+   if(a.kind==='fog'&&isProtected(p.x,p.y))continue;
+   const dd=Math.hypot(p.x-a.x,p.y-a.y);
+   if(dd<d){d=dd;target=p;}
+  }
+  if(!target)continue;
+  const dx=target.x-a.x,dz=target.y-a.y;
+  if(a.kind==='deer'){
+   if(d<5&&d>0.1){
+    const step=(a.speed||2.4)*dt;
+    a.x-=dx/d*step;a.y-=dz/d*step;
+    const r=Math.hypot(a.x,a.y);if(r>72){a.x*=72/r;a.y*=72/r;}
+   }
+   continue;
+  }
+  const isFog=a.kind==='fog';
+  const alertRange=isFog?(a.alertRange||26):13;
+  const attackRange=isFog?1.9:1.8;
+  const speed=isFog?5.85:1.8;
+  if(d<alertRange&&d>attackRange){
+   const step=Math.min(speed*dt,Math.max(0,d-attackRange));
+   const nx=a.x+dx/(d||1)*step,nz=a.y+dz/(d||1)*step;
+   const safe=keepMonsterOutside(nx,nz,a.x,a.y);
+   if(!isProtected(target.x,target.y)){a.x=safe.x;a.y=safe.z;}
+  }
+  a.attackCooldown=(a.attackCooldown||0)-dt;
+  const currentDistance=Math.hypot(target.x-a.x,target.y-a.y);
+  if(currentDistance<=attackRange&&a.attackCooldown<=0&&!isProtected(target.x,target.y)){
+   const raw=isFog?(a.attack||7):8;
+   const reduction=(target.gear.equipped.armor?0.35:0)+(target.gear.equipped.helmet?0.10:0);
+   const dealt=Math.max(1,Math.round(raw*(1-Math.min(0.6,reduction))));
+   target.hp=Math.max(0,target.hp-dealt);
+   send(target.ws,{type:'damage',amount:dealt,rawAmount:raw,hp:target.hp,attackerId:a.id,attackerName:isFog?'Туманник':'Лесной ищейка',distance:Number(currentDistance.toFixed(2))});
+   a.attackCooldown=isFog?1.35:1.5;
+  }
+ }
+ // Remove expired fog entities after clients have received their death state.
+ world.animals=world.animals.filter(a=>!(a.kind==='fog'&&a.dead&&a.despawnAt&&now>=a.despawnAt));
+ // Broadcast one authoritative snapshot to every player at 5 Hz.
+ if(now-lastSnapshot>=200){lastSnapshot=now;broadcast();}
+},100);
+server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 3.1 SHARED WEATHER & FOG listening on 0.0.0.0:${PORT}`));

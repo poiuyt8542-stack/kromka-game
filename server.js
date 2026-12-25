@@ -58,7 +58,12 @@ wss.on('connection',ws=>{
    if(Math.hypot(x,y)>30)return err(ws,'За пределами острова');
    const cost={wood:5,stone:3,fiber:2};for(const [k,v] of Object.entries(cost))if(p.inventory[k]<v)return err(ws,'Недостаточно ресурсов');
    for(const [k,v] of Object.entries(cost))p.inventory[k]-=v;
-   world.shelters.push({id:'s'+Date.now()+Math.random().toString(36).slice(2,7),x,y,owner:p.id});inventory(p);broadcast();
+   world.shelters.push({id:'s'+Date.now()+Math.random().toString(36).slice(2,7),x,y,owner:p.id,open:false});inventory(p);broadcast();
+  }else if(m.type==='toggleDoor'){
+   const shelter=world.shelters.find(q=>q.id===String(m.shelterId||''));
+   if(!shelter)return err(ws,'Дверь больше не существует');
+   if(!near(p,shelter.x,shelter.y,3.2))return err(ws,'Подойди ближе к двери');
+   shelter.open=!shelter.open;broadcast();
   }else if(m.type==='buildPiece'){
    const kind=String(m.kind||''),cost=buildCosts[kind],x=Number(m.x),y=Number(m.z??m.y);
    if(!cost)return err(ws,'Неизвестный элемент строительства');
@@ -101,4 +106,4 @@ setInterval(()=>{
  }
  broadcast();
 },250);
-server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 0.9 WILDLIFE SURVIVAL listening on 0.0.0.0:${PORT}`));
+server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 1.4 HOUSE & MOBILE listening on 0.0.0.0:${PORT}`));

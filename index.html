@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>КРОМКА — Затерянный остров 1.1 Server Equipment</title>
+<title>КРОМКА — Затерянный остров 1.4 House & Mobile</title>
 <style>
 :root{--glass:rgba(8,18,22,.78);--line:rgba(210,240,226,.17);--mint:#a6f2c8;--muted:#a9c2b6}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071318;color:#effaf2;font-family:Inter,system-ui,Segoe UI,sans-serif}
@@ -152,7 +152,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
  </div>
 </div>
 
-<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.2 — дом, мебель и отдых · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.4 — дом, мебель, двери и мобильное управление · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -273,7 +273,7 @@ function placeShelter(x,z,notify=true){
  const hinge=new THREE.Group();hinge.position.set(-.63,.28,1.70);
  const leaf=new THREE.Mesh(new THREE.BoxGeometry(1.18,1.82,.10),plank);leaf.position.set(.59,.91,0);leaf.castShadow=true;hinge.add(leaf);
  for(let yy=.35;yy<1.65;yy+=.42){const strip=new THREE.Mesh(new THREE.BoxGeometry(1.12,.035,.115),wood);strip.position.set(.59,yy,.01);hinge.add(strip);}
- const knob=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),mat(0xd5b56b,.3));knob.position.set(1.03,.94,.09);hinge.add(knob);g.add(hinge);shelterDoors.push({hinge,x,z,open:false});
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),mat(0xd5b56b,.3));knob.position.set(1.03,.94,.09);hinge.add(knob);g.add(hinge);shelterDoors.push({hinge,x,z,open:false,group:g});
  // simple pitched roof with visible wooden underside
  const roofA=part(2.45,.16,3.75,roofMat,-.66,2.72,0);roofA.rotation.z=-.38;
  const roofB=part(2.45,.16,3.75,roofMat,.66,2.72,0);roofB.rotation.z=.38;
@@ -329,7 +329,7 @@ document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{selectedBuil
 $('closeBuild').onclick=()=>openBuild();$('buildBtn').onclick=()=>openBuild();$('craftBtn').onclick=()=>toggleCraft();
 function nearResource(){let best=null,dist=2.8;for(const r of resources){if(!r.userData.active)continue;const d=Math.hypot(player.position.x-r.userData.x,player.position.z-r.userData.z);if(d<dist){dist=d;best=r;}}return best;}
 function nearbyFurniture(){let best=null,dist=2.2;for(const g of builtPieces.values()){if(!g.userData.furniture)continue;const d=Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z);if(d<dist){dist=d;best=g;}}return best;}
-let resting=false;function toggleNearbyShelterDoor(){let best=null,dist=2.7;for(const d of shelterDoors){const n=Math.hypot(player.position.x-d.x,player.position.z-d.z);if(n<dist){dist=n;best=d;}}if(!best)return false;best.open=!best.open;best.hinge.rotation.y=best.open?-Math.PI*.48:0;toast(best.open?'Дверь открыта':'Дверь закрыта');return true;}function useFurniture(){if(toggleNearbyShelterDoor())return true;const f=nearbyFurniture();if(!f){resting=false;return false;}resting=!resting;const kind=f.userData.kind;player.position.set(f.position.x,heightAt(f.position.x,f.position.z)+ (kind==='bed'?.05:0),f.position.z);player.rotation.y=f.rotation.y;toast(resting?(kind==='bed'?'Ты лёг отдохнуть':'Ты сел отдохнуть'):'Ты встал');return true;}
+let resting=false;function toggleNearbyShelterDoor(){let best=null,dist=2.7;for(const d of shelterDoors){const n=Math.hypot(player.position.x-d.x,player.position.z-d.z);if(n<dist){dist=n;best=d;}}if(!best)return false;const shelterId=best.group?.userData?.netId;if(online&&ws?.readyState===1&&shelterId){ws.send(JSON.stringify({type:'toggleDoor',shelterId}));return true;}best.open=!best.open;best.hinge.rotation.y=best.open?-Math.PI*.48:0;toast(best.open?'Дверь открыта':'Дверь закрыта');return true;}function useFurniture(){if(toggleNearbyShelterDoor())return true;const f=nearbyFurniture();if(!f){resting=false;return false;}resting=!resting;const kind=f.userData.kind;player.position.set(f.position.x,heightAt(f.position.x,f.position.z)+ (kind==='bed'?.05:0),f.position.z);player.rotation.y=f.rotation.y;toast(resting?(kind==='bed'?'Ты лёг отдохнуть':'Ты сел отдохнуть'):'Ты встал');return true;}
 function gather(){const r=nearResource();if(!r)return toast('Рядом нет ресурсов');const d=r.userData;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'gather',nodeId:d.id}));return;}d.active=false;r.visible=false;inventory[d.type]+=d.type==='berries'?2:(hasAxe&&d.type==='wood'?2:1);syncInventory();toast(({wood:'Собрано дерево',stone:'Собран камень',fiber:'Собрано волокно',berries:'Собраны ягоды'})[d.type]);}
 function build(){if(inventory.wood<5||inventory.stone<3||inventory.fiber<2)return toast('Нужно: 5 дерева, 3 камня, 2 волокна');const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const x=player.position.x+dir.x*3,z=player.position.z+dir.z*3;if(Math.hypot(x,z)>30)return toast('Нельзя строить за пределами острова');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'place',x,z}));return;}inventory.wood-=5;inventory.stone-=3;inventory.fiber-=2;placeShelter(x,z);syncInventory();save();}
 function switchCamera(){third=!third;player.visible=third;$('cameraBtn').textContent=third?'ВИД: 3 ЛИЦО [V]':'ВИД: 1 ЛИЦО [V]';cameraUpdate();}
@@ -399,7 +399,7 @@ function connect(){
     for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);
     setServerInventory(m.inventory,m.gear);
     updateRemotePlayers(m.players||[]);
-    for(const s of m.shelters||[]){placeShelter(s.x,s.y,false);structures.at(-1).userData.netId=s.id;}
+    for(const s of m.shelters||[]){placeShelter(s.x,s.y,false);const structure=structures.at(-1);structure.userData.netId=s.id;const door=shelterDoors.find(d=>d.group===structure);if(door){door.group.userData.netId=s.id;door.open=!!s.open;door.hinge.rotation.y=door.open?-Math.PI*.48:0;}}
     toast('Подключено к общему миру · '+(m.players||[]).length+'/4');
    }
    if(m.type==='state'){
@@ -409,9 +409,9 @@ function connect(){
      if(r){r.userData.active=n.active;r.visible=n.active;}
     }
     for(const s of m.shelters){
-     if(!structures.some(x=>x.userData.netId===s.id)){
-      placeShelter(s.x,s.y,false);structures.at(-1).userData.netId=s.id;
-     }
+     let structure=structures.find(x=>x.userData.netId===s.id);
+     if(!structure){placeShelter(s.x,s.y,false);structure=structures.at(-1);structure.userData.netId=s.id;const door=shelterDoors.find(d=>d.group===structure);if(door)door.group.userData.netId=s.id;}
+     const door=shelterDoors.find(d=>d.group===structure);if(door){door.open=!!s.open;door.hinge.rotation.y=door.open?-Math.PI*.48:0;}
     }
     for(const piece of m.pieces||[])if(!builtPieces.has(piece.id))makeBuildMesh(piece.kind,piece.x,piece.y,piece.id);
     updateRemotePlayers(m.players||[]);

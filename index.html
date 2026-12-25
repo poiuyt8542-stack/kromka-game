@@ -209,11 +209,11 @@ let seed=93821;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/42
 const obstacles=[];const treeMeshes=new Map();const foliage=[];
 const towerSites=[{x:-50,z:4},{x:14,z:-40},{x:54,z:16}];
 function inTowerAccessCorridor(x,z,pad=0){return towerSites.some(p=>Math.abs(x-p.x)<4.4+pad&&z-p.z>1.2&&z-p.z<31+pad);}
-const monsterSafeZones=[{x:15,z:18,r:7.4,kind:'house'}];
+const monsterSafeZones=[{x:15,z:18,r:8.8,kind:'house'}];
 const staticTreeRecords=[];
 const treeBranchMat=mat(0x705039),treeCrownMats=[leaf,leaf2,mat(0x477b4c),mat(0x5c8b4d)];
 function tree(x,z,scale=1,id=null){
- if(Math.abs(x-15)<8&&Math.abs(z-18)<11)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<8)||inTowerAccessCorridor(x,z,1.2))return;
+ if(Math.abs(x-15)<9&&Math.abs(z-18)<12)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<8)||inTowerAccessCorridor(x,z,1.2))return;
  const crowns=[];
  for(let i=0;i<11;i++){
   const a=i*2.399,r=.45+rand()*.85,y=3.1+rand()*2.8,size=.85+rand()*.45;
@@ -398,7 +398,11 @@ const HOUSE_BASE_Y=heightAt(HOUSE_X,HOUSE_Z);
 const HOUSE_FLOOR_1=.66,HOUSE_FLOOR_2=3.92;
 const HOUSE_FRONT=5.10,HOUSE_BACK=-5.10,HOUSE_HALF_W=6.65;
 const HOUSE_STAIR_X=4.65,HOUSE_STAIR_LOW_Z=3.55,HOUSE_STAIR_HIGH_Z=-1.72,HOUSE_STAIR_HALF=.88;
-const lab=new THREE.Group();lab.position.set(HOUSE_X,HOUSE_BASE_Y,HOUSE_Z);
+// Slightly enlarge the whole lodge without increasing its draw-call count.
+const HOUSE_SCALE_X=1.14,HOUSE_SCALE_Z=1.14;
+const HOUSE_STAIR_HOLE_LEFT=HOUSE_STAIR_X-1.45,HOUSE_STAIR_HOLE_RIGHT=HOUSE_STAIR_X+1.45;
+const HOUSE_STAIR_HOLE_BACK=HOUSE_STAIR_HIGH_Z+.25,HOUSE_STAIR_HOLE_FRONT=HOUSE_STAIR_LOW_Z+.35;
+const lab=new THREE.Group();lab.position.set(HOUSE_X,HOUSE_BASE_Y,HOUSE_Z);lab.scale.set(HOUSE_SCALE_X,1,HOUSE_SCALE_Z);
 const labWood=mat(0x765033),labPlank=mat(0x9b7047),labTrim=mat(0x4d3425);
 const labRoof=mat(0x35463b),labStone=mat(0x77736a),labBrick=mat(0x985b43);
 const insideWood=mat(0x8b603d),insideDark=mat(0x493326),insideFabric=mat(0x657b68),insideCream=mat(0xd5c49b),insideMetal=mat(0x454b49);
@@ -422,7 +426,8 @@ for(let z=-4.72;z<=4.72;z+=.5)labPart(13.05,.035,.04,insideDark,0,HOUSE_FLOOR_1+
 // Heavy timber sill beams and posts.
 for(const z of [HOUSE_BACK,HOUSE_FRONT])labPart(13.5,.30,.28,labTrim,0,.79,z);
 for(const x of [-6.55,6.55])labPart(.28,.30,10.3,labTrim,x,.79,0);
-for(const x of [-6.45,-3.25,0,3.25,6.45])for(const z of [HOUSE_BACK,HOUSE_FRONT])labPart(.28,6.4,.28,labTrim,x,3.8,z);
+// Keep the central entrance completely clear: no timber post in the doorway.
+for(const x of [-6.45,-3.25,3.25,6.45])for(const z of [HOUSE_BACK,HOUSE_FRONT])labPart(.28,6.4,.28,labTrim,x,3.8,z);
 for(const x of [-6.45,6.45])for(const z of [-4.9,-2.45,0,2.45,4.9])labPart(.28,6.35,.28,labTrim,x,3.8,z);
 // Lower and upper exterior walls: deliberate gaps leave windows and both-level daylight.
 const lowerY=HOUSE_FLOOR_1+1.62,upperY=HOUSE_FLOOR_2+1.48;
@@ -438,19 +443,27 @@ for(const side of [-1,1]){
  for(const [a,b] of [[-5.0,-4.15],[-2.9,-.65],[.65,2.9],[4.15,5.0]])labPart(.22,3.12,b-a,labWood,x,lowerY,(a+b)/2);
  for(const z of [-3.55,3.55]){labPart(.22,.5,1.45,labWood,x,HOUSE_FLOOR_1+.25,z);labPart(.22,.5,1.45,labWood,x,HOUSE_FLOOR_1+2.88,z);labPart(.06,2.1,1.45,labGlass,x+side*.02,HOUSE_FLOOR_1+1.58,z);labPart(.18,2.5,.12,labTrim,x+side*.06,HOUSE_FLOOR_1+1.58,z-.76);labPart(.18,2.5,.12,labTrim,x+side*.06,HOUSE_FLOOR_1+1.58,z+.76);labPart(.18,.12,1.62,labTrim,x+side*.06,HOUSE_FLOOR_1+2.8,z);labPart(.18,.12,1.62,labTrim,x+side*.06,HOUSE_FLOOR_1+.4,z);}
 }
-// Continuous mezzanine/second-floor deck, with an intentional stairwell opening.
-labPart(13.05,.24,10.0,labTrim,0,HOUSE_FLOOR_2-.12,0);
+// Real rectangular stairwell opening: the slab and floorboards are split around it.
+const deckMinX=-6.525,deckMaxX=6.525,deckMinZ=-5,deckMaxZ=5;
+const holeL=HOUSE_STAIR_HOLE_LEFT,holeR=HOUSE_STAIR_HOLE_RIGHT,holeB=HOUSE_STAIR_HOLE_BACK,holeF=HOUSE_STAIR_HOLE_FRONT;
+const deckY=HOUSE_FLOOR_2-.12;
+labPart(holeL-deckMinX,.24,10.0,labTrim,(deckMinX+holeL)/2,deckY,0);
+labPart(deckMaxX-holeR,.24,10.0,labTrim,(holeR+deckMaxX)/2,deckY,0);
+labPart(holeR-holeL,.24,holeB-deckMinZ,labTrim,(holeL+holeR)/2,deckY,(deckMinZ+holeB)/2);
+labPart(holeR-holeL,.24,deckMaxZ-holeF,labTrim,(holeL+holeR)/2,deckY,(holeF+deckMaxZ)/2);
 for(let i=0;i<33;i++){
  const x=-6.25+i*.39;
- // Split around the stairwell void on the east side.
- labPart(.36,.055,10.0,houseFloorMat,x,HOUSE_FLOOR_2+.03,0);
+ if(x<holeL-.22||x>holeR+.22){labPart(.36,.055,10.0,houseFloorMat,x,HOUSE_FLOOR_2+.03,0);}
+ else {
+  labPart(.36,.055,holeB-deckMinZ,houseFloorMat,x,HOUSE_FLOOR_2+.03,(deckMinZ+holeB)/2);
+  labPart(.36,.055,deckMaxZ-holeF,houseFloorMat,x,HOUSE_FLOOR_2+.03,(holeF+deckMaxZ)/2);
+ }
 }
-// Stairwell cut-out visual edge trim and safe guardrails.
-for(const x of [HOUSE_STAIR_X-1.12,HOUSE_STAIR_X+1.12]){
- labPart(.14,1.12,.14,labTrim,x,HOUSE_FLOOR_2+.56,.82);
- labPart(.14,1.12,.14,labTrim,x,HOUSE_FLOOR_2+.56,3.62);
- labPart(.16,.15,2.9,labPlank,x,HOUSE_FLOOR_2+1.12,2.18);
- for(let z=1.05;z<=3.35;z+=.32)labPart(.10,.9,.10,labPlank,x,HOUSE_FLOOR_2+.62,z);
+// Raised rails frame the opening but leave the staircase and upper landing clear.
+for(const x of [holeL+.04,holeR-.04]){
+ labPart(.13,.92,.13,labTrim,x,HOUSE_FLOOR_2+.46,(holeB+holeF)/2);
+ labPart(.12,.12,holeF-holeB,labPlank,x,HOUSE_FLOOR_2+.91,(holeB+holeF)/2);
+ for(let z=holeB+.16;z<holeF;z+=.34)labPart(.10,.82,.10,labPlank,x,HOUSE_FLOOR_2+.42,z);
 }
 // Upper walls and windows.
 for(const z of [HOUSE_BACK,HOUSE_FRONT]){
@@ -464,13 +477,13 @@ for(const side of [-1,1]){
 // Upper gable ends, roof rafters, layered shingles and ridge cap.
 for(const z of [HOUSE_BACK,HOUSE_FRONT])for(let y=6.9;y<8.65;y+=.28){const w=Math.max(.25,12.8*(8.85-y)/1.95);labPart(w,.24,.22,labPlank,0,y,z);}
 for(const side of [-1,1]){
- const roof=labPart(7.25,.25,11.0,labRoof,side*3.0,7.75,0,0,0,side*.42);
+ const roof=labPart(7.25,.25,11.0,labRoof,side*3.0,7.75,0,0,0,-side*.42);
  for(let row=0;row<7;row++){
   const x=side*(.55+row*.88),y=8.55-row*.25;
-  for(let col=0;col<17;col++)labPart(.84,.055,.58,row%2?labTrim:labRoof,x,y,-5.22+col*.65,0,0,side*.42);
+  for(let col=0;col<17;col++)labPart(.84,.055,.58,row%2?labTrim:labRoof,x,y,-5.22+col*.65,0,0,-side*.42);
  }
 }
-labPart(.28,.32,10.9,labTrim,0,8.85,0);
+labPart(.34,.36,10.9,labTrim,0,9.02,0);
 // Two-storey porch, balustrades and a broad approach stair.
 labPart(13.9,.22,2.8,labTrim,0,.55,6.25);
 for(let i=0;i<36;i++)labPart(.38,.06,2.7,labPlank,-6.65+i*.38,.70,6.25);
@@ -479,13 +492,13 @@ for(const side of [-1,1]){
  for(let z=5.15;z<=7.35;z+=.3)labPart(.10,1.12,.10,labPlank,x,1.38,z);
 }
 for(const [a,b] of [[-6.72,-1.25],[1.25,6.72]]){const mid=(a+b)/2,len=b-a;labPart(len,.16,.16,labPlank,mid,2.08,7.62);labPart(len,.12,.14,labTrim,mid,.78,7.62);for(let x=a+.15;x<b;x+=.31)labPart(.10,1.12,.10,labPlank,x,1.38,7.62);}
-for(let i=0;i<8;i++){const q=(i+.5)/8,z=7.72+i*.27,y=HOUSE_FLOOR_1*(1-q)+heightAt(15,27.65)*q;labPart(2.7,.16,.34,labPlank,0,y,z);}
+for(let i=0;i<8;i++){const q=(i+.5)/8,z=7.72+i*.27,porchGroundLocal=heightAt(HOUSE_X,HOUSE_Z+(7.72+7*.27)*HOUSE_SCALE_Z)-HOUSE_BASE_Y,y=HOUSE_FLOOR_1*(1-q)+porchGroundLocal*q;labPart(2.7,.16,.34,labPlank,0,y,z);}
 // Roof chimney and capped masonry stack.
 labPart(.9,3.2,.9,labBrick,4.65,7.4,-2.75);for(let y=6.1;y<9.1;y+=.34)labPart(1.0,.055,1.0,labTrim,4.65,y,-2.75);labPart(1.25,.18,1.2,labTrim,4.65,9.08,-2.75);
 // Interior room character: ground-floor living room, hearth, kitchen and dining zone.
 // Ceiling joists and floor trim.
-for(const z of [-4.55,-2.3,0,2.3,4.55])labPart(13.0,.16,.14,insideDark,0,3.62,z);
-for(const x of [-6.1,0,6.1])labPart(.12,.14,9.8,insideDark,x,3.62,0);
+for(const z of [-4.55,-2.3,0,2.3,4.55])if(z<holeB-.35||z>holeF+.35)labPart(13.0,.16,.14,insideDark,0,3.62,z);
+for(const x of [-6.1,0,6.1])if(x<holeL-.25||x>holeR+.25)labPart(.12,.14,9.8,insideDark,x,3.62,0);
 // Fireplace and hearth on the west wall.
 labPart(2.25,.18,1.25,labStone,-4.8,.80,-2.9);labPart(1.55,2.1,.48,labStone,-5.35,1.78,-3.1);labPart(1.12,1.3,.14,insideDark,-5.35,1.55,-2.83);labPart(1.1,.13,.2,labBrick,-5.35,1.02,-2.72);
 // Kitchen run: counters, cabinets, stove, sink, wall shelves and jars.
@@ -551,11 +564,16 @@ const houseFurniture=[
  {kind:'chair',x:11.2,z:19.0,seatX:11.2,seatZ:19.35,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
  {kind:'sofa',x:16.3,z:18.35,seatX:16.3,seatZ:18.35,rotation:Math.PI/2,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2}
 ];
+// Convert furniture anchors from the model's original world-space positions to the enlarged lodge.
+for(const f of houseFurniture){
+ f.x=HOUSE_X+(f.x-HOUSE_X)*HOUSE_SCALE_X;f.z=HOUSE_Z+(f.z-HOUSE_Z)*HOUSE_SCALE_Z;
+ f.seatX=HOUSE_X+((f.seatX??f.x)-HOUSE_X)*HOUSE_SCALE_X;f.seatZ=HOUSE_Z+((f.seatZ??f.z)-HOUSE_Z)*HOUSE_SCALE_Z;
+}
 const houseFurnitureAimMeshes=[];
 const aimColliderMaterial=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
-for(const f of houseFurniture){const size=f.kind==='sofa'?[2.6,1.45,1.35]:f.kind==='bed'?[2.35,1.25,2.05]:[1.15,1.45,1.15];const hitbox=new THREE.Mesh(new THREE.BoxGeometry(...size),aimColliderMaterial);hitbox.position.set(f.x,f.floorY+size[1]*.58,f.z);hitbox.rotation.y=f.rotation;hitbox.userData.isAimCollider=true;island.add(hitbox);houseFurnitureAimMeshes.push({mesh:hitbox,furniture:f});}
-const houseChest={x:10.55,z:14.95,storage:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
-const chestMesh=new THREE.Group();chestMesh.position.set(houseChest.x,HOUSE_BASE_Y+HOUSE_FLOOR_1+.48,houseChest.z);
+for(const f of houseFurniture){const size=f.kind==='sofa'?[2.6*HOUSE_SCALE_X,1.45,1.35*HOUSE_SCALE_Z]:f.kind==='bed'?[2.35*HOUSE_SCALE_X,1.25,2.05*HOUSE_SCALE_Z]:[1.15*HOUSE_SCALE_X,1.45,1.15*HOUSE_SCALE_Z];const hitbox=new THREE.Mesh(new THREE.BoxGeometry(...size),aimColliderMaterial);hitbox.position.set(f.x,f.floorY+size[1]*.58,f.z);hitbox.rotation.y=f.rotation;hitbox.userData.isAimCollider=true;island.add(hitbox);houseFurnitureAimMeshes.push({mesh:hitbox,furniture:f});}
+const houseChest={x:HOUSE_X+(10.55-HOUSE_X)*HOUSE_SCALE_X,z:HOUSE_Z+(14.95-HOUSE_Z)*HOUSE_SCALE_Z,storage:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
+const chestMesh=new THREE.Group();chestMesh.position.set(houseChest.x,HOUSE_BASE_Y+HOUSE_FLOOR_1+.48,houseChest.z);chestMesh.scale.set(HOUSE_SCALE_X,1,HOUSE_SCALE_Z);
 const chestBody=new THREE.Mesh(new THREE.BoxGeometry(1.15,.72,.76),labTrim);chestBody.castShadow=!isLowEnd;chestMesh.add(chestBody);
 const chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.2,.18,.8),labPlank);chestLid.position.y=.43;chestLid.castShadow=!isLowEnd;chestMesh.add(chestLid);
 const chestLock=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,.08),labBrick);chestLock.position.set(0,.12,.42);chestMesh.add(chestLock);
@@ -633,7 +651,7 @@ function save(){const data={x:player.position.x,z:player.position.z,playerY:play
 function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;const sx=Number(d.x),sz=Number(d.z);if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>76)return false;player.position.set(sx,Number.isFinite(Number(d.playerY))?Number(d.playerY):getWalkSurfaceY(sx,sz,heightAt(sx,sz)),sz);Object.assign(inventory,d.inventory||{});const savedHp=Number(d.hp);hp=Number.isFinite(savedHp)?Math.max(0,Math.min(MAX_HP,savedHp)):MAX_HP;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
 const shelterDoors=[];
 // The fixed expedition outpost has a real interactive hinged door too.
-shelterDoors.push({hinge:labDoor,x:HOUSE_X,z:HOUSE_Z+HOUSE_FRONT,open:false,group:lab});
+shelterDoors.push({hinge:labDoor,x:HOUSE_X-.98*HOUSE_SCALE_X,z:HOUSE_Z+HOUSE_FRONT*HOUSE_SCALE_Z,open:false,group:lab});
 function clearBuildingSite(x,z,rx=7,rz=6){
  for(const [id,t] of treeMeshes){if(Math.abs(t.x-x)<rx+1.5&&Math.abs(t.z-z)<rz+1.5){island.remove(t.mesh);treeMeshes.delete(id);const i=obstacles.indexOf(t.obstacle);if(i>=0)obstacles.splice(i,1);}}
  for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){
@@ -642,8 +660,8 @@ function clearBuildingSite(x,z,rx=7,rz=6){
   foliage.splice(i,1);
  }}
 }
-clearBuildingSite(15,18,7.5,7.5);
-for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];if(Math.abs(o.x-15)<7&&Math.abs(o.z-18)<10){obstacles.splice(i,1);}}
+clearBuildingSite(HOUSE_X,HOUSE_Z,8.6,8.6);
+for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];if(Math.abs(o.x-HOUSE_X)<HOUSE_HALF_W*HOUSE_SCALE_X+1.0&&Math.abs(o.z-HOUSE_Z)<Math.max(Math.abs(HOUSE_FRONT),Math.abs(HOUSE_BACK))*HOUSE_SCALE_Z+1.0){obstacles.splice(i,1);}}
 
 function placeShelter(x,z,notify=true){
  clearBuildingSite(x,z,7.8,9.2);
@@ -1216,13 +1234,13 @@ function getWalkSurfaceY(x,z,referenceY=heightAt(x,z)){
   if(tz>=high-.32&&tz<=low+.32&&Math.abs(tx)<=half){const q=Math.max(0,Math.min(1,(low-tz)/(low-high)));const bottom=tw.stairBaseY??heightAt(tw.x,tw.z+low);return bottom+q*((tw.baseY+(tw.deckSurfaceY??(tw.deckY+.16)))-bottom);}
   if(Math.abs(tx)<=1.82&&Math.abs(tz)<=1.82)return tw.baseY+(tw.deckSurfaceY??(tw.deckY+.16));
  }
- const hx=x-HOUSE_X,hz=z-HOUSE_Z,lower=HOUSE_BASE_Y+HOUSE_FLOOR_1,upper=HOUSE_BASE_Y+HOUSE_FLOOR_2;
+ const hx=(x-HOUSE_X)/HOUSE_SCALE_X,hz=(z-HOUSE_Z)/HOUSE_SCALE_Z,lower=HOUSE_BASE_Y+HOUSE_FLOOR_1,upper=HOUSE_BASE_Y+HOUSE_FLOOR_2;
  // Covered entry steps, veranda and the continuous main floor.
- if(Math.abs(hx)<=1.22&&hz>=7.48&&hz<=9.78){const q=Math.max(0,Math.min(1,(9.78-hz)/(9.78-7.48)));return heightAt(HOUSE_X,HOUSE_Z+9.78)+q*(lower-heightAt(HOUSE_X,HOUSE_Z+9.78));}
+ if(Math.abs(hx)<=1.22&&hz>=7.48&&hz<=9.78){const q=Math.max(0,Math.min(1,(9.78-hz)/(9.78-7.48)));const porchGround=heightAt(HOUSE_X,HOUSE_Z+9.78*HOUSE_SCALE_Z);return porchGround+q*(lower-porchGround);}
  if(Math.abs(hx)<=6.78&&hz>=5.0&&hz<=7.65)return lower;
  if(Math.abs(hx)<=6.35&&hz>=HOUSE_BACK+.12&&hz<=HOUSE_FRONT-.12){
   // The stair flight is evaluated first and remains continuous in both directions.
-  if(Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.10&&hz>=HOUSE_STAIR_HIGH_Z-.25&&hz<=HOUSE_STAIR_LOW_Z+.25){const q=Math.max(0,Math.min(1,(HOUSE_STAIR_LOW_Z-hz)/(HOUSE_STAIR_LOW_Z-HOUSE_STAIR_HIGH_Z)));return lower+q*(upper-lower);}
+  if(Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.28&&hz>=HOUSE_STAIR_HIGH_Z-.25&&hz<=HOUSE_STAIR_LOW_Z+.25){const q=Math.max(0,Math.min(1,(HOUSE_STAIR_LOW_Z-hz)/(HOUSE_STAIR_LOW_Z-HOUSE_STAIR_HIGH_Z)));return lower+q*(upper-lower);}
   // Keep the avatar on whichever storey they are actually standing on across the full footprint.
   if(referenceY>lower+1.12)return upper;
   return lower;
@@ -1309,8 +1327,8 @@ function move(dt){
   }
  }
  // Main lodge exterior: one consistent set of collision planes matching the two-storey model.
- const hx=nx-HOUSE_X,hz=nz-HOUSE_Z,oldHx=oldX-HOUSE_X,oldHz=oldZ-HOUSE_Z;
- const frontWorld=HOUSE_Z+HOUSE_FRONT,rearWorld=HOUSE_Z+HOUSE_BACK,leftWorld=HOUSE_X-HOUSE_HALF_W,rightWorld=HOUSE_X+HOUSE_HALF_W;
+ const hx=(nx-HOUSE_X)/HOUSE_SCALE_X,hz=(nz-HOUSE_Z)/HOUSE_SCALE_Z,oldHx=(oldX-HOUSE_X)/HOUSE_SCALE_X,oldHz=(oldZ-HOUSE_Z)/HOUSE_SCALE_Z;
+ const frontWorld=HOUSE_Z+HOUSE_FRONT*HOUSE_SCALE_Z,rearWorld=HOUSE_Z+HOUSE_BACK*HOUSE_SCALE_Z,leftWorld=HOUSE_X-HOUSE_HALF_W*HOUSE_SCALE_X,rightWorld=HOUSE_X+HOUSE_HALF_W*HOUSE_SCALE_X;
  const houseDoorOpen=!!shelterDoors.find(d=>d.group===lab)?.open;
  const playerRadius=.42;
  // Stop the capsule while it is still on the matching floor surface.
@@ -1330,18 +1348,15 @@ function move(dt){
  }
  // Veranda side/front rails leave one broad staircase opening in the middle.
  if(Math.abs(hx)<=HOUSE_HALF_W+.24&&hz>=5.0&&hz<=7.75){
-  if(crossed(oldX,nx,HOUSE_X-6.72)||crossed(oldX,nx,HOUSE_X+6.72))nx=oldX;
-  if(crossed(oldZ,nz,HOUSE_Z+7.62)&&Math.abs(hx)>1.18)nz=oldZ;
+  if(crossed(oldX,nx,HOUSE_X-6.72*HOUSE_SCALE_X)||crossed(oldX,nx,HOUSE_X+6.72*HOUSE_SCALE_X))nx=oldX;
+  if(crossed(oldZ,nz,HOUSE_Z+7.62*HOUSE_SCALE_Z)&&Math.abs(hx)>1.18)nz=oldZ;
  }
- // Upper stairwell guardrail: only the central stair flight is open.
+ // The only open section of the upper floor is the actual stairwell cut-out.
+ // Block stepping into the empty hole from the landing, but keep the sloped stair lane free.
  const upperLevel=player.position.y>HOUSE_BASE_Y+HOUSE_FLOOR_1+1.15;
- const stairWellBand=hz>=HOUSE_STAIR_HIGH_Z-.28&&hz<=HOUSE_STAIR_LOW_Z+.28;
- if(upperLevel&&Math.abs(hx)<=HOUSE_HALF_W+.24&&stairWellBand){
-  const inStairs=Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.04;
-  const oldInStairs=Math.abs(oldHx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.04;
-  if(!inStairs&&oldInStairs){nx=oldX;nz=oldZ;}
-  else if(!inStairs&&Math.abs(oldHz-HOUSE_STAIR_HIGH_Z)<.45){nx=oldX;nz=oldZ;}
- }
+ const insideStairwell= hx>=HOUSE_STAIR_HOLE_LEFT-.12&&hx<=HOUSE_STAIR_HOLE_RIGHT+.12&&hz>=HOUSE_STAIR_HOLE_BACK-.12&&hz<=HOUSE_STAIR_HOLE_FRONT+.12;
+ const inStairFlight=Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.28&&hz>=HOUSE_STAIR_HIGH_Z-.34&&hz<=HOUSE_STAIR_LOW_Z+.34;
+ if(upperLevel&&insideStairwell&&!inStairFlight){nx=oldX;nz=oldZ;}
  floor=getWalkSurfaceY(nx,nz,player.position.y);
  // Other player-built cabins use their actual floor footprint (not a wide trigger zone).
  for(const structure of structures){

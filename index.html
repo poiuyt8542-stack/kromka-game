@@ -729,7 +729,11 @@ if(playing){move(dt);if(!online){for(const r of resources){if(!r.userData.active
  }
  for(const c of creatures){if(c.dead)continue;const gait=Math.sin(t*(c.passive?5.2:7.5)+(c.id.length||1));const moving=Math.abs(c.speed||0)>.1;if(c.legs)c.legs.forEach((leg,i)=>{leg.rotation.x=(i%2?1:-1)*gait*(c.passive?.42:.32);});if(c.mesh.userData.animArms)c.mesh.userData.animArms.forEach((arm,i)=>arm.rotation.x=-.35+gait*.28*(i%2?1:-1));if(c.mesh.userData.animLegs)c.mesh.userData.animLegs.forEach((leg,i)=>leg.rotation.x=.18+gait*.34*(i%2?1:-1));if(c.mesh.userData.tail){c.mesh.userData.tail.rotation.z=Math.sin(t*(c.passive?3.4:2.2)+(c.id.length||1))*(c.passive?.22:.16);if(c.passive)c.mesh.userData.tail.rotation.x=Math.sin(t*2.1)*.12;}if(c.mesh.userData.head)c.mesh.userData.head.rotation.x=Math.sin(t*1.6+(c.id.length||1))*.07;if(c.mesh.userData.ears)c.mesh.userData.ears.forEach((ear,i)=>{ear.rotation.z=(i?1:-1)*(.08+Math.sin(t*2.7+i)*.07);});if(c.mesh.userData.body)c.mesh.userData.body.scale.y=(c.passive?1.1:.78)+Math.sin(t*2.4)*.018;}
  for(const c of creatures){if(online&&c.targetX!==undefined){const a=1-Math.exp(-8*dt);c.x+=(c.targetX-c.x)*a;c.z+=(c.targetZ-c.z)*a;c.mesh.position.set(c.x,heightAt(c.x,c.z),c.z);}}
- renderer.render(scene,camera);}
+ cameraUpdate();
+  renderer.render(scene,camera);
+}
+
+animate();
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,isLowEnd?1.15:1.35));renderer.setSize(innerWidth,innerHeight);});
 </script>
 </body></html>

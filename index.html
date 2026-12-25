@@ -54,11 +54,11 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
 
 /* Mobile touch controls */
 #mobileControls{display:none;position:fixed;inset:0;z-index:3;pointer-events:none;touch-action:none}
-#movePad{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:142px;height:142px;border:2px solid #d8f6e455;border-radius:50%;background:#071b1b66;backdrop-filter:blur(5px);pointer-events:auto;touch-action:none}
-#moveNub{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:#a6f2c899;border:1px solid #dffff0aa;box-shadow:0 4px 20px #0008}
+#movePad{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:142px;height:142px;border:2px solid #d8f6e455;border-radius:50%;background:#071b1b66;backdrop-filter:blur(5px);pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+#moveNub{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:#a6f2c899;border:1px solid #dffff0aa;box-shadow:0 4px 20px #0008;pointer-events:none}
 #lookArea{position:absolute;right:0;top:22%;width:54%;height:55%;pointer-events:auto;touch-action:none}
 #mobileActions{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,58px);gap:9px;pointer-events:auto}
-#mobileActions button{width:58px;height:58px;border-radius:50%;font-size:20px;padding:0;background:#0b2422d9;border:1px solid #b9ebd477;box-shadow:0 4px 15px #0008;touch-action:none}
+#mobileActions button{width:58px;height:58px;border-radius:50%;font-size:20px;padding:0;background:#0b2422d9;border:1px solid #b9ebd477;box-shadow:0 4px 15px #0008;touch-action:none;-webkit-user-select:none;user-select:none}
 #mobileActions button small{display:block;font-size:8px;line-height:1;color:#d9eee2}
 #mobileActions button:active{background:#9be6b8;color:#09221a}
 @media(pointer:coarse),(max-width:700px){#mobileControls{display:block}#controls{display:none}#objective{bottom:180px;max-width:165px}#inventory{display:none}#stats{width:142px}#topActions{max-width:calc(100% - 20px);gap:4px}#topActions button{font-size:8px;padding:6px 7px}#prompt{bottom:24%;font-size:11px}}
@@ -1063,17 +1063,68 @@ addEventListener('mouseup',e=>{if(e.button===2)mouseLookDrag=false;});
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>mouseLookDrag=false);
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&playing&&!craftOpen&&!buildOpen&&$('bagPanel').style.display!=='block'&&$('bookPanel').style.display!=='block'){if(selectedBuild){if(placeSelectedBuild())return;}attack();}});
-// Touch controls: left virtual stick moves, right-side drag rotates the camera.
-const touchMove={x:0,y:0};let movePointer=null,lookPointer=null,lookLastX=0,lookLastY=0;
+// Mobile controls: analog joystick + independent camera finger.
+// Touch screens use native Touch Events (stable multi-touch identifiers); mouse/pen
+// fallback uses Pointer Events. Movement is read as an analog vector by move(),
+// not translated into WASD key flags, so all four directions and diagonals work.
+const touchMove={x:0,y:0};
 const movePad=$('movePad'),moveNub=$('moveNub'),lookArea=$('lookArea');
-function resetTouchMove(){touchMove.x=0;touchMove.y=0;keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false;moveNub.style.left='50%';moveNub.style.top='50%';}
-movePad?.addEventListener('pointerdown',e=>{if(!playing)return;movePointer=e.pointerId;movePad.setPointerCapture(e.pointerId);updateMoveStick(e);e.preventDefault();});
-function updateMoveStick(e){const r=movePad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}touchMove.x=dx/max;touchMove.y=dy/max;moveNub.style.left=`calc(50% + ${dx}px)`;moveNub.style.top=`calc(50% + ${dy}px)`;keys.KeyA=touchMove.x<-.25;keys.KeyD=touchMove.x>.25;keys.KeyW=touchMove.y<-.25;keys.KeyS=touchMove.y>.25;}
-movePad?.addEventListener('pointermove',e=>{if(e.pointerId===movePointer)updateMoveStick(e);});
-function endMove(e){if(!e||e.pointerId===movePointer){movePointer=null;resetTouchMove();}}movePad?.addEventListener('pointerup',endMove);movePad?.addEventListener('pointercancel',endMove);movePad?.addEventListener('lostpointercapture',endMove);addEventListener('pointerup',e=>{if(e.pointerId===movePointer)endMove(e);});addEventListener('pointercancel',e=>{if(e.pointerId===movePointer)endMove(e);});addEventListener('blur',()=>{endMove();lookPointer=null;keys.ShiftLeft=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){endMove();lookPointer=null;keys.ShiftLeft=false;}});
-lookArea?.addEventListener('pointerdown',e=>{if(!playing||e.target.closest('button'))return;lookPointer=e.pointerId;lookLastX=e.clientX;lookLastY=e.clientY;lookArea.setPointerCapture(e.pointerId);e.preventDefault();});
-lookArea?.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lookLastX,dy=e.clientY-lookLastY;lookLastX=e.clientX;lookLastY=e.clientY;yaw-=dx*.006;pitch=Math.max(-1.52,Math.min(1.48,pitch-dy*.005));e.preventDefault();});
-function endLook(e){if(!e||e.pointerId===lookPointer)lookPointer=null;}lookArea?.addEventListener('pointerup',endLook);lookArea?.addEventListener('pointercancel',endLook);lookArea?.addEventListener('lostpointercapture',endLook);addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)endLook(e);});addEventListener('pointercancel',e=>{if(e.pointerId===lookPointer)endLook(e);});
+const hasNativeTouch=('ontouchstart' in window)||(navigator.maxTouchPoints||0)>0;
+let movePointer=null,lookPointer=null,moveTouchId=null,lookTouchId=null;
+let lookLastX=0,lookLastY=0;
+function setMoveStick(clientX,clientY){
+ if(!movePad||!moveNub)return;
+ const r=movePad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=Math.max(18,r.width*.34);
+ let dx=clientX-cx,dy=clientY-cy,len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max;len=max;}
+ let x=dx/max,y=dy/max;
+ // Small dead zone avoids drift from finger placement and screen jitter.
+ if(Math.hypot(x,y)<.10){x=0;y=0;dx=0;dy=0;}
+ touchMove.x=x;touchMove.y=y;
+ moveNub.style.left=`calc(50% + ${dx}px)`;moveNub.style.top=`calc(50% + ${dy}px)`;
+}
+function resetTouchMove(){touchMove.x=0;touchMove.y=0;if(moveNub){moveNub.style.left='50%';moveNub.style.top='50%';}}
+function rotateTouchLook(clientX,clientY){
+ const dx=clientX-lookLastX,dy=clientY-lookLastY;lookLastX=clientX;lookLastY=clientY;
+ yaw-=dx*.006;pitch=Math.max(-1.52,Math.min(1.48,pitch-dy*.005));
+}
+function resetAllTouchControls(){movePointer=null;lookPointer=null;moveTouchId=null;lookTouchId=null;resetTouchMove();keys.ShiftLeft=false;}
+if(hasNativeTouch){
+ movePad?.addEventListener('touchstart',e=>{
+  if(!playing||moveTouchId!==null)return;
+  const t=e.changedTouches[0];if(!t)return;moveTouchId=t.identifier;setMoveStick(t.clientX,t.clientY);e.preventDefault();
+ },{passive:false});
+ lookArea?.addEventListener('touchstart',e=>{
+  if(!playing||lookTouchId!==null||e.target.closest?.('button'))return;
+  // A second finger can look around while the first remains on the movement stick.
+  const t=Array.from(e.changedTouches).find(q=>q.identifier!==moveTouchId);if(!t)return;
+  lookTouchId=t.identifier;lookLastX=t.clientX;lookLastY=t.clientY;e.preventDefault();
+ },{passive:false});
+ document.addEventListener('touchmove',e=>{
+  let handled=false;
+  if(moveTouchId!==null){const t=Array.from(e.touches).find(q=>q.identifier===moveTouchId);if(t){setMoveStick(t.clientX,t.clientY);handled=true;}}
+  if(lookTouchId!==null){const t=Array.from(e.touches).find(q=>q.identifier===lookTouchId);if(t){rotateTouchLook(t.clientX,t.clientY);handled=true;}}
+  if(handled)e.preventDefault();
+ },{passive:false});
+ const finishTouches=e=>{
+  const ended=Array.from(e.changedTouches);
+  if(moveTouchId!==null&&ended.some(t=>t.identifier===moveTouchId)){moveTouchId=null;resetTouchMove();}
+  if(lookTouchId!==null&&ended.some(t=>t.identifier===lookTouchId))lookTouchId=null;
+ };
+ document.addEventListener('touchend',finishTouches,{passive:true});
+ document.addEventListener('touchcancel',finishTouches,{passive:true});
+}else{
+ movePad?.addEventListener('pointerdown',e=>{if(!playing||movePointer!==null)return;movePointer=e.pointerId;try{movePad.setPointerCapture(e.pointerId);}catch(_){}setMoveStick(e.clientX,e.clientY);e.preventDefault();});
+ document.addEventListener('pointermove',e=>{if(e.pointerId===movePointer)setMoveStick(e.clientX,e.clientY);if(e.pointerId===lookPointer){rotateTouchLook(e.clientX,e.clientY);e.preventDefault();}});
+ lookArea?.addEventListener('pointerdown',e=>{if(!playing||lookPointer!==null||e.target.closest?.('button'))return;lookPointer=e.pointerId;lookLastX=e.clientX;lookLastY=e.clientY;try{lookArea.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+ const finishPointers=e=>{if(e.pointerId===movePointer){movePointer=null;resetTouchMove();}if(e.pointerId===lookPointer)lookPointer=null;};
+ document.addEventListener('pointerup',finishPointers);document.addEventListener('pointercancel',finishPointers);
+ movePad?.addEventListener('lostpointercapture',e=>{if(e.pointerId===movePointer){movePointer=null;resetTouchMove();}});
+ lookArea?.addEventListener('lostpointercapture',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
+}
+addEventListener('blur',resetAllTouchControls);
+addEventListener('pagehide',resetAllTouchControls);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetAllTouchControls();});
 $('touchUse')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)performUseAction();});
 $('touchAttack')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing&&!craftOpen&&!buildOpen){if(selectedBuild)placeSelectedBuild();else attack();}});
 $('touchJump')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing&&grounded){jumpV=6;grounded=false;}});
@@ -1086,9 +1137,13 @@ $('touchCamera')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playi
 $('touchSave')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)save();});
 function move(dt){
  const oldX=player.position.x,oldZ=player.position.z;
- const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ // Merge keyboard and analog stick input. The stick's positive Y points down,
+ // therefore it is inverted here: pushing up produces forward movement.
+ forward=Math.max(-1,Math.min(1,forward-touchMove.y));
+ side=Math.max(-1,Math.min(1,side+touchMove.x));
  let moveX=0,moveZ=0;
- if(forward||side){
+ if(Math.abs(forward)>.025||Math.abs(side)>.025){
   const len=Math.hypot(forward,side),f=forward/len,sd=side/len;
   const dirX=-Math.sin(yaw)*f+Math.cos(yaw)*sd,dirZ=-Math.cos(yaw)*f-Math.sin(yaw)*sd;
   const running=keys.ShiftLeft&&stamina>1,speed=running?8.3:5.1;

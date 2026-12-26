@@ -184,7 +184,33 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
   <button class="primary" id="respawnBtn" style="min-width:190px;padding:13px 18px">ВОЗРОДИТЬСЯ</button>
  </div>
 </div>
-<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.6 — стабильное перемещение, без телепортаций и ускоренный рендер · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство, просторный двухэтажный дом и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn">НАЧАТЬ ИГРУ</button><button id="continueBtn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.6 — стабильное перемещение, без телепортаций и ускоренный рендер · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство, просторный двухэтажный дом и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn" type="button">НАЧАТЬ ИГРУ</button><button id="continueBtn" type="button">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><p id="startStatus" role="status" aria-live="polite" style="margin:12px 0 0;color:#a9c2b6;font-size:11px;min-height:16px">Загрузка игрового мира…</p><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
+<script>
+// The menu button must remain responsive even if the large game module fails during boot.
+(()=>{
+ const status=()=>document.getElementById('startStatus');
+ const show=(message)=>{const el=status();if(el)el.textContent=message;};
+ window.addEventListener('error',(event)=>{
+  if(!document.getElementById('menu')||getComputedStyle(document.getElementById('menu')).display==='none')return;
+  const msg=event.message||'ошибка загрузки игрового модуля';
+  show('Не удалось запустить игровой модуль: '+String(msg).slice(0,150)+'. Обнови страницу.');
+ });
+ window.addEventListener('unhandledrejection',(event)=>{
+  if(!document.getElementById('menu')||getComputedStyle(document.getElementById('menu')).display==='none')return;
+  show('Ошибка загрузки игры: '+String(event.reason?.message||event.reason||'неизвестная ошибка').slice(0,150)+'. Обнови страницу.');
+ });
+ const button=document.getElementById('startBtn');
+ button?.addEventListener('click',(event)=>{
+  event.preventDefault();event.stopPropagation();
+  const launch=window.__KROMKA_START;
+  if(typeof launch!=='function'){
+   show('Игровой модуль ещё не загрузился. Проверь интернет и обнови страницу (Ctrl+F5).');
+   return;
+  }
+  try{launch();}catch(error){console.error('[Кромка] Ошибка запуска:',error);show('Ошибка запуска: '+String(error?.message||error).slice(0,150));}
+ },true);
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1333,8 +1359,8 @@ function connect(){
   thisSocket.onerror=()=>updateOnlineBadge(1,false);
  }catch{updateOnlineBadge(1,false);}
 }
-function start(){initHorrorAudio();playing=true;cachedAimTarget=null;aimUpdateTimer=0;cameraUpdate();renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});document.body.classList.add('gamePlaying');$('menu').style.display='none';if(location.protocol!=='file:')connect();if(isMobile){const fs=document.documentElement.requestFullscreen?.();if(fs)fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}renderer.render(scene,camera);}
-$('respawnBtn').onclick=respawnPlayer;$('startBtn').onclick=start;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
+function start(){if(playing)return;playing=true;$('menu').style.display='none';document.body.classList.add('gamePlaying');try{initHorrorAudio();}catch(e){console.warn('[Кромка] Аудио не запущено:',e);}cachedAimTarget=null;aimUpdateTimer=0;try{cameraUpdate();}catch(e){console.error('[Кромка] Ошибка камеры при старте:',e);}try{renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});}catch(_){}if(location.protocol!=='file:'){try{connect();}catch(e){console.error('[Кромка] Не удалось подключиться:',e);}}if(isMobile){try{const fs=document.documentElement.requestFullscreen?.();if(fs&&typeof fs.then==='function')fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}catch(_){}}try{renderer.render(scene,camera);}catch(e){console.error('[Кромка] Первый кадр не отрисован:',e);toast('Мир запущен, но возникла ошибка графики. Обнови страницу.');} }
+window.__KROMKA_START=start;$('startStatus').textContent='Игровой модуль загружен. Можно начинать.';$('respawnBtn').onclick=respawnPlayer;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
 window.addEventListener('keydown',e=>{if(!playing)return;if(resting&&['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code))exitRestPose(false);keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyM'&&!e.repeat){audioMuted=!audioMuted;if(gameMasterGain)gameMasterGain.gain.setTargetAtTime(audioMuted?0:.68,horrorAudio?.currentTime||0,.08);if(window.kromkaAmbient&&horrorAudio)window.kromkaAmbient.gain.gain.setTargetAtTime(audioMuted?0:.026,horrorAudio.currentTime,.08);toast(audioMuted?'Звук выключен':'Звук включён');}if(isDead){if(e.code==='Escape')e.preventDefault();return;}if(e.code==='KeyV')switchCamera();if(e.code==='KeyT'&&playing){if(!hasTorch)toast('Сначала создай факел в мастерской');else selectHandItem(activeHandItem==='torch'?'none':'torch');}if(e.code==='KeyE'&&playing)performUseAction();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing){if(buildOpen||selectedBuild)exitBuildMode();else openBuild();}if(e.code==='KeyX'&&playing&&(buildOpen||selectedBuild))exitBuildMode();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){if(selectedBuild||buildOpen)exitBuildMode();$('bagPanel').style.display='none';$('bookPanel').style.display='none';$('craftPanel').style.display='none';craftOpen=false;document.getElementById('houseChestPanel')?.remove();document.exitPointerLock?.();}});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});window.addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(!playing)return;renderer.domElement.focus({preventScroll:true});if(!isMobile&&!document.pointerLockElement){try{const result=renderer.domElement.requestPointerLock?.();if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(_){}}});

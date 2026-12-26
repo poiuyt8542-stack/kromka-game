@@ -500,7 +500,7 @@ const lab=new THREE.Group();lab.position.set(HOUSE_X,HOUSE_BASE_Y,HOUSE_Z);lab.s
 const labWood=mat(0x765033),labPlank=mat(0x9b7047),labTrim=mat(0x4d3425);
 const labRoof=mat(0x35463b),labStone=mat(0x77736a),labBrick=mat(0x985b43);
 const insideWood=mat(0x8b603d),insideDark=mat(0x493326),insideFabric=mat(0x657b68),insideCream=mat(0xd5c49b),insideMetal=mat(0x454b49);
-insideWood.emissive=new THREE.Color(0x241307);insideWood.emissiveIntensity=.16;houseFloorMat.emissive=new THREE.Color(0x1c1007);houseFloorMat.emissiveIntensity=.12;
+insideWood.emissive=new THREE.Color(0x241307);insideWood.emissiveIntensity=.16;
 const labGlass=new THREE.MeshPhysicalMaterial({color:0x8fc6d0,transparent:true,opacity:.52,roughness:.16,metalness:.05,clearcoat:1,clearcoatRoughness:.12,depthWrite:true,side:THREE.DoubleSide});
 labGlass.emissive=new THREE.Color(0x17333b);labGlass.emissiveIntensity=.16;
 const houseBoxGeometry=new THREE.BoxGeometry(1,1,1),houseBatchMap=new Map(),houseDummy=new THREE.Object3D();
@@ -517,6 +517,7 @@ function labBeam(x1,y1,z1,x2,y2,z2,r,m=labTrim){
  houseDummy.position.copy(mid);houseDummy.quaternion.copy(q);houseDummy.scale.set(r*2,d.length(),r*2);houseDummy.updateMatrix();let items=houseBatchMap.get(m);if(!items){items=[];houseBatchMap.set(m,items);}const matrix=houseDummy.matrix.clone();items.push(matrix);if(activeHouseBatchCapture)activeHouseBatchCapture.push(matrix);
 }
 const houseStone=mat(0x817c70),houseFloorMat=mat(0x9a744d),houseRug=mat(0x805044),houseAccent=mat(0xc39a70),houseBookMats=[mat(0x7b4d38),mat(0x536b70),mat(0x9b8354),mat(0x6e7552)];
+houseFloorMat.emissive=new THREE.Color(0x1c1007);houseFloorMat.emissiveIntensity=.12;
 // Stone plinths and wide first-floor deck.
 for(const x of [-6.1,-3.05,0,3.05,6.1])for(const z of [-4.55,0,4.55])labPart(.58,.55,.58,houseStone,x,.27,z);
 labPart(13.35,.26,10.35,labTrim,0,.50,0);

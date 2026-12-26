@@ -26,7 +26,7 @@ function send(ws,o){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o))
 function inv(p){return {...p.inventory};}
 function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,axe:!!p.hasAxe,torch:!!p.hasTorch,torchEquipped:!!p.torchEquipped,equipped:{...p.gear.equipped}};}
 function weatherData(){return {...world.weather};}
-function playerData(p){return {id:p.id,name:p.name,x:p.x,y:p.y,floorY:Number.isFinite(p.floorY)?p.floorY:0,angle:p.angle,resting:!!p.resting,jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,hp:p.hp,maxHp:MAX_HP,dead:!!p.dead,gear:gearData(p)};}
+function playerData(p){return {id:p.id,name:p.name,x:p.x,y:p.y,floorY:Number.isFinite(p.floorY)?p.floorY:0,angle:p.angle,resting:!!p.resting,pose:['lie','sit'].includes(p.pose)?p.pose:'stand',jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,handItem:['torch','spear','axe','knife'].includes(p.handItem)?p.handItem:'none',hp:p.hp,maxHp:MAX_HP,dead:!!p.dead,gear:gearData(p)};}
 function state(){return{type:'state',weather:weatherData(),trees:world.trees.map(t=>({id:t.id,active:t.active})),players:[...world.players.values()].map(playerData),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
 function broadcast(){const s=state();for(const p of world.players.values())send(p.ws,s);}
 function err(ws,message){send(ws,{type:'error',message});}
@@ -83,7 +83,7 @@ wss.on('connection',ws=>{
   if(m.type==='join'){
    if(p)return;if(world.players.size>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
    const spawnX=Number(m.x),spawnY=Number(m.y),validSpawn=Number.isFinite(spawnX)&&Number.isFinite(spawnY)&&Math.hypot(spawnX,spawnY)<=76;
-   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:validSpawn?spawnX:0,y:validSpawn?spawnY:8,floorY:Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0,angle:0,jumpHeight:0,moving:false,running:false,hp:Number.isFinite(Number(m.hp))?Math.max(0,Math.min(MAX_HP,Number(m.hp))):MAX_HP,dead:(Number.isFinite(Number(m.hp))&&Number(m.hp)<=0),lastMoveAt:Date.now(),ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
+   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:validSpawn?spawnX:0,y:validSpawn?spawnY:8,floorY:Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0,angle:0,jumpHeight:0,moving:false,running:false,resting:false,pose:'stand',handItem:'none',hp:Number.isFinite(Number(m.hp))?Math.max(0,Math.min(MAX_HP,Number(m.hp))):MAX_HP,dead:(Number.isFinite(Number(m.hp))&&Number(m.hp)<=0),lastMoveAt:Date.now(),ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
    world.players.set(p.id,p);
    send(ws,{type:'welcome',id:p.id,seed:world.seed,weather:weatherData(),nodes:world.nodes,players:[...world.players.values()].map(playerData),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p),hp:p.hp});
    broadcast();return;
@@ -97,9 +97,9 @@ wss.on('connection',ws=>{
    const maxSpeed=m.running?9.1:5.9,maxStep=maxSpeed*elapsed+1.0;
    if(Math.hypot(x-p.x,y-p.y)>maxStep)return err(ws,'Слишком быстрое перемещение');
    if(Math.hypot(x,y)>88)return err(ws,'Вы за пределами острова');
-   p.lastMoveAt=now;p.x=x;p.y=y;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):p.floorY;p.angle=angle;p.resting=!!m.resting;p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;if(Number.isFinite(Number(m.hp))){p.hp=Math.max(0,Math.min(MAX_HP,Number(m.hp)));if(p.hp<=0)p.dead=true;}
+   p.lastMoveAt=now;p.x=x;p.y=y;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):p.floorY;p.angle=angle;p.resting=!!m.resting;p.pose=['lie','sit'].includes(m.pose)?m.pose:(p.resting?'lie':'stand');p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;p.handItem=['torch','spear','axe','knife'].includes(m.handItem)?m.handItem:'none';if(Number.isFinite(Number(m.hp))){p.hp=Math.max(0,Math.min(MAX_HP,Number(m.hp)));if(p.hp<=0)p.dead=true;}
   }else if(m.type==='respawn'){
-   p.dead=false;p.hp=MAX_HP;p.x=0;p.y=8;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0;p.jumpHeight=0;p.moving=false;p.running=false;p.resting=false;p.lastMoveAt=Date.now();
+   p.dead=false;p.hp=MAX_HP;p.x=0;p.y=8;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0;p.jumpHeight=0;p.moving=false;p.running=false;p.resting=false;p.pose='stand';p.lastMoveAt=Date.now();
    send(ws,{type:'respawn',x:p.x,y:p.y,floorY:p.floorY,hp:p.hp});broadcast();return;
   }else if(m.type==='gather'){
    if(p.dead)return;

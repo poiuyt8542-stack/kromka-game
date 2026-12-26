@@ -1,16 +1,14 @@
 {
-  "name": "kromka-island-server",
-  "version": "2.3.0",
+  "name": "kromka-game",
+  "version": "1.0.0",
   "private": true,
-  "description": "KROMKA 2.3.0 performance-optimized island and Timber Lodge",
+  "description": "Kromka multiplayer browser survival game",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
-  "engines": {
-    "node": ">=20"
-  },
   "dependencies": {
+    "three": "0.170.0",
     "ws": "^8.18.0"
   }
 }

@@ -184,7 +184,7 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
   <button class="primary" id="respawnBtn" style="min-width:190px;padding:13px 18px">ВОЗРОДИТЬСЯ</button>
  </div>
 </div>
-<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.6 — стабильное перемещение, без телепортаций и ускоренный рендер · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство, просторный двухэтажный дом и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn" type="button">НАЧАТЬ ИГРУ</button><button id="continueBtn" type="button">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><p id="startStatus" role="status" aria-live="polite" style="margin:12px 0 0;color:#a9c2b6;font-size:11px;min-height:16px">Загрузка игрового мира…</p><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
+<div id="menu"><div class="card panel"><h1>КРОМКА</h1><p>Ты очнулся на берегу неизвестного острова. Следы старой экспедиции ведут вглубь леса. Собирай ресурсы, создавай снаряжение, строй укрытие и защищайся от существ острова.</p><p><b>Версия 1.6 — стабильное перемещение, без телепортаций и ускоренный рендер · меньше монстров, улучшенные модели персонажей, рюкзак и полевой справочник.</b> Исследование, выживание, сбор ресурсов, строительство, просторный двухэтажный дом и два ракурса камеры.</p><div class="menuBtns"><button class="primary" id="startBtn" type="button">НАЧАТЬ ИГРУ</button><button id="continueBtn" type="button">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button></div><p id="startStatus" role="status" aria-live="polite" style="margin:12px 0 0;color:#a9c2b6;font-size:11px;min-height:16px">Загрузка 3D-движка…</p><div class="hint">WASD · SHIFT · E — взаимодействие · G — строительство · V — камера · ЛКМ · SPACE · ESC</div></div></div>
 <script>
 // The menu button must remain responsive even if the large game module fails during boot.
 (()=>{
@@ -204,16 +204,39 @@ button{border:1px solid var(--line);background:#122a29dd;color:#eafff0;border-ra
   event.preventDefault();event.stopPropagation();
   const launch=window.__KROMKA_START;
   if(typeof launch!=='function'){
-   show('Игровой модуль ещё не загрузился. Проверь интернет и обнови страницу (Ctrl+F5).');
+   show(window.__KROMKA_BOOT_ERROR||'Игровой модуль ещё загружается. Проверь подключение к интернету и подожди несколько секунд.');
    return;
   }
   try{launch();}catch(error){console.error('[Кромка] Ошибка запуска:',error);show('Ошибка запуска: '+String(error?.message||error).slice(0,150));}
  },true);
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
-import * as THREE from 'three';
+(async()=>{
+ const status=document.getElementById('startStatus');
+ const setStatus=(message)=>{if(status)status.textContent=message;};
+ setStatus('Загрузка 3D-движка…');
+ const sources=[
+  '/vendor/three.module.js',
+  'https://unpkg.com/three@0.170.0/build/three.module.js',
+  'https://esm.sh/three@0.170.0?bundle',
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+  'https://fastly.jsdelivr.net/npm/three@0.170.0/build/three.module.js'
+ ];
+ const failures=[];let THREE=null;
+ for(const url of sources){
+  try{
+   const module=await import(url);
+   if(!module||typeof module.WebGLRenderer!=='function'||typeof module.Scene!=='function')throw new Error('CDN вернул неполный модуль Three.js');
+   THREE=module;console.info('[Кромка] Three.js загружен:',url);break;
+  }catch(error){failures.push(url.split('/')[2]+': '+String(error?.message||error).slice(0,110));console.warn('[Кромка] Не удалось загрузить Three.js:',url,error);}
+ }
+ if(!THREE){
+  const reason='Не удалось загрузить Three.js с нескольких серверов. Проверь интернет, блокировщик рекламы или доступ к CDN. '+failures.join(' | ');
+  window.__KROMKA_BOOT_ERROR=reason;setStatus(reason);return;
+ }
+ try{
+  setStatus('3D-движок загружен. Подготавливаем остров…');
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccbc8);scene.fog=new THREE.FogExp2(0x9ccbc8,.009);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
@@ -2087,5 +2110,17 @@ if(playing){if(!online&&hp<=0)showDeathScreen();const beforeMoveX=player.positio
  renderer.render(scene,camera);
 }
 updateHeldItemButton();animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderScale());renderer.setSize(innerWidth,innerHeight);});
+
+ }catch(error){
+  console.error('[Кромка] Ошибка инициализации игрового мира:',error);
+  const reason='Ошибка подготовки игрового мира: '+String(error?.message||error).slice(0,260);
+  window.__KROMKA_BOOT_ERROR=reason;setStatus(reason);
+ }
+})().catch(error=>{
+ console.error('[Кромка] Критическая ошибка загрузчика:',error);
+ const reason='Критическая ошибка загрузки игры: '+String(error?.message||error).slice(0,260);
+ window.__KROMKA_BOOT_ERROR=reason;
+ const status=document.getElementById('startStatus');if(status)status.textContent=reason;
+});
 </script>
 </body></html>

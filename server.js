@@ -1,8 +1,17 @@
 const http=require('http'),fs=require('fs'),path=require('path'),WebSocket=require('ws');
 const PORT=Number(process.env.PORT||3000),ROOT=__dirname;
 const MAX_HP=250,GATHER_RANGE=7.2;
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.wav':'audio/wav'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.wav':'audio/wav'};
 const server=http.createServer((req,res)=>{
+ const requestPath=(req.url||'/').split('?')[0];
+ // Serve Three.js from the locally installed npm dependency. This avoids a
+ // browser-side dependency on jsDelivr/unpkg being reachable by each player.
+ if(requestPath==='/vendor/three.module.js'){
+  const vendorFile=path.join(ROOT,'node_modules','three','build','three.module.js');
+  if(!fs.existsSync(vendorFile)){res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return res.end('Three.js is not installed. Run npm install and redeploy.');}
+  res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'public, max-age=86400'});
+  return fs.createReadStream(vendorFile).pipe(res);
+ }
  const pathname=decodeURIComponent((req.url||'/').split('?')[0]),file=pathname==='/'?'index.html':pathname.replace(/^\/+/,'');
  const full=path.resolve(ROOT,file);
  if(!full.startsWith(ROOT+path.sep)&&full!==path.join(ROOT,'index.html')){res.writeHead(403);return res.end('Forbidden');}

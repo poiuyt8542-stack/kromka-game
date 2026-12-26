@@ -22,13 +22,33 @@ function reset(){
  for(let i=0;i<4;i++){const a=rng(700+i)*Math.PI*2,r=9+rng(800+i)*17;world.animals.push({id:'a'+(i+5),kind:'deer',x:Math.cos(a)*r,y:Math.sin(a)*r,hp:30,maxHp:30,dead:false,attackCooldown:0});}
 }
 reset();
-function send(ws,o){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o));}
+function send(ws,o){if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o));}
+function isSocketOpen(p){return !!(p&&p.ws&&p.ws.readyState===WebSocket.OPEN);}
+function connectedPlayers(){return [...world.players.values()].filter(isSocketOpen);}
+function connectedCount(){return connectedPlayers().length;}
+function pruneDisconnected(now=Date.now()){let changed=false;for(const [id,p] of world.players){if(!isSocketOpen(p)&&p.disconnectedAt&&now-p.disconnectedAt>30000){world.players.delete(id);changed=true;}}return changed;}
+function chooseSpawn(x,z,floorY){
+ const others=connectedPlayers();
+ // A joining player must appear beside someone already in the shared world, not at
+ // their own stale/local save coordinates on the opposite side of the island.
+ // Copy the active host's floor height too, so players can meet inside the house
+ // or on the same watchtower/upper floor instead of one appearing below the deck.
+ let offsets=[[0,0],[1.9,0],[-1.9,0],[0,1.9],[0,-1.9],[1.9,1.9],[-1.9,1.9],[1.9,-1.9],[-1.9,-1.9],[2.8,0],[-2.8,0],[0,2.8],[0,-2.8]];
+ if(others.length){
+  const anchor=others[0];x=anchor.x;z=anchor.y;
+  if(Number.isFinite(anchor.floorY))floorY=anchor.floorY;
+  const angle=Number(anchor.angle)||0,fx=-Math.sin(angle),fz=-Math.cos(angle),rx=Math.cos(angle),rz=-Math.sin(angle);
+  offsets=[[fx*1.9,fz*1.9],[-fx*1.9,-fz*1.9],[rx*1.9,rz*1.9],[-rx*1.9,-rz*1.9],[fx*2.8,fz*2.8],[-fx*2.8,-fz*2.8],[rx*2.8,rz*2.8],[-rx*2.8,-rz*2.8],[fx*1.9+rx*1.9,fz*1.9+rz*1.9],[fx*1.9-rx*1.9,fz*1.9-rz*1.9]];
+ }
+ for(const [dx,dz] of offsets){const sx=Math.max(-76,Math.min(76,x+dx)),sz=Math.max(-76,Math.min(76,z+dz));if(others.every(q=>Math.hypot(q.x-sx,q.y-sz)>=1.65))return{x:sx,z:sz,floorY};}
+ return{x:x+3.2,z,floorY};
+}
 function inv(p){return {...p.inventory};}
 function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,axe:!!p.hasAxe,torch:!!p.hasTorch,torchEquipped:!!p.torchEquipped,equipped:{...p.gear.equipped}};}
 function weatherData(){return {...world.weather};}
 function playerData(p){return {id:p.id,name:p.name,x:p.x,y:p.y,floorY:Number.isFinite(p.floorY)?p.floorY:0,angle:p.angle,resting:!!p.resting,pose:['lie','sit'].includes(p.pose)?p.pose:'stand',jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,handItem:['torch','spear','axe','knife'].includes(p.handItem)?p.handItem:'none',hp:p.hp,maxHp:MAX_HP,dead:!!p.dead,gear:gearData(p)};}
-function state(){return{type:'state',weather:weatherData(),trees:world.trees.map(t=>({id:t.id,active:t.active})),players:[...world.players.values()].map(playerData),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
-function broadcast(){const s=state();for(const p of world.players.values())send(p.ws,s);}
+function state(){return{type:'state',weather:weatherData(),trees:world.trees.map(t=>({id:t.id,active:t.active})),players:connectedPlayers().map(playerData),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
+function broadcast(){const s=state();for(const p of connectedPlayers())send(p.ws,s);}
 function err(ws,message){send(ws,{type:'error',message});}
 function inventory(p){send(p.ws,{type:'inventory',inventory:inv(p),gear:gearData(p)});}
 function near(p,x,y,r){return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-p.x,y-p.y)<=r;}
@@ -62,7 +82,7 @@ function keepMonsterOutside(x,z,fromX,fromZ){
 }
 function smooth01(a,b,v){const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);}
 function spawnFogMonster(){
- const players=[...world.players.values()].filter(p=>!p.dead&&!isProtected(p.x,p.y));
+ const players=connectedPlayers().filter(p=>!p.dead&&!isProtected(p.x,p.y));
  if(!players.length)return false;
  for(let attempt=0;attempt<50;attempt++){
   const target=players[Math.floor(Math.random()*players.length)];
@@ -77,18 +97,31 @@ function spawnFogMonster(){
  return false;
 }
 wss.on('connection',ws=>{
+ ws.isAlive=true;ws.on('pong',()=>{ws.isAlive=true;});
  let p=null;
  ws.on('message',raw=>{
   let m;try{m=JSON.parse(raw);}catch{return err(ws,'Некорректный запрос');}
   if(m.type==='join'){
-   if(p)return;if(world.players.size>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
-   const spawnX=Number(m.x),spawnY=Number(m.y),validSpawn=Number.isFinite(spawnX)&&Number.isFinite(spawnY)&&Math.hypot(spawnX,spawnY)<=76;
-   p={id:'p'+Math.random().toString(36).slice(2,9),name:String(m.name||'Путник').slice(0,18),x:validSpawn?spawnX:0,y:validSpawn?spawnY:8,floorY:Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0,angle:0,jumpHeight:0,moving:false,running:false,resting:false,pose:'stand',handItem:'none',hp:Number.isFinite(Number(m.hp))?Math.max(0,Math.min(MAX_HP,Number(m.hp))):MAX_HP,dead:(Number.isFinite(Number(m.hp))&&Number(m.hp)<=0),lastMoveAt:Date.now(),ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
-   world.players.set(p.id,p);
-   send(ws,{type:'welcome',id:p.id,seed:world.seed,weather:weatherData(),nodes:world.nodes,players:[...world.players.values()].map(playerData),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p),hp:p.hp});
+   if(p)return;
+   const now=Date.now();pruneDisconnected(now);
+   const sid=String(m.sessionId||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80);
+   // Resume this browser tab's recent session after a short network interruption.
+   let resumed=sid?[...world.players.values()].find(q=>q.sessionId===sid&&!isSocketOpen(q)&&q.disconnectedAt&&now-q.disconnectedAt<=30000):null;
+   if(!resumed&&connectedCount()>=4)return err(ws,'Комната заполнена: максимум 4 игрока');
+   const rawX=Number(m.x),rawZ=Number(m.y),validSpawn=Number.isFinite(rawX)&&Number.isFinite(rawZ)&&Math.hypot(rawX,rawZ)<=76;
+   const spawnFloor=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0;
+   if(resumed){p=resumed;p.ws=ws;p.disconnectedAt=0;p.lastSeenAt=now;p.moving=false;p.running=false;}
+   else {
+    const spawn=chooseSpawn(validSpawn?rawX:0,validSpawn?rawZ:8,spawnFloor);
+    p={id:'p'+Math.random().toString(36).slice(2,9),sessionId:sid||null,name:String(m.name||'Путник').slice(0,18),x:spawn.x,y:spawn.z,floorY:spawn.floorY,angle:0,jumpHeight:0,moving:false,running:false,resting:false,pose:'stand',handItem:'none',hp:Number.isFinite(Number(m.hp))?Math.max(0,Math.min(MAX_HP,Number(m.hp))):MAX_HP,dead:(Number.isFinite(Number(m.hp))&&Number(m.hp)<=0),lastMoveAt:now,lastSeenAt:now,disconnectedAt:0,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
+    world.players.set(p.id,p);
+   }
+   console.log(`KROMKA: player joined ${p.name} (${p.id}); online ${connectedCount()}/4${resumed?' (resumed)':''}`);
+   send(ws,{type:'welcome',id:p.id,seed:world.seed,weather:weatherData(),nodes:world.nodes,players:connectedPlayers().map(playerData),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p),hp:p.hp});
    broadcast();return;
   }
-  if(!p)return err(ws,'Сначала подключитесь к комнате');
+  if(!p||p.ws!==ws)return err(ws,'Сначала подключитесь к комнате');
+  p.lastSeenAt=Date.now();
   if(m.type==='move'){
    if(p.dead)return;
    const x=Number(m.x),y=Number(m.y),angle=Number(m.angle);
@@ -167,11 +200,13 @@ wss.on('connection',ws=>{
    broadcast();
   }
  });
- ws.on('close',()=>{if(p){world.players.delete(p.id);broadcast();}});
+ ws.on('close',()=>{if(p&&p.ws===ws){p.ws=null;p.disconnectedAt=Date.now();p.moving=false;p.running=false;p.resting=false;p.pose='stand';console.log(`KROMKA: player disconnected ${p.name} (${p.id}); online ${connectedCount()}/4`);broadcast();}});
+ ws.on('error',()=>{if(p&&p.ws===ws){p.ws=null;p.disconnectedAt=Date.now();p.moving=false;p.running=false;p.resting=false;p.pose='stand';console.log(`KROMKA: player socket error ${p.name} (${p.id}); online ${connectedCount()}/4`);broadcast();}});
 });
 let lastTick=Date.now(),lastSnapshot=0,fogSpawnTimer=7;
 setInterval(()=>{
  const now=Date.now(),dt=Math.max(0.01,Math.min(0.2,(now-lastTick)/1000));lastTick=now;
+ if(pruneDisconnected(now))broadcast();
  const weather=world.weather;
  weather.clock+=dt;
  weather.day=(weather.day+dt*0.018)%(Math.PI*2);
@@ -194,7 +229,7 @@ setInterval(()=>{
  // Resource respawn is room-wide.
  for(const n of world.nodes)if(!n.active&&n.respawnAt&&now>=n.respawnAt){n.active=true;n.respawnAt=0;}
  // Server-authoritative wildlife and fog creature movement.
- const players=[...world.players.values()].filter(p=>!p.dead);
+ const players=connectedPlayers().filter(p=>!p.dead);
  for(const a of world.animals){
   if(a.dead)continue;
   if(!players.length)continue;
@@ -252,4 +287,5 @@ setInterval(()=>{
  // Broadcast one authoritative snapshot to every player at 5 Hz.
  if(now-lastSnapshot>=200){lastSnapshot=now;broadcast();}
 },100);
-server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 3.1 SHARED WEATHER & FOG listening on 0.0.0.0:${PORT}`));
+const heartbeat=setInterval(()=>{for(const ws of wss.clients){if(ws.isAlive===false){ws.terminate();continue;}ws.isAlive=false;try{ws.ping();}catch{ws.terminate();}}},15000);heartbeat.unref?.();
+server.listen(PORT,'0.0.0.0',()=>console.log(`KROMKA 3.2 HOUSE & MULTIPLAYER FIXES listening on 0.0.0.0:${PORT}`));

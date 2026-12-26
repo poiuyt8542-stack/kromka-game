@@ -442,25 +442,30 @@ const HOUSE_X=15,HOUSE_Z=18;
 const HOUSE_BASE_Y=heightAt(HOUSE_X,HOUSE_Z);
 const HOUSE_FLOOR_1=.66,HOUSE_FLOOR_2=3.92;
 const HOUSE_FRONT=5.10,HOUSE_BACK=-5.10,HOUSE_HALF_W=6.65;
-const HOUSE_STAIR_X=4.65,HOUSE_STAIR_LOW_Z=3.55,HOUSE_STAIR_HIGH_Z=-1.72,HOUSE_STAIR_HALF=.88;
+const HOUSE_STAIR_X=4.65,HOUSE_STAIR_LOW_Z=3.55,HOUSE_STAIR_HIGH_Z=-2.22,HOUSE_STAIR_HALF=1.02;
 // Slightly enlarge the whole lodge without increasing its draw-call count.
 const HOUSE_SCALE_X=1.14,HOUSE_SCALE_Z=1.14;
-const HOUSE_STAIR_HOLE_LEFT=HOUSE_STAIR_X-1.45,HOUSE_STAIR_HOLE_RIGHT=HOUSE_STAIR_X+1.45;
-const HOUSE_STAIR_HOLE_BACK=HOUSE_STAIR_HIGH_Z+.25,HOUSE_STAIR_HOLE_FRONT=HOUSE_STAIR_LOW_Z+.35;
+const HOUSE_STAIR_HOLE_LEFT=HOUSE_STAIR_X-1.55,HOUSE_STAIR_HOLE_RIGHT=HOUSE_STAIR_X+1.55;
+const HOUSE_STAIR_HOLE_BACK=HOUSE_STAIR_HIGH_Z-1.12,HOUSE_STAIR_HOLE_FRONT=HOUSE_STAIR_LOW_Z+.72;
 const lab=new THREE.Group();lab.position.set(HOUSE_X,HOUSE_BASE_Y,HOUSE_Z);lab.scale.set(HOUSE_SCALE_X,1,HOUSE_SCALE_Z);
 const labWood=mat(0x765033),labPlank=mat(0x9b7047),labTrim=mat(0x4d3425);
 const labRoof=mat(0x35463b),labStone=mat(0x77736a),labBrick=mat(0x985b43);
 const insideWood=mat(0x8b603d),insideDark=mat(0x493326),insideFabric=mat(0x657b68),insideCream=mat(0xd5c49b),insideMetal=mat(0x454b49);
-const labGlass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.28,roughness:.08,metalness:.04,clearcoat:1,side:THREE.DoubleSide});
+insideWood.emissive=new THREE.Color(0x241307);insideWood.emissiveIntensity=.16;houseFloorMat.emissive=new THREE.Color(0x1c1007);houseFloorMat.emissiveIntensity=.12;
+const labGlass=new THREE.MeshPhysicalMaterial({color:0x8fc6d0,transparent:true,opacity:.52,roughness:.16,metalness:.05,clearcoat:1,clearcoatRoughness:.12,depthWrite:true,side:THREE.DoubleSide});
+labGlass.emissive=new THREE.Color(0x17333b);labGlass.emissiveIntensity=.16;
 const houseBoxGeometry=new THREE.BoxGeometry(1,1,1),houseBatchMap=new Map(),houseDummy=new THREE.Object3D();
+const houseBatchGroups=new Map();let activeHouseBatchCapture=null;
+function captureHouseBatch(name,build){const previous=activeHouseBatchCapture,records=[];activeHouseBatchCapture=records;try{build();}finally{activeHouseBatchCapture=previous;}houseBatchGroups.set(name,records);}
+function shiftHouseBatch(name,dx,dz){for(const matrix of houseBatchGroups.get(name)||[]){matrix.elements[12]+=dx;matrix.elements[14]+=dz;}}
 function labPart(w,h,d,m,x,y,z,rx=0,ry=0,rz=0){
  let items=houseBatchMap.get(m);if(!items){items=[];houseBatchMap.set(m,items);}
- houseDummy.position.set(x,y,z);houseDummy.rotation.set(rx,ry,rz);houseDummy.scale.set(w,h,d);houseDummy.updateMatrix();items.push(houseDummy.matrix.clone());
+ houseDummy.position.set(x,y,z);houseDummy.rotation.set(rx,ry,rz);houseDummy.scale.set(w,h,d);houseDummy.updateMatrix();const matrix=houseDummy.matrix.clone();items.push(matrix);if(activeHouseBatchCapture)activeHouseBatchCapture.push(matrix);
 }
 function labBeam(x1,y1,z1,x2,y2,z2,r,m=labTrim){
  const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),d=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5);
  const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());
- houseDummy.position.copy(mid);houseDummy.quaternion.copy(q);houseDummy.scale.set(r*2,d.length(),r*2);houseDummy.updateMatrix();let items=houseBatchMap.get(m);if(!items){items=[];houseBatchMap.set(m,items);}items.push(houseDummy.matrix.clone());
+ houseDummy.position.copy(mid);houseDummy.quaternion.copy(q);houseDummy.scale.set(r*2,d.length(),r*2);houseDummy.updateMatrix();let items=houseBatchMap.get(m);if(!items){items=[];houseBatchMap.set(m,items);}const matrix=houseDummy.matrix.clone();items.push(matrix);if(activeHouseBatchCapture)activeHouseBatchCapture.push(matrix);
 }
 const houseStone=mat(0x817c70),houseFloorMat=mat(0x9a744d),houseRug=mat(0x805044),houseAccent=mat(0xc39a70),houseBookMats=[mat(0x7b4d38),mat(0x536b70),mat(0x9b8354),mat(0x6e7552)];
 // Stone plinths and wide first-floor deck.
@@ -510,14 +515,29 @@ for(const x of [holeL+.04,holeR-.04]){
  labPart(.12,.12,holeF-holeB,labPlank,x,HOUSE_FLOOR_2+.91,(holeB+holeF)/2);
  for(let z=holeB+.16;z<holeF;z+=.34)labPart(.10,.82,.10,labPlank,x,HOUSE_FLOOR_2+.42,z);
 }
+// Rear guardrail closes the unused end of the enlarged stairwell; the stair entry remains open at the front.
+labPart(HOUSE_STAIR_HOLE_RIGHT-HOUSE_STAIR_HOLE_LEFT,.12,.14,labPlank,(holeL+holeR)/2,HOUSE_FLOOR_2+.91,holeB+.04);
+for(let x=holeL+.16;x<holeR-.08;x+=.34)labPart(.10,.82,.10,labPlank,x,HOUSE_FLOOR_2+.42,holeB+.04);
 // Upper walls and windows.
 for(const z of [HOUSE_BACK,HOUSE_FRONT]){
  for(const [a,b] of [[-6.45,-5.45],[-3.15,-1.15],[1.15,3.15],[5.45,6.45]])labPart(b-a,2.85,.22,labWood,(a+b)/2,upperY,z);
- for(const x of [-4.3,0,4.3]){labPart(1.9,.42,.22,labWood,x,HOUSE_FLOOR_2+.22,z);labPart(1.9,.42,.22,labWood,x,HOUSE_FLOOR_2+2.65,z);labPart(1.9,2.0,.06,labGlass,x,HOUSE_FLOOR_2+1.47,z+(z>0?.03:-.03));for(const dx of [-1,1])labPart(.12,2.38,.17,labTrim,x+dx,HOUSE_FLOOR_2+1.46,z);labPart(2.02,.12,.18,labTrim,x,HOUSE_FLOOR_2+2.6,z);labPart(2.02,.12,.18,labTrim,x,HOUSE_FLOOR_2+.37,z);labPart(.10,1.95,.12,labTrim,x,HOUSE_FLOOR_2+1.46,z);}
+ for(const x of [-4.3,0,4.3]){labPart(1.9,.42,.22,labWood,x,HOUSE_FLOOR_2+.22,z);labPart(1.9,.42,.22,labWood,x,HOUSE_FLOOR_2+2.65,z);labPart(1.9,2.0,.06,labGlass,x,HOUSE_FLOOR_2+1.47,z+(z>0?.03:-.03));for(const dx of [-1,1])labPart(.12,2.38,.17,labTrim,x+dx,HOUSE_FLOOR_2+1.46,z);labPart(2.02,.12,.18,labTrim,x,HOUSE_FLOOR_2+2.6,z);labPart(2.02,.12,.18,labTrim,x,HOUSE_FLOOR_2+.37,z);labPart(.10,1.95,.12,labTrim,x,HOUSE_FLOOR_2+1.46,z);labPart(1.88,.09,.14,labTrim,x,HOUSE_FLOOR_2+1.46,z+(z>0?.07:-.07));}
 }
 for(const side of [-1,1]){
- const x=side*6.55;labPart(.22,2.85,10.1,labWood,x,upperY,0);
- for(const z of [-2.8,2.8]){labPart(.22,2.0,.08,labGlass,x+side*.02,HOUSE_FLOOR_2+1.48,z);labPart(.18,2.45,.13,labTrim,x+side*.07,HOUSE_FLOOR_2+1.48,z-.78);labPart(.18,2.45,.13,labTrim,x+side*.07,HOUSE_FLOOR_2+1.48,z+.78);labPart(.18,.12,1.68,labTrim,x+side*.07,HOUSE_FLOOR_2+2.6,z);labPart(.18,.12,1.68,labTrim,x+side*.07,HOUSE_FLOOR_2+.38,z);}
+ const x=side*6.55;
+ // Split the upper side wall around two real window openings. The movement
+ // collision remains a continuous solid plane, so the glass cannot be crossed.
+ for(const [a,b] of [[-5.0,-3.72],[-1.88,1.88],[3.72,5.0]])
+  labPart(.22,2.85,b-a,labWood,x,upperY,(a+b)/2);
+ for(const z of [-2.8,2.8]){
+  labPart(.22,.42,1.82,labWood,x,HOUSE_FLOOR_2+.21,z);
+  labPart(.22,.42,1.82,labWood,x,HOUSE_FLOOR_2+2.65,z);
+  labPart(.06,2.0,1.82,labGlass,x+side*.025,HOUSE_FLOOR_2+1.48,z);
+  for(const dz of [-.91,.91])labPart(.18,2.38,.13,labTrim,x+side*.07,HOUSE_FLOOR_2+1.48,z+dz);
+  labPart(.18,.12,1.98,labTrim,x+side*.07,HOUSE_FLOOR_2+2.58,z);
+  labPart(.18,.12,1.98,labTrim,x+side*.07,HOUSE_FLOOR_2+.38,z);
+  labPart(.08,1.96,.08,labTrim,x+side*.075,HOUSE_FLOOR_2+1.48,z);
+ }
 }
 // Upper gable ends, roof rafters, layered shingles and ridge cap.
 for(const z of [HOUSE_BACK,HOUSE_FRONT])for(let y=6.9;y<8.65;y+=.28){const w=Math.max(.25,12.8*(8.85-y)/1.95);labPart(w,.24,.22,labPlank,0,y,z);}
@@ -542,59 +562,94 @@ for(let i=0;i<8;i++){const q=(i+.5)/8,z=7.72+i*.27,porchGroundLocal=heightAt(HOU
 labPart(.9,3.2,.9,labBrick,4.65,7.4,-2.75);for(let y=6.1;y<9.1;y+=.34)labPart(1.0,.055,1.0,labTrim,4.65,y,-2.75);labPart(1.25,.18,1.2,labTrim,4.65,9.08,-2.75);
 // Interior room character: ground-floor living room, hearth, kitchen and dining zone.
 // Ceiling joists and floor trim.
-for(const z of [-4.55,-2.3,0,2.3,4.55])if(z<holeB-.35||z>holeF+.35)labPart(13.0,.16,.14,insideDark,0,3.62,z);
+for(const z of [-4.55,-2.3,0,2.3,4.55])if(z<holeB-.42||z>holeF+.42)labPart(13.0,.16,.14,insideDark,0,3.62,z);
 for(const x of [-6.1,0,6.1])if(x<holeL-.25||x>holeR+.25)labPart(.12,.14,9.8,insideDark,x,3.62,0);
 // Fireplace and hearth on the west wall.
-labPart(2.25,.18,1.25,labStone,-4.8,.80,-2.9);labPart(1.55,2.1,.48,labStone,-5.35,1.78,-3.1);labPart(1.12,1.3,.14,insideDark,-5.35,1.55,-2.83);labPart(1.1,.13,.2,labBrick,-5.35,1.02,-2.72);
-// Kitchen run: counters, cabinets, stove, sink, wall shelves and jars.
-for(const z of [-3.9,-2.9]){labPart(3.4,.84,.72,insideWood,-3.7,1.1,z);labPart(3.48,.13,.82,insideCream,-3.7,1.58,z);for(const x of [-5.0,-3.7,-2.4]){labPart(.08,.62,.75,insideDark,x,1.08,z);labPart(.65,.08,.05,labTrim,x,1.1,z+.39);}}
-labPart(.85,.09,.58,insideMetal,-4.75,1.70,-3.9);labPart(.85,.09,.58,insideMetal,-2.65,1.70,-3.9);for(let y of [2.0,2.55]){labPart(3.4,.1,.42,insideWood,-3.7,y,-4.4);for(let j=0;j<6;j++){const jm=houseBookMats[j%4];labPart(.15,.34,.16,jm,-5.15+j*.58,y+.22,-4.4);}}
-// Dining table, eight chairs, table runner and centrepiece.
-labPart(3.15,.17,1.65,insideWood,-.3,1.05,-1.65);labPart(2.95,.05,1.42,houseAccent,-.3,1.16,-1.65);
-for(const x of [-1.55,.95])for(const z of [-2.25,-1.05])labPart(.16,.92,.16,insideDark,x,.60,z);
-for(const x of [-1.3,-.3,.7])for(const z of [-2.85,-.45]){labPart(.72,.14,.72,insideFabric,x,.82,z);labPart(.14,.75,.14,insideDark,x,.46,z+.23);labPart(.68,.62,.12,insideWood,x,1.12,z-.28);}
-labPart(2.6,.025,.18,mat(0x9e5141),-.3,1.2,-1.65);
-// Living area: two-seat sofa, lounge chairs, coffee table, cushions and floor rug.
-labPart(3.0,.48,1.0,insideFabric,3.45,1.04,1.55);labPart(3.0,.95,.22,insideFabric,3.45,1.52,2.02);for(const x of [2.0,4.9]){labPart(.22,.7,1.05,insideWood,x,1.24,1.55);labPart(.7,.14,.75,insideCream,x,1.48,1.38);}
-for(const x of [2.7,3.6,4.2]){labPart(.68,.28,.48,insideCream,x,1.38,1.28);labPart(.06,.3,.06,houseAccent,x,1.55,1.05);}
-labPart(1.8,.24,1.15,insideWood,3.4,.88,-.15);for(const x of [2.65,4.15])for(const z of [-.55,.25])labPart(.12,.44,.12,insideDark,x,.62,z);
-labPart(4.9,.035,3.2,houseRug,2.0,.70,.45);for(let z=-.95;z<1.8;z+=.3)labPart(4.5,.018,.025,houseAccent,2.0,.73,z);
-for(const [x,z] of [[-.1,.2],[5.3,-.4]]){labPart(.92,.46,.92,insideFabric,x,1.0,z);labPart(.92,.68,.16,insideWood,x,1.28,z+.38);}
-// Bookcase and storage wall with repeated book spines.
-labPart(.42,2.4,2.8,insideWood,-6.0,1.95,.85);for(const y of [1.1,1.75,2.4]){labPart(.48,.09,2.82,insideDark,-5.72,y,.85);for(let j=0;j<9;j++)labPart(.12,.42,.16,houseBookMats[j%4],-5.72,y+.25,-.38+j*.3);}
-// Ground-floor bedroom / guest bed along rear east side.
-labPart(2.35,.28,2.1,insideWood,3.55,.86,-3.4);labPart(2.24,.2,1.98,insideCream,3.55,1.10,-3.4);labPart(2.18,.13,.62,insideFabric,3.55,1.25,-2.7);for(const x of [2.85,4.05])labPart(.8,.18,.56,mat(0xe4ddc9),x,1.25,-4.0);for(const x of [2.45,4.65])labPart(.16,.72,.16,insideDark,x,.52,-3.4);
+labPart(2.25,.18,1.25,labStone,-5.15,.80,-.85);labPart(1.55,2.1,.48,labStone,-5.35,1.78,-1.05);labPart(1.12,1.3,.14,insideDark,-5.35,1.55,-.78);labPart(1.1,.13,.2,labBrick,-5.35,1.02,-.67);
+// Ground-floor library: a real, shallow bookcase against the west wall, with visible books and clear floor in front.
+captureHouseBatch('groundBookcase',()=>{
+ labPart(.42,2.35,2.55,insideWood,-5.90,1.92,3.65);
+ for(const y of [1.12,1.70,2.28]){labPart(.48,.09,2.52,insideDark,-5.68,y,3.65);for(let j=0;j<9;j++)labPart(.13,.38,.15,houseBookMats[j%4],-5.66,y+.22,2.57+j*.27);}
+});
+// Kitchen: rear-left galley, moved away from the fireplace and main route.
+captureHouseBatch('kitchen',()=>{
+ for(const z of [-3.9,-2.9]){labPart(3.4,.84,.72,insideWood,-3.7,1.1,z);labPart(3.48,.13,.82,insideCream,-3.7,1.58,z);for(const x of [-5.0,-3.7,-2.4]){labPart(.08,.62,.75,insideDark,x,1.08,z);labPart(.65,.08,.05,labTrim,x,1.1,z+.39);}}
+ labPart(.85,.09,.58,insideMetal,-4.75,1.70,-3.9);labPart(.85,.09,.58,insideMetal,-2.65,1.70,-3.9);for(let y of [2.0,2.55]){labPart(3.4,.1,.42,insideWood,-3.7,y,-4.4);for(let j=0;j<6;j++){const jm=houseBookMats[j%4];labPart(.15,.34,.16,jm,-5.15+j*.58,y+.22,-4.4);}}
+});
+shiftHouseBatch('kitchen',1.0,0.0);
+// Dining zone: left-centre, chairs tucked around the table, away from the stair.
+captureHouseBatch('dining',()=>{
+ labPart(3.15,.17,1.65,insideWood,-.3,1.05,-1.65);labPart(2.95,.05,1.42,houseAccent,-.3,1.16,-1.65);
+ for(const x of [-1.55,.95])for(const z of [-2.25,-1.05])labPart(.16,.92,.16,insideDark,x,.60,z);
+ for(const x of [-1.3,-.3,.7])for(const z of [-2.85,-.45]){labPart(.72,.14,.72,insideFabric,x,.82,z);labPart(.14,.75,.14,insideDark,x,.46,z+.23);labPart(.68,.62,.12,insideWood,x,1.12,z-.28);}
+ labPart(2.6,.025,.18,mat(0x9e5141),-.3,1.2,-1.65);
+ // A separate dining rug visually defines the table zone without narrowing the walkways.
+ labPart(4.3,.035,3.15,houseRug,1.5,.72,-.75);
+ for(const z of [-2.18,.68])labPart(4.08,.018,.035,houseAccent,1.5,.745,z);
+});
+// Living room: sofa and lounge furniture moved to the front-left; keep the entry-to-stair path clear.
+captureHouseBatch('living',()=>{
+ labPart(3.0,.48,1.0,insideFabric,3.45,1.04,1.55);labPart(3.0,.95,.22,insideFabric,3.45,1.52,2.02);for(const x of [2.0,4.9]){labPart(.22,.7,1.05,insideWood,x,1.24,1.55);labPart(.7,.14,.75,insideCream,x,1.48,1.38);}
+ for(const x of [2.7,3.6,4.2]){labPart(.68,.28,.48,insideCream,x,1.38,1.28);labPart(.06,.3,.06,houseAccent,x,1.55,1.05);}
+ labPart(1.8,.24,1.15,insideWood,3.4,.88,-.15);for(const x of [2.65,4.15])for(const z of [-.55,.25])labPart(.12,.44,.12,insideDark,x,.62,z);
+ labPart(4.9,.035,3.2,houseRug,2.0,.70,.45);for(let z=-.95;z<1.8;z+=.3)labPart(4.5,.018,.025,houseAccent,2.0,.73,z);
+ for(const [x,z] of [[-.1,.2],[6.7,1.55]]){labPart(.92,.46,.92,insideFabric,x,1.0,z);labPart(.92,.68,.16,insideWood,x,1.28,z+.38);}
+});
+shiftHouseBatch('dining',1.8,.9);
+shiftHouseBatch('living',-4.8,1.0);
+// Ground-floor guest bedroom: positioned in the rear-right alcove, not in the stair approach.
+captureHouseBatch('guestBedroom',()=>{
+ labPart(2.35,.28,2.1,insideWood,3.55,.86,-3.4);labPart(2.24,.2,1.98,insideCream,3.55,1.10,-3.4);labPart(2.18,.13,.62,insideFabric,3.55,1.25,-2.7);for(const x of [2.85,4.05])labPart(.8,.18,.56,mat(0xe4ddc9),x,1.25,-4.0);for(const x of [2.45,4.65])labPart(.16,.72,.16,insideDark,x,.52,-3.4);
+});
+shiftHouseBatch('guestBedroom',-2.05,-.05);
 // Central feature stair from ground floor to second floor. Its landing and handrails
 // line up exactly with the navigation surface calculated below.
 const stairRun=HOUSE_STAIR_LOW_Z-HOUSE_STAIR_HIGH_Z,stairRise=HOUSE_FLOOR_2-HOUSE_FLOOR_1,stairAngle=Math.atan2(stairRise,stairRun);
-labPart(2.25,.18,stairRun+.5,insideDark,HOUSE_STAIR_X,(HOUSE_FLOOR_1+HOUSE_FLOOR_2)/2,(HOUSE_STAIR_LOW_Z+HOUSE_STAIR_HIGH_Z)/2,stairAngle);
-for(let i=0;i<28;i++){const q=(i+.5)/28;labPart(2.22,.13,.40,labPlank,HOUSE_STAIR_X,HOUSE_FLOOR_1+stairRise*q,HOUSE_STAIR_LOW_Z-stairRun*q);}
-for(const side of [-1,1]){const x=HOUSE_STAIR_X+side*1.08;labBeam(x,HOUSE_FLOOR_1+.72,HOUSE_STAIR_LOW_Z,x,HOUSE_FLOOR_2+.72,HOUSE_STAIR_HIGH_Z,.075,labTrim);for(let i=0;i<=9;i++){const q=i/9;labBeam(x,HOUSE_FLOOR_1+.15+stairRise*q,x*0+HOUSE_STAIR_LOW_Z-stairRun*q,x,HOUSE_FLOOR_1+.15+stairRise*q,HOUSE_STAIR_LOW_Z-stairRun*q,.035,labPlank);}}
+labPart(2.48,.18,stairRun+.62,insideDark,HOUSE_STAIR_X,(HOUSE_FLOOR_1+HOUSE_FLOOR_2)/2,(HOUSE_STAIR_LOW_Z+HOUSE_STAIR_HIGH_Z)/2,stairAngle);
+for(let i=0;i<34;i++){const q=(i+.5)/34;labPart(2.40,.13,.39,labPlank,HOUSE_STAIR_X,HOUSE_FLOOR_1+stairRise*q,HOUSE_STAIR_LOW_Z-stairRun*q);}
+// A small upper landing bridges the final tread to the upper-floor boards.
+labPart(2.42,.14,.76,houseFloorMat,HOUSE_STAIR_X,HOUSE_FLOOR_2+.02,HOUSE_STAIR_HIGH_Z-.18);
+for(const side of [-1,1]){const x=HOUSE_STAIR_X+side*1.24;labBeam(x,HOUSE_FLOOR_1+.72,HOUSE_STAIR_LOW_Z,x,HOUSE_FLOOR_2+.72,HOUSE_STAIR_HIGH_Z,.075,labTrim);for(let i=0;i<=11;i++){const q=i/11,z=HOUSE_STAIR_LOW_Z-stairRun*q,y=HOUSE_FLOOR_1+.15+stairRise*q;labBeam(x,y,z,x,y+.72,z,.035,labPlank);}}
 // Upper landing, bedroom wing and gallery rail.
 labPart(2.55,.20,1.35,labPlank,HOUSE_STAIR_X,HOUSE_FLOOR_2-.02,-2.05);
 // Upper floor living / study furnishings: two beds, bedside cabinets, desks and library.
-// Master bedroom, left wing.
-labPart(2.8,.3,2.25,insideWood,-3.85,4.12,-2.75);labPart(2.68,.18,2.12,insideCream,-3.85,4.36,-2.75);labPart(2.62,.14,.78,insideFabric,-3.85,4.52,-1.98);for(const x of [-4.55,-3.15])labPart(.82,.18,.58,mat(0xe5dfcf),x,4.53,-3.35);for(const x of [-5.1,-2.6]){labPart(.55,.72,.55,insideWood,x,4.25,-2.75);labPart(.58,.08,.58,houseAccent,x,4.64,-2.75);}
-// Second bedroom, middle wing.
-labPart(2.65,.3,2.15,insideWood,.05,4.12,-2.8);labPart(2.54,.18,2.02,insideCream,.05,4.36,-2.8);labPart(2.48,.13,.7,insideFabric,.05,4.52,-2.0);for(const x of [-.65,.75])labPart(.78,.18,.56,mat(0xe5dfcf),x,4.53,-3.35);for(const x of [-1.15,1.15])labPart(.55,.72,.55,insideWood,x,4.25,-2.8);
-// Study desk, desk chair, cabinets and a large bookcase.
-labPart(2.9,.16,1.0,insideWood,-3.8,4.85,.65);for(const x of [-5.0,-2.6])for(const z of [.28,1.02])labPart(.14,.82,.14,insideDark,x,4.42,z);labPart(1.5,.06,.65,insideCream,-3.8,4.97,.55);labPart(.55,.62,.55,insideFabric,-3.8,4.40,1.55);labPart(.62,.92,.15,insideWood,-3.8,4.72,1.83);
-labPart(.42,2.45,2.8,insideWood,6.0,5.18,.4);for(const y of [4.45,5.08,5.72]){labPart(.5,.09,2.78,insideDark,5.72,y,.4);for(let j=0;j<8;j++)labPart(.13,.42,.16,houseBookMats[(j+1)%4],5.72,y+.25,-.78+j*.32);}
-// Wardrobes, dresser and a reading nook on the upper east side.
-for(const x of [2.3,3.5]){labPart(.92,2.15,.72,insideWood,x,5.0,3.25);labPart(.04,1.95,.05,insideMetal,x,5.0,2.87);labPart(.09,.09,.09,houseAccent,x+.25,5.0,2.82);}
-labPart(2.2,.52,.72,insideFabric,1.3,4.45,.35);labPart(2.2,.85,.18,insideFabric,1.3,4.88,.68);for(const x of [.65,1.4,2.0])labPart(.58,.25,.48,insideCream,x,4.75,.32);
+// Upper floor: two calm bedrooms and a study on the west side of the stairwell.
+captureHouseBatch('upperMaster',()=>{
+ labPart(2.8,.3,2.25,insideWood,-3.85,4.12,-2.75);labPart(2.68,.18,2.12,insideCream,-3.85,4.36,-2.75);labPart(2.62,.14,.78,insideFabric,-3.85,4.52,-1.98);for(const x of [-4.55,-3.15])labPart(.82,.18,.58,mat(0xe5dfcf),x,4.53,-3.35);for(const x of [-5.1,-2.6]){labPart(.55,.72,.55,insideWood,x,4.25,-2.75);labPart(.58,.08,.58,houseAccent,x,4.64,-2.75);}
+});
+captureHouseBatch('upperBedroom2',()=>{
+ labPart(2.65,.3,2.15,insideWood,.05,4.12,-2.8);labPart(2.54,.18,2.02,insideCream,.05,4.36,-2.8);labPart(2.48,.13,.7,insideFabric,.05,4.52,-2.0);for(const x of [-.65,.75])labPart(.78,.18,.56,mat(0xe5dfcf),x,4.53,-3.35);for(const x of [-1.15,1.15])labPart(.55,.72,.55,insideWood,x,4.25,-2.8);
+});
+captureHouseBatch('upperStudy',()=>{
+ labPart(2.9,.16,1.0,insideWood,-3.8,4.85,.65);for(const x of [-5.0,-2.6])for(const z of [.28,1.02])labPart(.14,.82,.14,insideDark,x,4.42,z);labPart(1.5,.06,.65,insideCream,-3.8,4.97,.55);labPart(.55,.62,.55,insideFabric,-3.8,4.40,1.55);labPart(.62,.92,.15,insideWood,-3.8,4.72,1.83);
+});
+captureHouseBatch('upperBookcase',()=>{
+ labPart(.42,2.45,2.8,insideWood,6.0,5.18,.4);for(const y of [4.45,5.08,5.72]){labPart(.5,.09,2.78,insideDark,5.72,y,.4);for(let j=0;j<8;j++)labPart(.13,.42,.16,houseBookMats[(j+1)%4],5.72,y+.25,-.78+j*.32);}
+});
+captureHouseBatch('upperWardrobes',()=>{
+ for(const x of [2.3,3.5]){labPart(.92,2.15,.72,insideWood,x,5.0,3.25);labPart(.04,1.95,.05,insideMetal,x,5.0,2.87);labPart(.09,.09,.09,houseAccent,x+.25,5.0,2.82);}
+});
+captureHouseBatch('upperReadingNook',()=>{
+ labPart(2.2,.52,.72,insideFabric,1.3,4.45,.35);labPart(2.2,.85,.18,insideFabric,1.3,4.88,.68);for(const x of [.65,1.4,2.0])labPart(.58,.25,.48,insideCream,x,4.75,.32);
+});
+// Move upstairs storage and reading furniture clear of the open stairwell.
+shiftHouseBatch('upperWardrobes',-1.25,0);
+shiftHouseBatch('upperBookcase',-12.0,0);
+shiftHouseBatch('upperReadingNook',-.65,1.2);
 // Interior doors, trim, paintings and warm ceiling fixtures.
 for(const [x,z] of [[-1.5,-.45],[1.6,-.45],[4.8,-.45]]){labPart(1.1,1.75,.08,labTrim,x,1.62,z);labPart(.9,1.55,.06,labPlank,x,1.62,z+.05);labPart(.08,.08,.08,houseAccent,x+.32,1.62,z+.12);}
 for(const [x,y,z] of [[-1.5,2.7,-4.9],[1.8,6.1,4.9],[-5.8,2.6,1.8]]){labPart(1.0,.72,.08,labTrim,x,y,z);labPart(.82,.54,.04,mat(0x788a7a),x,y,z+(z>0?.05:-.05));}
 // Entry door: hinged separately so it remains interactive while the rest of the house is instanced.
 // Restored glazed transom window above the front entrance, matching the lodge window frames.
 // The glass sits in the old empty fascia strip; the door remains usable below it.
-labPart(1.78,.56,.055,labGlass,0,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.075);
-labPart(1.98,.11,.18,labTrim,0,HOUSE_FLOOR_1+3.18,HOUSE_FRONT+.075);
-labPart(1.98,.11,.18,labTrim,0,HOUSE_FLOOR_1+2.54,HOUSE_FRONT+.075);
-labPart(.11,.72,.18,labTrim,-.98,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.075);
-labPart(.11,.72,.18,labTrim,.98,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.075);
-labPart(.075,.54,.16,labTrim,0,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.105);
+labPart(2.16,.72,.055,labGlass,0,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.075);
+labPart(2.16,.08,.16,labTrim,0,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.13);
+labPart(2.34,.11,.18,labTrim,0,HOUSE_FLOOR_1+3.24,HOUSE_FRONT+.075);
+labPart(2.34,.11,.18,labTrim,0,HOUSE_FLOOR_1+2.48,HOUSE_FRONT+.075);
+labPart(.11,.82,.18,labTrim,-1.12,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.075);
+labPart(.11,.82,.18,labTrim,1.12,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.075);
+labPart(.075,.68,.16,labTrim,0,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.105);
+labPart(2.08,.045,.12,houseAccent,0,HOUSE_FLOOR_1+2.86,HOUSE_FRONT+.14);
 const labDoor=new THREE.Group();labDoor.position.set(-.98,HOUSE_FLOOR_1,HOUSE_FRONT-.02);
 const labDoorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.92,2.55,.16),labPlank);labDoorPanel.position.set(.96,1.275,0);labDoorPanel.castShadow=!isLowEnd;labDoor.add(labDoorPanel);
 for(const yy of [.38,1.25,2.12]){const brace=new THREE.Mesh(new THREE.BoxGeometry(1.78,.085,.19),labTrim);brace.position.set(.96,yy,.11);labDoor.add(brace);}
@@ -603,21 +658,27 @@ const labKnob=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),mat(0xd5b56b,.3
 let houseFireLight=null,houseFireOn=true;
 if(!isLowEnd){houseFireLight=new THREE.PointLight(0xff8a42,.75,5);houseFireLight.position.set(-5.1,1.55,-3.0);lab.add(houseFireLight);for(const [x,z] of [[-5.65,4.78],[5.65,4.78]]){const light=new THREE.PointLight(0xffc77c,.42,4);light.position.set(x,2.8,z);lab.add(light);}}
 const porchBulbMat=new THREE.MeshStandardMaterial({color:0xffd28a,emissive:0xffa43a,emissiveIntensity:1.1});for(const x of [-5.65,5.65]){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),porchBulbMat);bulb.position.set(x,2.75,4.86);lab.add(bulb);}
+// Warm, low-poly ceiling lamps stay visible on phones; only stronger devices get point lights.
+const houseLampMat=new THREE.MeshStandardMaterial({color:0xffd69a,emissive:0xff9b38,emissiveIntensity:2.0,roughness:.45});
+for(const [x,y,z] of [[-1.0,3.38,-1.2],[3.2,3.38,-2.1],[-3.6,6.58,.2],[3.1,6.58,1.8]]){
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.22,6),insideMetal);stem.position.set(x,y+.13,z);lab.add(stem);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),houseLampMat);bulb.position.set(x,y,z);lab.add(bulb);
+ if(!isLowEnd){const light=new THREE.PointLight(0xffbf75,.48,6.4,1.8);light.position.set(x,y-.08,z);lab.add(light);}
+}
 // Flush all repeated house pieces to a handful of draw calls.
 for(const [material,matrices] of houseBatchMap){const batch=new THREE.InstancedMesh(houseBoxGeometry,material,matrices.length);for(let i=0;i<matrices.length;i++)batch.setMatrixAt(i,matrices[i]);batch.instanceMatrix.setUsage(THREE.StaticDrawUsage);batch.instanceMatrix.needsUpdate=true;batch.castShadow=!isLowEnd;batch.receiveShadow=!isLowEnd;lab.add(batch);}
 
 // Static furniture anchors include both floors. floorY is the actual walkable surface.
 const houseFurniture=[
- {kind:'sofa',x:18.45,z:19.55,seatX:18.45,seatZ:19.55,rotation:Math.PI/2,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
- {kind:'armchair',x:20.1,z:18.3,seatX:20.1,seatZ:18.65,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
- {kind:'chair',x:12.0,z:16.1,seatX:12.0,seatZ:16.45,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
- {kind:'chair',x:14.0,z:16.1,seatX:14.0,seatZ:16.45,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
- {kind:'bed',x:18.55,z:14.6,seatX:18.55,seatZ:14.6,rotation:Math.PI,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'sofa',x:13.65,z:20.55,seatX:13.65,seatZ:20.55,rotation:Math.PI/2,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'armchair',x:10.10,z:19.20,seatX:10.10,seatZ:19.58,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'armchair',x:16.90,z:20.55,seatX:16.90,seatZ:20.93,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
+ {kind:'bed',x:16.50,z:14.55,seatX:16.50,seatZ:14.55,rotation:Math.PI,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_1},
  {kind:'bed',x:11.15,z:15.15,seatX:11.15,seatZ:15.15,rotation:Math.PI,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
- {kind:'bed',x:15.05,z:15.1,seatX:15.05,seatZ:15.1,rotation:Math.PI,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
- {kind:'chair',x:11.2,z:19.0,seatX:11.2,seatZ:19.35,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
- {kind:'sofa',x:16.3,z:18.35,seatX:16.3,seatZ:18.35,rotation:Math.PI/2,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2}
-];
+ {kind:'bed',x:15.05,z:15.10,seatX:15.05,seatZ:15.10,rotation:Math.PI,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
+ {kind:'chair',x:11.20,z:19.55,seatX:11.20,seatZ:19.92,rotation:0,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2},
+ {kind:'sofa',x:15.65,z:19.55,seatX:15.65,seatZ:19.55,rotation:Math.PI/2,floorY:HOUSE_BASE_Y+HOUSE_FLOOR_2}
+]
 // Convert furniture anchors from the model's original world-space positions to the enlarged lodge.
 for(const f of houseFurniture){
  f.x=HOUSE_X+(f.x-HOUSE_X)*HOUSE_SCALE_X;f.z=HOUSE_Z+(f.z-HOUSE_Z)*HOUSE_SCALE_Z;
@@ -638,39 +699,33 @@ function addHouseProp(def){
  houseFurnitureAimMeshes.push({mesh:hitbox,furniture:f});
 }
 const lodgeProps=[
- // Ground-floor living room and hearth.
- {lx:-5.25,lz:-2.82,label:'Камин',action:'fireplace',floor:1,size:[1.8,2.2,.8]},
- {lx:3.4,lz:-.15,label:'Журнальный столик',action:'inspect',floor:1,size:[1.9,.7,1.3]},
- {lx:-6.0,lz:.85,label:'Книжный шкаф',action:'read',floor:1,size:[.8,2.5,2.8]},
- {lx:-.3,lz:-1.65,label:'Обеденный стол',action:'inspect',floor:1,size:[3.1,1.2,1.7]},
- {lx:-3.7,lz:-3.05,label:'Кухонные шкафы',action:'storage',floor:1,size:[3.7,1.4,1.0]},
- {lx:-4.75,lz:-3.9,label:'Варочная панель',action:'cook',floor:1,size:[1.0,.65,.8]},
- {lx:-2.65,lz:-3.9,label:'Мойка',action:'wash',floor:1,size:[1.0,.75,.8]},
- {lx:3.55,lz:-3.4,label:'Прикроватная тумба',action:'storage',floor:1,size:[.9,.85,.8]},
- // Dining chairs (all are sit-able).
- {lx:-1.3,lz:-2.85,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
- {lx:-.3,lz:-2.85,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
- {lx:.7,lz:-2.85,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
- {lx:-1.3,lz:-.45,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
- {lx:-.3,lz:-.45,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
- {lx:.7,lz:-.45,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
- {lx:-.1,lz:.2,label:'Кресло у камина',action:'sit',floor:1,seat:true,size:[1.0,1.3,1.0]},
- {lx:5.3,lz:-.4,label:'Кресло у окна',action:'sit',floor:1,seat:true,size:[1.0,1.3,1.0]},
- // Upper-floor bedrooms and study.
+ {lx:-5.25,lz:-.85,label:'Камин',action:'fireplace',floor:1,size:[1.8,2.2,.8]},
+ {lx:-1.4,lz:.8,label:'Журнальный столик',action:'inspect',floor:1,size:[1.9,.7,1.3]},
+ {lx:-5.9,lz:3.65,label:'Книжный шкаф',action:'read',floor:1,size:[.8,2.5,2.8]},
+ {lx:1.5,lz:-.75,label:'Обеденный стол',action:'inspect',floor:1,size:[2.35,.72,1.05]},
+ {lx:-2.7,lz:-3.0,label:'Кухонные шкафы',action:'storage',floor:1,size:[3.7,1.4,1.0]},
+ {lx:-3.75,lz:-3.9,label:'Варочная панель',action:'cook',floor:1,size:[1.0,.65,.8]},
+ {lx:-1.65,lz:-3.9,label:'Мойка',action:'wash',floor:1,size:[1.0,.75,.8]},
+ {lx:.8,lz:-4.05,label:'Прикроватная тумба',action:'storage',floor:1,size:[.9,.85,.8]},
+ {lx:2.0,lz:-4.05,label:'Прикроватная тумба',action:'storage',floor:1,size:[.9,.85,.8]},
+ {lx:.5,lz:-1.95,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
+ {lx:1.5,lz:-1.95,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
+ {lx:2.5,lz:-1.95,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
+ {lx:.5,lz:.45,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
+ {lx:1.5,lz:.45,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
+ {lx:2.5,lz:.45,label:'Стул у стола',action:'sit',floor:1,seat:true,size:[.8,1.1,.8]},
  {lx:-5.1,lz:-2.75,label:'Тумба в спальне',action:'storage',floor:2,size:[.7,.9,.8]},
  {lx:-2.6,lz:-2.75,label:'Тумба в спальне',action:'storage',floor:2,size:[.7,.9,.8]},
  {lx:-1.15,lz:-2.8,label:'Тумба у кровати',action:'storage',floor:2,size:[.7,.9,.8]},
  {lx:1.15,lz:-2.8,label:'Тумба у кровати',action:'storage',floor:2,size:[.7,.9,.8]},
  {lx:-3.8,lz:.65,label:'Письменный стол',action:'desk',floor:2,size:[3.0,1.0,1.1]},
- {lx:-3.8,lz:1.55,label:'Стул у письменного стола',action:'sit',floor:2,seat:true,size:[.8,1.2,.8]},
- {lx:6.0,lz:.4,label:'Книжный шкаф второго этажа',action:'read',floor:2,size:[.8,2.6,2.8]},
- {lx:2.3,lz:3.25,label:'Шкаф для одежды',action:'storage',floor:2,size:[1.1,2.3,.9]},
- {lx:3.5,lz:3.25,label:'Шкаф для одежды',action:'storage',floor:2,size:[1.1,2.3,.9]},
- {lx:1.3,lz:.35,label:'Диванчик для чтения',action:'sit',floor:2,seat:true,size:[2.3,1.4,1.1]},
-];
+ {lx:-6.0,lz:.4,label:'Книжный шкаф второго этажа',action:'read',floor:2,size:[.8,2.6,2.8]},
+ {lx:1.05,lz:3.25,label:'Шкаф для одежды',action:'storage',floor:2,size:[1.1,2.3,.9]},
+ {lx:2.25,lz:3.25,label:'Шкаф для одежды',action:'storage',floor:2,size:[1.1,2.3,.9]}
+]
 for(const def of lodgeProps)addHouseProp(def);
 
-const houseChest={x:HOUSE_X+(10.55-HOUSE_X)*HOUSE_SCALE_X,z:HOUSE_Z+(14.95-HOUSE_Z)*HOUSE_SCALE_Z,storage:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
+const houseChest={x:HOUSE_X+(-4.3)*HOUSE_SCALE_X,z:HOUSE_Z+(3.65)*HOUSE_SCALE_Z,storage:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0}};
 const chestMesh=new THREE.Group();chestMesh.position.set(houseChest.x,HOUSE_BASE_Y+HOUSE_FLOOR_1+.48,houseChest.z);chestMesh.scale.set(HOUSE_SCALE_X,1,HOUSE_SCALE_Z);
 const chestBody=new THREE.Mesh(new THREE.BoxGeometry(1.15,.72,.76),labTrim);chestBody.castShadow=!isLowEnd;chestMesh.add(chestBody);
 const chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.2,.18,.8),labPlank);chestLid.position.y=.43;chestLid.castShadow=!isLowEnd;chestMesh.add(chestLid);
@@ -967,7 +1022,7 @@ function getAimedTarget(){
  for(const [id,t] of treeMeshes)if(t.mesh?.visible)entries.push({root:t.mesh,type:'tree',data:{id,...t},range:4.5,x:t.x,z:t.z});
  for(const c of creatures)if(!c.dead&&c.mesh?.visible)entries.push({root:c.mesh,type:'animal',data:c,range:5.0,x:c.x,z:c.z});
  for(const g of builtPieces.values())if(g.userData.furniture)entries.push({root:g,type:'furniture',data:{kind:g.userData.kind,position:g.position,rotation:g.rotation.y,source:g},range:3.4,x:g.position.x,z:g.position.z});
- for(const f of houseFurnitureAimMeshes)entries.push({root:f.mesh,type:'furniture',data:f.furniture,range:3.5,x:f.furniture.x,z:f.furniture.z});
+ for(const f of houseFurnitureAimMeshes)entries.push({root:f.mesh,type:'furniture',data:f.furniture,range:f.furniture.interactOnly?3.15:3.35,x:f.furniture.x,z:f.furniture.z});
  entries.push({root:chestMesh,type:'chest',data:houseChest,range:3.4,x:houseChest.x,z:houseChest.z});
  for(const d of shelterDoors)entries.push({root:d.hinge,type:'door',data:d,range:3.8,x:d.x,z:d.z});
  if(!entries.length)return null;
@@ -1126,33 +1181,62 @@ function togglePanel(id){const el=$(id),open=el.style.display!=='block';$('bagPa
 $('bagBtn').onclick=()=>{syncInventory();togglePanel('bagPanel');};$('bookBtn').onclick=()=>togglePanel('bookPanel');$('closeBag').onclick=()=>togglePanel('bagPanel');$('closeBook').onclick=()=>togglePanel('bookPanel');
 function setStats(){for(const [id,val,max] of [['hp',hp,MAX_HP],['st',stamina,100],['food',hunger,100]]){$(id).style.width=(Math.max(0,Math.min(max,val))/max*100)+'%';$(id+'Text').textContent=id==='hp'?`${Math.round(val)}/${MAX_HP}`:Math.round(val);}}
 const remotePlayers=new Map();
+function makeRemoteNameplate(name,dead=false){
+ const canvas=document.createElement('canvas');canvas.width=384;canvas.height=96;
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,384,96);
+ ctx.fillStyle=dead?'rgba(92,20,20,.88)':'rgba(11,27,23,.88)';
+ ctx.strokeStyle=dead?'rgba(255,125,115,.95)':'rgba(150,220,180,.9)';ctx.lineWidth=5;
+ const r=22;ctx.beginPath();ctx.roundRect(8,8,368,80,r);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f2f6ee';ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ const label=(dead?'✖ ':'')+(String(name||'Путник').slice(0,18));ctx.fillText(label,192,48,340);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false,depthTest:false}));
+ sprite.scale.set(dead?2.5:2.0,dead?.64:.5,1);sprite.position.set(0,3.05,0);sprite.renderOrder=50;return sprite;
+}
+let reconnectTimer=null;let reconnectDelay=1200;let joiningSocket=null;
+function getClientSessionId(){let id=sessionStorage.getItem('kromka-session-id');if(!id){id='km-'+Array.from(crypto.getRandomValues(new Uint8Array(12))).map(v=>v.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('kromka-session-id',id);}return id;}
+const clientSessionId=getClientSessionId();
 function updateOnlineBadge(count=1,connected=online){
  $('onlineBadge').textContent=(connected?'ОНЛАЙН':'ОФЛАЙН')+' · '+count+'/4';
  $('onlineBadge').style.color=connected?'#a6f2c8':'#c8d1ce';
 }
 function updateRemotePlayers(list){
  const seen=new Set();
- for(const p of list||[]){
+ const roster=(list||[]).filter(p=>p&&typeof p.id==='string');
+ for(const p of roster){
   if(p.id===playerId){if(p.gear)setServerGear(p.gear);continue;}
   seen.add(p.id);
   let entry=remotePlayers.get(p.id);
   const tx=Number(p.x)||0,tz=Number(p.y)||0,ta=Number(p.angle)||0;
+  const targetFloor=Number.isFinite(Number(p.floorY))?Number(p.floorY):getWalkSurfaceY(tx,tz,heightAt(tx,tz));
+  const dead=!!p.dead;
   if(!entry){
-   const avatar=makePlayer(0x8bb9d5);
-   const marker=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0x9fffd0}));
-   marker.position.y=2.2;avatar.add(marker);scene.add(avatar);
-   avatar.position.set(tx,heightAt(tx,tz),tz);avatar.rotation.y=ta;
-   avatar.position.set(tx,Number.isFinite(Number(p.floorY))?Number(p.floorY):getWalkSurfaceY(tx,tz,heightAt(tx,tz)),tz);
-   entry={mesh:avatar,targetX:tx,targetZ:tz,targetFloorY:Number.isFinite(Number(p.floorY))?Number(p.floorY):getWalkSurfaceY(tx,tz,heightAt(tx,tz)),targetAngle:ta,targetJump:Math.max(0,Number(p.jumpHeight)||0),moving:!!p.moving,running:!!p.running,resting:!!p.resting,pose:['lie','sit'].includes(p.pose)?p.pose:(p.resting?'lie':'stand'),gear:p.gear||null,handItem:['torch','spear','axe','knife'].includes(p.handItem)?p.handItem:'none'};remotePlayers.set(p.id,entry);
+   const avatar=makePlayer(dead?0x8b7774:0x8bb9d5);
+   const marker=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:dead?0xff6b63:0x9fffd0}));
+   marker.position.y=2.28;marker.scale.setScalar(dead?1.45:1);avatar.add(marker);
+   const nameSprite=makeRemoteNameplate(p.name,dead);avatar.add(nameSprite);
+   scene.add(avatar);avatar.visible=true;avatar.traverse(o=>{o.frustumCulled=false;});avatar.position.set(tx,targetFloor,tz);avatar.rotation.y=ta;applyAvatarPoseVisual(avatar,dead?'lie':(['lie','sit'].includes(p.pose)?p.pose:'stand'));
+   entry={mesh:avatar,nameSprite,name:p.name||'Путник',dead,_deadLabel:dead,targetX:tx,targetZ:tz,targetFloorY:targetFloor,targetAngle:ta,targetJump:Math.max(0,Number(p.jumpHeight)||0),moving:!!p.moving,running:!!p.running,resting:dead||!!p.resting,pose:dead?'lie':(['lie','sit'].includes(p.pose)?p.pose:'stand'),gear:p.gear||null,handItem:['torch','spear','axe','knife'].includes(p.handItem)?p.handItem:'none'};
+   remotePlayers.set(p.id,entry);
+   toast((p.name||'Игрок')+' появился рядом');
   }else{
-   entry.targetX=tx;entry.targetZ=tz;entry.targetFloorY=Number.isFinite(Number(p.floorY))?Number(p.floorY):getWalkSurfaceY(tx,tz,entry.mesh.position.y);entry.targetAngle=ta;entry.targetJump=Math.max(0,Number(p.jumpHeight)||0);entry.moving=!!p.moving;entry.running=!!p.running;entry.resting=!!p.resting;entry.pose=['lie','sit'].includes(p.pose)?p.pose:(p.resting?'lie':'stand');entry.handItem=['torch','spear','axe','knife'].includes(p.handItem)?p.handItem:'none';
+   entry.targetX=tx;entry.targetZ=tz;entry.targetFloorY=targetFloor;entry.targetAngle=ta;entry.targetJump=Math.max(0,Number(p.jumpHeight)||0);
+   entry.moving=!!p.moving&&!dead;entry.running=!!p.running&&!dead;entry.dead=dead;entry.resting=dead||!!p.resting;
+   entry.pose=dead?'lie':(['lie','sit'].includes(p.pose)?p.pose:'stand');
+   entry.handItem=['torch','spear','axe','knife'].includes(p.handItem)?p.handItem:'none';
+   if(entry.name!==(p.name||'Путник')||entry._deadLabel!==dead){
+    if(entry.nameSprite){entry.mesh.remove(entry.nameSprite);entry.nameSprite.material.map?.dispose();entry.nameSprite.material.dispose();}
+    entry.name=p.name||'Путник';entry.nameSprite=makeRemoteNameplate(entry.name,dead);entry.mesh.add(entry.nameSprite);entry._deadLabel=dead;
+   }
+   entry.mesh.traverse(o=>{if(o.isMesh&&o.material&&o.userData.remoteBodyTint){o.material.color.set(dead?0x8b7774:0x8bb9d5);}});
   }
   if(p.gear){entry.gear=p.gear;applyEquipment(entry.mesh,p.gear);}
   applyHandItemVisual(entry.mesh,entry.handItem);
  }
- for(const [id,entry] of remotePlayers){if(!seen.has(id)){scene.remove(entry.mesh);remotePlayers.delete(id);}}
- updateOnlineBadge((list||[]).length||1,true);
+ for(const [id,entry] of remotePlayers){if(!seen.has(id)){scene.remove(entry.mesh);entry.mesh.traverse(o=>{if(o.isSprite&&o.material){o.material.map?.dispose();o.material.dispose();}});remotePlayers.delete(id);}}
+ updateOnlineBadge(roster.length,online);
 }
+
 function setServerInventory(inv,gear=null){
  if(inv){for(const k of Object.keys(inventory))inventory[k]=Math.max(0,Number(inv[k])||0);}
  if(gear)setServerGear(gear);else syncInventory();
@@ -1199,14 +1283,16 @@ function syncAnimals(list){
  }
 }
 function connect(){
+ if(!playing)return;
+ if(ws&&(ws.readyState===WebSocket.OPEN||ws.readyState===WebSocket.CONNECTING))return;
  const url=(location.protocol==='https:'?'wss://':'ws://')+location.host;
  try{
   ws=new WebSocket(url);
-  ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:'Путник',x:player.position.x,y:player.position.z,floorY:getWalkSurfaceY(player.position.x,player.position.z,player.position.y),hp}));
+  ws.onopen=()=>{joiningSocket=ws;ws.send(JSON.stringify({type:'join',sessionId:clientSessionId,name:'Путник-'+clientSessionId.slice(-4).toUpperCase(),x:player.position.x,y:player.position.z,floorY:getWalkSurfaceY(player.position.x,player.position.z,player.position.y),hp}));};
   ws.onmessage=e=>{
    const m=JSON.parse(e.data);
    if(m.type==='welcome'){
-    online=true;playerId=m.id;serverWeather=m.weather||null;if(Number.isFinite(m.hp))hp=m.hp;syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
+    online=true;playerId=m.id;reconnectDelay=1200;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}serverWeather=m.weather||null;if(Number.isFinite(m.hp))hp=m.hp;const self=(m.players||[]).find(q=>q.id===playerId);if(self){player.position.set(Number(self.x)||0,Number.isFinite(Number(self.floorY))?Number(self.floorY):heightAt(Number(self.x)||0,Number(self.y)||0),Number(self.y)||0);player.rotation.y=Number(self.angle)||0;resting=!!self.resting;player.userData.pose=self.dead?'lie':(self.pose||'stand');}syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
     for(const r of resources){island.remove(r);resourceMeshes.delete(r.userData.id);}
     resources.length=0;resourceMeshes.clear();
     for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);
@@ -1236,12 +1322,15 @@ function connect(){
    if(m.type==='respawn'){completeRespawn(Number(m.x)||0,Number(m.y)||8,Number.isFinite(Number(m.floorY))?Number(m.floorY):heightAt(0,8));}
    if(m.type==='error')toast(m.message);
   };
-  ws.onclose=()=>{
+  const thisSocket=ws;
+  thisSocket.onclose=()=>{
+   if(ws!==thisSocket)return;
    online=false;playerId=null;serverWeather=null;
-   for(const [id,e] of remotePlayers){scene.remove(e.mesh);remotePlayers.delete(id);}
-   updateOnlineBadge(1,false);toast('Онлайн отключён — доступен одиночный режим');
+   for(const [id,e] of remotePlayers){scene.remove(e.mesh);e.mesh.traverse(o=>{if(o.isSprite&&o.material){o.material.map?.dispose();o.material.dispose();}});remotePlayers.delete(id);}
+   updateOnlineBadge(1,false);
+   if(playing&&!reconnectTimer){reconnectTimer=setTimeout(()=>{reconnectTimer=null;if(playing)connect();},reconnectDelay);reconnectDelay=Math.min(10000,reconnectDelay*1.7);}
   };
-  ws.onerror=()=>updateOnlineBadge(1,false);
+  thisSocket.onerror=()=>updateOnlineBadge(1,false);
  }catch{updateOnlineBadge(1,false);}
 }
 function start(){initHorrorAudio();playing=true;cachedAimTarget=null;aimUpdateTimer=0;cameraUpdate();renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});document.body.classList.add('gamePlaying');$('menu').style.display='none';if(location.protocol!=='file:')connect();if(isMobile){const fs=document.documentElement.requestFullscreen?.();if(fs)fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}renderer.render(scene,camera);}
@@ -1369,7 +1458,13 @@ function getWalkSurfaceY(x,z,referenceY=heightAt(x,z)){
  if(referenceY<=lower+1.12&&Math.abs(hx)<=6.78&&hz>=5.0&&hz<=7.65)return lower;
  if(Math.abs(hx)<=6.80&&hz>=HOUSE_BACK-.42&&hz<=HOUSE_FRONT+.42){
   // The stair flight is evaluated first and remains continuous in both directions.
-  if(Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.28&&hz>=HOUSE_STAIR_HIGH_Z-.25&&hz<=HOUSE_STAIR_LOW_Z+.25){const q=Math.max(0,Math.min(1,(HOUSE_STAIR_LOW_Z-hz)/(HOUSE_STAIR_LOW_Z-HOUSE_STAIR_HIGH_Z)));return lower+q*(upper-lower);}
+  const onHouseStairArea=Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.30&&hz>=HOUSE_STAIR_HIGH_Z-.62&&hz<=HOUSE_STAIR_LOW_Z+.52;
+  // Do not mistake the ground-floor space beneath the stairs for the stair surface.
+  // The player enters the ramp from its lower landing; upper-floor players can descend it.
+  if(onHouseStairArea&&(referenceY>lower+.22||player.userData.onHouseStairs)){
+   const q=Math.max(0,Math.min(1,(HOUSE_STAIR_LOW_Z-hz)/(HOUSE_STAIR_LOW_Z-HOUSE_STAIR_HIGH_Z)));
+   return lower+q*(upper-lower);
+  }
   // Keep the avatar on whichever storey they are actually standing on across the full footprint.
   if(referenceY>lower+1.12)return upper;
   return lower;
@@ -1485,8 +1580,15 @@ function move(dt){
  // The only open section of the upper floor is the actual stairwell cut-out.
  // Block stepping into the empty hole from the landing, but keep the sloped stair lane free.
  const insideStairwell= hx>=HOUSE_STAIR_HOLE_LEFT-.12&&hx<=HOUSE_STAIR_HOLE_RIGHT+.12&&hz>=HOUSE_STAIR_HOLE_BACK-.12&&hz<=HOUSE_STAIR_HOLE_FRONT+.12;
- const inStairFlight=Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.28&&hz>=HOUSE_STAIR_HIGH_Z-.34&&hz<=HOUSE_STAIR_LOW_Z+.34;
+ const inStairFlight=Math.abs(hx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.30&&hz>=HOUSE_STAIR_HIGH_Z-.62&&hz<=HOUSE_STAIR_LOW_Z+.52;
  if(upperLevel&&insideStairwell&&!inStairFlight){nx=oldX;nz=oldZ;}
+ const oldInsideStairLane=Math.abs(oldHx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.42&&oldHz>=HOUSE_STAIR_HIGH_Z-.62&&oldHz<=HOUSE_STAIR_LOW_Z+.52;
+ const approachedFromBottom=Math.abs(oldHx-HOUSE_STAIR_X)<=HOUSE_STAIR_HALF+.35&&oldHz>=HOUSE_STAIR_LOW_Z-.18&&oldHz<=HOUSE_STAIR_LOW_Z+.55&&hz<oldHz;
+ if(approachedFromBottom)player.userData.onHouseStairs=true;
+ if(upperLevel&&inStairFlight)player.userData.onHouseStairs=true;
+ if(player.userData.onHouseStairs&&(!inStairFlight||Math.abs(hx-HOUSE_STAIR_X)>HOUSE_STAIR_HALF+.42)){
+  if(hz<HOUSE_STAIR_HIGH_Z-.55||hz>HOUSE_STAIR_LOW_Z+.60||Math.abs(hx-HOUSE_STAIR_X)>HOUSE_STAIR_HALF+.42)player.userData.onHouseStairs=false;
+ }
  floor=getWalkSurfaceY(nx,nz,player.position.y);
  // Other player-built cabins use their actual floor footprint (not a wide trigger zone).
  for(const structure of structures){
@@ -1754,8 +1856,21 @@ function updateDamageVignette(dt,t){
 
 let horrorAudio=null;
 let audioMuted=false,gameMasterGain=null,ambientStarted=false,ambientTimer=9,wildlifeAudioTimer=5,footstepTimer=0;
-const noiseBuffers=new Map();let fogScreamBuffers=[],fogScreamLoadPromise=null;
-function preloadFogScreamBuffers(){if(fogScreamLoadPromise||!horrorAudio)return fogScreamLoadPromise;fogScreamLoadPromise=Promise.all(['assets/fog-scream-1.wav','assets/fog-scream-2.wav','assets/fog-scream-3.wav'].map(async url=>{try{const res=await fetch(url,{cache:'force-cache'});if(!res.ok)throw new Error('HTTP '+res.status);return await horrorAudio.decodeAudioData(await res.arrayBuffer());}catch(_){return null;}})).then(list=>{fogScreamBuffers=list.filter(Boolean);});return fogScreamLoadPromise;}
+const noiseBuffers=new Map();let fogScreamBuffers=[],fogScreamLoadPromise=null,fogScreamLoadDone=false,fogScreamFallbackWarned=false;
+function preloadFogScreamBuffers(){
+ if(!horrorAudio)return Promise.resolve([]);
+ if(fogScreamLoadPromise)return fogScreamLoadPromise;
+ const files=['fog-voice-v2-1.wav','fog-voice-v2-2.wav','fog-voice-v2-3.wav'];
+ fogScreamLoadPromise=Promise.all(files.map(async file=>{
+  try{
+   const url=new URL('./assets/'+file,window.location.href).toString();
+   const res=await fetch(url,{cache:'no-store'});
+   if(!res.ok)throw new Error('HTTP '+res.status+' '+url);
+   return await horrorAudio.decodeAudioData(await res.arrayBuffer());
+  }catch(err){console.warn('[Кромка] Не удалось загрузить голос туманника:',file,err);return null;}
+ })).then(list=>{fogScreamBuffers=list.filter(Boolean);fogScreamLoadDone=true;return fogScreamBuffers;});
+ return fogScreamLoadPromise;
+}
 function audioBus(){return gameMasterGain||horrorAudio?.destination;}
 function getNoiseBuffer(seconds=.2){
  if(!horrorAudio)return null;
@@ -1848,33 +1963,59 @@ function initHorrorAudio(){
   if(horrorAudio.state==='suspended')horrorAudio.resume().catch(()=>{});preloadFogScreamBuffers();
  }catch(_){}
 }
+function playFogVoiceFallback(monster,distance,pan){
+ const ctx=horrorAudio,now=ctx.currentTime,duration=2.35;
+ const volume=Math.max(.035,Math.min(.19,.19*(1-distance/52)));
+ const master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(volume,now+.12);master.gain.setValueAtTime(volume*.78,now+1.35);master.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ const panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
+ if(panner){panner.pan.value=pan;master.connect(panner);panner.connect(audioBus());}else master.connect(audioBus());
+ // A formant-shaped periodic wave is used only if the shipped voice WAVs cannot load.
+ // It has vowel-like resonances and a changing pitch contour rather than a sawtooth buzz.
+ const real=new Float32Array(34),imag=new Float32Array(34),nominal=235;
+ for(let h=1;h<34;h++){
+  const hz=h*nominal;
+  const form=.95*Math.exp(-.5*((hz-760)/260)**2)+.78*Math.exp(-.5*((hz-1480)/390)**2)+.34*Math.exp(-.5*((hz-2650)/650)**2);
+  const amp=(.035/Math.pow(h,1.2)+form/Math.pow(h,.72));
+  real[h]=amp;imag[h]=amp*(h%2?.12:-.08);
+ }
+ const wave=ctx.createPeriodicWave(real,imag,{disableNormalization:false});
+ const voice=ctx.createOscillator(),voiceFilter=ctx.createBiquadFilter(),voiceGain=ctx.createGain();
+ voice.setPeriodicWave(wave);voiceFilter.type='bandpass';voiceFilter.frequency.setValueAtTime(1350,now);voiceFilter.frequency.exponentialRampToValueAtTime(780,now+duration);voiceFilter.Q.value=.72;
+ const pitch=new Float32Array(96);
+ for(let i=0;i<pitch.length;i++){const q=i/(pitch.length-1);let hz;if(q<.30)hz=150+q/.30*330;else if(q<.57)hz=480-((q-.30)/.27)*85;else hz=395-((q-.57)/.43)*265;pitch[i]=Math.max(105,hz*(1+.018*Math.sin(q*42)));}
+ voice.frequency.setValueCurveAtTime(pitch,now,duration);
+ voiceGain.gain.setValueAtTime(.0001,now);voiceGain.gain.exponentialRampToValueAtTime(.72,now+.1);voiceGain.gain.setValueAtTime(.5,now+1.35);voiceGain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ voice.connect(voiceFilter);voiceFilter.connect(voiceGain);voiceGain.connect(master);voice.start(now);voice.stop(now+duration+.02);
+ // Breath and throat rasp soften the tone and make the fallback sound creature-like.
+ const noise=ctx.createBufferSource(),noiseFilter=ctx.createBiquadFilter(),noiseGain=ctx.createGain();
+ noise.buffer=getNoiseBuffer(duration);noiseFilter.type='bandpass';noiseFilter.frequency.setValueAtTime(1900,now);noiseFilter.frequency.exponentialRampToValueAtTime(1050,now+duration);noiseFilter.Q.value=.55;
+ noiseGain.gain.setValueAtTime(.0001,now);noiseGain.gain.exponentialRampToValueAtTime(volume*.23,now+.15);noiseGain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ noise.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(master);noise.start(now);noise.stop(now+duration);
+ const sub=ctx.createOscillator(),subGain=ctx.createGain();sub.type='sine';sub.frequency.setValueAtTime(88,now);sub.frequency.exponentialRampToValueAtTime(47,now+duration);
+ subGain.gain.setValueAtTime(.0001,now);subGain.gain.exponentialRampToValueAtTime(volume*.19,now+.2);subGain.gain.exponentialRampToValueAtTime(.0001,now+duration*.88);
+ sub.connect(subGain);subGain.connect(master);sub.start(now);sub.stop(now+duration);
+}
 function playFogScream(monster,distance=12){
- if(!horrorAudio||horrorAudio.state!=='running')return;
+ if(!horrorAudio||horrorAudio.state!=='running'||audioMuted)return;
  const ctx=horrorAudio,now=ctx.currentTime;
- const strength=Math.max(.025,Math.min(.16,.16*(1-distance/48)));
  let pan=0;
  if(monster){const dx=monster.x-player.position.x,dz=monster.z-player.position.z;pan=Math.max(-1,Math.min(1,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1,Math.hypot(dx,dz))));}
- if(fogScreamBuffers.length){const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=fogScreamBuffers[Math.floor(Math.random()*fogScreamBuffers.length)];source.playbackRate.value=.88+Math.random()*.22;filter.type='lowpass';filter.frequency.value=distance<13?6200:3900;filter.Q.value=.7;const volume=Math.max(.045,Math.min(.28,.28*(1-distance/54)));gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.045);gain.gain.setTargetAtTime(.0001,now+source.buffer.duration-.16,.08);source.connect(filter);filter.connect(gain);if(ctx.createStereoPanner){const panNode=ctx.createStereoPanner();panNode.pan.value=pan;gain.connect(panNode);panNode.connect(audioBus());}else gain.connect(audioBus());source.start(now);return;}
- const panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
- const master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(strength,now+.18);master.gain.exponentialRampToValueAtTime(.0001,now+2.15);
- if(panner){panner.pan.value=pan;master.connect(panner);panner.connect(audioBus());}else master.connect(audioBus());
- const shriek=ctx.createOscillator(),shriekGain=ctx.createGain(),filter=ctx.createBiquadFilter();
- shriek.type='sawtooth';shriek.frequency.setValueAtTime(920+Math.random()*260,now);shriek.frequency.exponentialRampToValueAtTime(165+Math.random()*70,now+.75);shriek.frequency.exponentialRampToValueAtTime(420+Math.random()*140,now+1.45);shriek.frequency.exponentialRampToValueAtTime(95,now+2.1);
- filter.type='bandpass';filter.frequency.setValueAtTime(1250,now);filter.frequency.exponentialRampToValueAtTime(420,now+1.8);filter.Q.value=2.4;
- shriekGain.gain.setValueAtTime(.0001,now);shriekGain.gain.exponentialRampToValueAtTime(.72,now+.12);shriekGain.gain.exponentialRampToValueAtTime(.0001,now+2.1);
- shriek.connect(filter);filter.connect(shriekGain);shriekGain.connect(master);shriek.start(now);shriek.stop(now+2.2);
- const growl=ctx.createOscillator(),growlGain=ctx.createGain(),growlFilter=ctx.createBiquadFilter();
- growl.type='triangle';growl.frequency.setValueAtTime(105,now);growl.frequency.exponentialRampToValueAtTime(43,now+1.65);
- growlFilter.type='lowpass';growlFilter.frequency.value=260;
- growlGain.gain.setValueAtTime(.0001,now);growlGain.gain.exponentialRampToValueAtTime(.52,now+.2);growlGain.gain.exponentialRampToValueAtTime(.0001,now+1.9);
- growl.connect(growlFilter);growlFilter.connect(growlGain);growlGain.connect(master);growl.start(now);growl.stop(now+2);
- const length=Math.floor(ctx.sampleRate*1.7),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
- for(let i=0;i<length;i++){const env=Math.pow(1-i/length,1.9);data[i]=(Math.random()*2-1)*env;}
- const noise=ctx.createBufferSource(),noiseFilter=ctx.createBiquadFilter(),noiseGain=ctx.createGain();
- noise.buffer=buffer;noiseFilter.type='bandpass';noiseFilter.frequency.value=780;noiseFilter.Q.value=.7;
- noiseGain.gain.setValueAtTime(.0001,now);noiseGain.gain.exponentialRampToValueAtTime(.28,now+.16);noiseGain.gain.exponentialRampToValueAtTime(.0001,now+1.7);
- noise.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(master);noise.start(now);
+ if(fogScreamBuffers.length){
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=fogScreamBuffers[Math.floor(Math.random()*fogScreamBuffers.length)];
+  source.playbackRate.value=.94+Math.random()*.12;
+  filter.type='lowpass';filter.frequency.value=distance<13?8200:distance<28?6500:4700;filter.Q.value=.48;
+  const volume=Math.max(.035,Math.min(.22,.22*(1-distance/56)));
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.035);
+  gain.gain.setTargetAtTime(.0001,now+source.buffer.duration-.13,.075);
+  source.connect(filter);filter.connect(gain);
+  if(ctx.createStereoPanner){const panNode=ctx.createStereoPanner();panNode.pan.value=pan;gain.connect(panNode);panNode.connect(audioBus());}else gain.connect(audioBus());
+  source.start(now);return;
+ }
+ if(!fogScreamFallbackWarned){console.warn('[Кромка] Используется резервный голос туманника: WAV-файлы не загрузились. Проверь папку assets в корне сайта.');fogScreamFallbackWarned=true;}
+ playFogVoiceFallback(monster,distance,pan);
 }
+
 let localScreamTimer=7;
 function updateLocalFogScreams(dt){
  if(online||!horrorAudio||horrorAudio.state!=='running'||!fogActive)return;
@@ -1905,8 +2046,8 @@ if(playing){if(!online&&hp<=0)showDeathScreen();const beforeMoveX=player.positio
   m.position.z+=(tz-m.position.z)*alpha;
   const groundY=(Number.isFinite(entry.targetFloorY)?entry.targetFloorY:getWalkSurfaceY(tx,tz,entry.mesh.position.y))+(entry.targetJump||0);
   m.position.y+=(groundY-m.position.y)*Math.min(1,alpha*1.4);if(m.userData.torchLight){const torchLit=!!m.userData.carriedTorch?.visible;const torchFlicker=Math.sin(t*17+entry.targetX)*.055+Math.sin(t*11+entry.targetZ)*.025;m.userData.torchLight.intensity=torchLit?(m.userData.torchLightBase||30)*(1+torchFlicker):0;if(m.userData.torchBeam)m.userData.torchBeam.intensity=torchLit?(m.userData.torchBeamBase||0)*(1+torchFlicker*.7):0;if(torchLit&&m.userData.torchFlame)m.userData.torchFlame.rotation.z=Math.sin(t*13+entry.targetZ)*.08;}
-  applyAvatarPoseVisual(m,entry.resting?(entry.pose||'lie'):'stand');
-  const gait=(!entry.resting&&entry.moving)?Math.sin(performance.now()*(entry.running?.018:.012))*(entry.running?.72:.48):0;
+  applyAvatarPoseVisual(m,entry.dead?'lie':(entry.resting?(entry.pose||'lie'):'stand'));
+  const gait=(!entry.dead&&!entry.resting&&entry.moving)?Math.sin(performance.now()*(entry.running?.018:.012))*(entry.running?.72:.48):0;
   if(m.userData.leftArm){m.userData.leftArm.rotation.x=gait;m.userData.rightArm.rotation.x=-gait;m.userData.leftLeg.rotation.x=-gait;m.userData.rightLeg.rotation.x=gait;}
   let da=((entry.targetAngle-m.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
   m.rotation.y+=da*alpha;m.rotation.x=0;m.rotation.z=0;

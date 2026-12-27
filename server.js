@@ -19,11 +19,11 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':mime[path.extname(full)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(full).pipe(res);
 });
 const wss=new WebSocket.Server({server});
-const world={players:new Map(),nodes:[],trees:[],shelters:[],pieces:[],animals:[],seed:1042,weather:{clock:0,day:0,fogActive:false,fogStrength:0},nextFogId:1};
+const world={players:new Map(),nodes:[],trees:[],shelters:[],pieces:[],animals:[],drops:[],seed:1042,weather:{clock:0,day:0,fogActive:false,fogStrength:0},nextFogId:1};
 const buildCosts={foundation:{wood:4,stone:2},floor:{wood:2},wall:{wood:3},door:{wood:4,fiber:2},window:{wood:3,stone:1},roof:{wood:4,fiber:1},stairs:{wood:3},fence:{wood:2},campfire:{wood:3,stone:2},chair:{wood:3},armchair:{wood:5,fiber:2},sofa:{wood:7,fiber:3},bed:{wood:6,fiber:3}};
 function rng(n){const x=Math.sin(n*127.1+world.seed*311.7)*43758.5453;return x-Math.floor(x);}
 function reset(){
- world.nodes=[];world.trees=[];world.shelters=[];world.pieces=[];
+ world.nodes=[];world.trees=[];world.shelters=[];world.pieces=[];world.drops=[];
  for(let i=0;i<180;i++){const a=i*2.399963229728653+.37,r=13+((i*37)%6100)/100,x=Math.cos(a)*r,y=Math.sin(a)*r;if(Math.hypot(x,y)>84||Math.hypot(x,y)<9)continue;world.trees.push({id:'tree-'+i,x,y,hp:3,active:true});}
  for(let i=0;i<125;i++){const a=rng(i+1)*Math.PI*2,r=6+rng(i+100)*76,x=Math.cos(a)*r,y=Math.sin(a)*r;if(Math.hypot(x,y)>84)continue;world.nodes.push({id:'r'+i,x,y,type:['wood','stone','fiber','berries'][i%4],active:true});}
  world.animals=[];
@@ -53,10 +53,10 @@ function chooseSpawn(x,z,floorY){
  return{x:x+3.2,z,floorY};
 }
 function inv(p){return {...p.inventory};}
-function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,axe:!!p.hasAxe,torch:!!p.hasTorch,torchEquipped:!!p.torchEquipped,equipped:{...p.gear.equipped}};}
+function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,axe:!!p.hasAxe,knife:!!p.hasKnife,spear:!!p.hasSpear,torch:!!p.hasTorch,torchEquipped:!!p.torchEquipped,equipped:{...p.gear.equipped}};}
 function weatherData(){return {...world.weather};}
-function playerData(p){return {id:p.id,name:p.name,x:p.x,y:p.y,floorY:Number.isFinite(p.floorY)?p.floorY:0,angle:p.angle,resting:!!p.resting,pose:['lie','sit'].includes(p.pose)?p.pose:'stand',jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,handItem:['torch','spear','axe','knife'].includes(p.handItem)?p.handItem:'none',hp:p.hp,maxHp:MAX_HP,dead:!!p.dead,gear:gearData(p)};}
-function state(){return{type:'state',weather:weatherData(),trees:world.trees.map(t=>({id:t.id,active:t.active})),players:connectedPlayers().map(playerData),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals};}
+function playerData(p){return {id:p.id,name:p.name,x:p.x,y:p.y,floorY:Number.isFinite(p.floorY)?p.floorY:0,angle:p.angle,resting:!!p.resting,pose:['lie','sit'].includes(p.pose)?p.pose:'stand',jumpHeight:p.jumpHeight||0,moving:!!p.moving,running:!!p.running,handItem:['torch','spear','axe','knife'].includes(p.handItem)?p.handItem:'none',hp:p.hp,maxHp:MAX_HP,dead:!!p.dead,gear:gearData(p),hunger:p.hunger??100,emote:p.emote||'',voiceActive:!!p.voiceActive,voiceLevel:Number(p.voiceLevel)||0};}
+function state(){return{type:'state',weather:weatherData(),trees:world.trees.map(t=>({id:t.id,active:t.active})),players:connectedPlayers().map(playerData),nodes:world.nodes.map(n=>({id:n.id,active:n.active})),shelters:world.shelters,pieces:world.pieces,animals:world.animals,drops:world.drops};}
 function broadcast(){const s=state();for(const p of connectedPlayers())send(p.ws,s);}
 function err(ws,message){send(ws,{type:'error',message});}
 function inventory(p){send(p.ws,{type:'inventory',inventory:inv(p),gear:gearData(p)});}
@@ -105,6 +105,12 @@ function spawnFogMonster(){
  }
  return false;
 }
+
+function blockedByBuild(x,z){
+ for(const q of world.pieces){if(!['wall','window','door','fence'].includes(q.kind))continue;if(q.kind==='door'&&q.open)continue;const dx=x-q.x,dz=z-q.y,c=Math.cos(-(q.rotation||0)),s=Math.sin(-(q.rotation||0)),lx=dx*c-dz*s,lz=dx*s+dz*c;if(Math.abs(lx)<1.08&&Math.abs(lz)<.34)return true;}
+ return false;
+}
+
 wss.on('connection',ws=>{
  ws.isAlive=true;ws.on('pong',()=>{ws.isAlive=true;});
  let p=null;
@@ -122,11 +128,11 @@ wss.on('connection',ws=>{
    if(resumed){p=resumed;p.ws=ws;p.disconnectedAt=0;p.lastSeenAt=now;p.moving=false;p.running=false;}
    else {
     const spawn=chooseSpawn(validSpawn?rawX:0,validSpawn?rawZ:8,spawnFloor);
-    p={id:'p'+Math.random().toString(36).slice(2,9),sessionId:sid||null,name:String(m.name||'Путник').slice(0,18),x:spawn.x,y:spawn.z,floorY:spawn.floorY,angle:0,jumpHeight:0,moving:false,running:false,resting:false,pose:'stand',handItem:'none',hp:Number.isFinite(Number(m.hp))?Math.max(0,Math.min(MAX_HP,Number(m.hp))):MAX_HP,dead:(Number.isFinite(Number(m.hp))&&Number(m.hp)<=0),lastMoveAt:now,lastSeenAt:now,disconnectedAt:0,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasTorch:false,torchEquipped:false};
+    p={id:'p'+Math.random().toString(36).slice(2,9),sessionId:sid||null,name:String(m.name||'Путник').slice(0,18),x:spawn.x,y:spawn.z,floorY:spawn.floorY,angle:0,jumpHeight:0,moving:false,running:false,resting:false,pose:'stand',handItem:'none',hp:Number.isFinite(Number(m.hp))?Math.max(0,Math.min(MAX_HP,Number(m.hp))):MAX_HP,dead:(Number.isFinite(Number(m.hp))&&Number(m.hp)<=0),lastMoveAt:now,lastSeenAt:now,disconnectedAt:0,ws,inventory:{wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0},gear:{armor:false,pack:false,helmet:false,equipped:{armor:false,pack:false,helmet:false}},hasAxe:false,hasKnife:false,hasSpear:false,hasTorch:false,torchEquipped:false,hunger:100,emote:'',voiceActive:false,voiceLevel:0};
     world.players.set(p.id,p);
    }
    console.log(`KROMKA: player joined ${p.name} (${p.id}); online ${connectedCount()}/4${resumed?' (resumed)':''}`);
-   send(ws,{type:'welcome',id:p.id,seed:world.seed,weather:weatherData(),nodes:world.nodes,players:connectedPlayers().map(playerData),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p),hp:p.hp});
+   send(ws,{type:'welcome',id:p.id,seed:world.seed,weather:weatherData(),nodes:world.nodes,players:connectedPlayers().map(playerData),gear:gearData(p),shelters:world.shelters,pieces:world.pieces,animals:world.animals,drops:world.drops,trees:world.trees.map(t=>({id:t.id,active:t.active})),inventory:inv(p),hp:p.hp});
    broadcast();return;
   }
   if(!p||p.ws!==ws)return err(ws,'Сначала подключитесь к комнате');
@@ -139,7 +145,7 @@ wss.on('connection',ws=>{
    const maxSpeed=m.running?9.1:5.9,maxStep=maxSpeed*elapsed+1.0;
    if(Math.hypot(x-p.x,y-p.y)>maxStep)return err(ws,'Слишком быстрое перемещение');
    if(Math.hypot(x,y)>88)return err(ws,'Вы за пределами острова');
-   p.lastMoveAt=now;p.x=x;p.y=y;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):p.floorY;p.angle=angle;p.resting=!!m.resting;p.pose=['lie','sit'].includes(m.pose)?m.pose:(p.resting?'lie':'stand');p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;p.handItem=['torch','spear','axe','knife'].includes(m.handItem)?m.handItem:'none';if(Number.isFinite(Number(m.hp))){p.hp=Math.max(0,Math.min(MAX_HP,Number(m.hp)));if(p.hp<=0)p.dead=true;}
+   if(blockedByBuild(x,y)){send(ws,{type:'moveRejected',x:p.x,y:p.y,floorY:p.floorY});return;}p.lastMoveAt=now;p.x=x;p.y=y;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):p.floorY;p.angle=angle;p.resting=!!m.resting;p.pose=['lie','sit'].includes(m.pose)?m.pose:(p.resting?'lie':'stand');p.jumpHeight=Math.max(0,Math.min(3,Number(m.jumpHeight)||0));p.moving=!!m.moving;p.running=!!m.running;p.handItem=['torch','spear','axe','knife'].includes(m.handItem)?m.handItem:'none';p.voiceLevel=Math.max(0,Math.min(1,Number(m.voiceLevel)||0));if(Number.isFinite(Number(m.hunger)))p.hunger=Math.max(0,Math.min(100,Number(m.hunger)));if(Number.isFinite(Number(m.hp))){p.hp=Math.max(0,Math.min(MAX_HP,Number(m.hp)));if(p.hp<=0)p.dead=true;}
   }else if(m.type==='respawn'){
    p.dead=false;p.hp=MAX_HP;p.x=0;p.y=8;p.floorY=Number.isFinite(Number(m.floorY))?Math.max(-8,Math.min(20,Number(m.floorY))):0;p.jumpHeight=0;p.moving=false;p.running=false;p.resting=false;p.pose='stand';p.lastMoveAt=Date.now();
    send(ws,{type:'respawn',x:p.x,y:p.y,floorY:p.floorY,hp:p.hp});broadcast();return;
@@ -171,25 +177,25 @@ wss.on('connection',ws=>{
    if(!near(p,shelter.x,shelter.y,3.2))return err(ws,'Подойди ближе к двери');
    shelter.open=!shelter.open;broadcast();
   }else if(m.type==='buildPiece'){
-   const kind=String(m.kind||''),cost=buildCosts[kind],x=Number(m.x),y=Number(m.z??m.y),rotation=Number(m.rotation)||0;
+   const kind=String(m.kind||''),cost=buildCosts[kind];let x=Number(m.x),y=Number(m.z??m.y);const rotation=Math.round((Number(m.rotation)||0)/(Math.PI/2))*(Math.PI/2);
    if(!cost)return err(ws,'Неизвестный элемент строительства');
    if(![x,y,rotation].every(Number.isFinite)||!near(p,x,y,14)||Math.hypot(x,y)>84)return err(ws,'Недопустимое место строительства');
-   const grid=['chair','armchair','sofa','bed','campfire'].includes(kind)?1:2;
-   if(Math.abs(x/ grid-Math.round(x/grid))>.001||Math.abs(y/grid-Math.round(y/grid))>.001)return err(ws,'Постройка должна стоять по сетке');
+   const grid=['chair','armchair','sofa','bed','campfire'].includes(kind)?1:.5;x=Math.round(x/grid)*grid;y=Math.round(y/grid)*grid;
+   if(Math.hypot(x-p.x,y-p.y)>14)return err(ws,'Место слишком далеко');
    const isFurniture=['chair','armchair','sofa','bed','campfire'].includes(kind);
    if(world.pieces.some(q=>{const d=Math.hypot(q.x-x,q.y-y);const otherFurniture=['chair','armchair','sofa','bed','campfire'].includes(q.kind);return (isFurniture&&otherFurniture&&d<.85)||(q.kind===kind&&d<.25);}))return err(ws,'Это место уже занято');
    for(const [k,v] of Object.entries(cost))if((p.inventory[k]||0)<v)return err(ws,'Не хватает материалов');
    for(const [k,v] of Object.entries(cost))p.inventory[k]-=v;
-   const piece={id:'b'+Date.now()+Math.random().toString(36).slice(2,7),kind,x,y,rotation,owner:p.id};
-   world.pieces.push(piece);inventory(p);broadcast();
+   const piece={id:'b'+Date.now()+Math.random().toString(36).slice(2,7),kind,x,y,rotation,owner:p.id,open:false,hp:kind==='foundation'?180:kind==='wall'?120:kind==='door'?90:kind==='window'?80:70};
+   world.pieces.push(piece);inventory(p);send(ws,{type:'built',pieceId:piece.id,kind});broadcast();
   }else if(m.type==='craftGear'){
-   const recipes={armor:{hide:5,fiber:3},pack:{hide:4,fiber:3,wood:2},helmet:{hide:3,fiber:2},axe:{wood:4,stone:2},torch:{wood:3,fiber:2,stone:1}};
+   const recipes={armor:{hide:5,fiber:3},pack:{hide:4,fiber:3,wood:2},helmet:{hide:3,fiber:2},axe:{wood:4,stone:2},knife:{stone:3,fiber:2},spear:{wood:3,fiber:2,stone:1},torch:{wood:3,fiber:2,stone:1}};
    const key=String(m.key||''),cost=recipes[key];
    if(!cost)return err(ws,'Неизвестный предмет экипировки');
-   if(key==='axe'?p.hasAxe:key==='torch'?p.hasTorch:p.gear[key])return err(ws,'Этот предмет уже создан');
+   if(key==='axe'?p.hasAxe:key==='knife'?p.hasKnife:key==='spear'?p.hasSpear:key==='torch'?p.hasTorch:p.gear[key])return err(ws,'Этот предмет уже создан');
    for(const [k,v] of Object.entries(cost))if((p.inventory[k]||0)<v)return err(ws,'Недостаточно ресурсов для создания');
    for(const [k,v] of Object.entries(cost))p.inventory[k]-=v;
-   if(key==='axe')p.hasAxe=true;else if(key==='torch'){p.hasTorch=true;p.torchEquipped=true;}else p.gear[key]=true;inventory(p);broadcast();
+   if(key==='axe')p.hasAxe=true;else if(key==='knife')p.hasKnife=true;else if(key==='spear')p.hasSpear=true;else if(key==='torch'){p.hasTorch=true;p.torchEquipped=true;}else p.gear[key]=true;inventory(p);broadcast();
   }else if(m.type==='equipGear'){
    const key=String(m.key||'');
    if(!['armor','pack','helmet'].includes(key))return err(ws,'Неизвестный слот экипировки');
@@ -199,6 +205,36 @@ wss.on('connection',ws=>{
   }else if(m.type==='toggleTorch'){
    if(!p.hasTorch)return err(ws,'Сначала создай факел');
    p.torchEquipped=!p.torchEquipped;inventory(p);broadcast();
+
+  }else if(m.type==='chat'){
+   const text=String(m.text||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,180);if(!text)return;
+   for(const q of connectedPlayers())send(q.ws,{type:'chat',from:p.id,name:p.name,text,at:Date.now()});
+  }else if(m.type==='rtc'){
+   const target=world.players.get(String(m.to||''));if(!target||!isSocketOpen(target))return;
+   const data=m.data&&typeof m.data==='object'?m.data:null;if(!data)return;
+   send(target.ws,{type:'rtc',from:p.id,data});
+  }else if(m.type==='voiceState'){
+   p.voiceActive=!!m.active;if(!p.voiceActive)p.voiceLevel=0;broadcast();
+  }else if(m.type==='emote'){
+   const allowed=['wave','happy','sad','angry','heart','help','dance','thumb'];const emote=String(m.emote||'');if(!allowed.includes(emote))return;
+   p.emote=emote;p.emoteAt=Date.now();broadcast();
+  }else if(m.type==='dropItem'){
+   if(p.dead)return;const itemType=String(m.itemType||''),amount=Math.max(1,Math.min(20,Math.floor(Number(m.amount)||1)));
+   if(!['wood','stone','fiber','berries','meat','hide'].includes(itemType))return err(ws,'Нельзя выбросить этот предмет');
+   if((p.inventory[itemType]||0)<amount)return err(ws,'Недостаточно предметов');
+   const x=Number(m.x),z=Number(m.z);if(![x,z].every(Number.isFinite)||!near(p,x,z,3.4))return err(ws,'Предмет можно выбросить только рядом');
+   p.inventory[itemType]-=amount;const drop={id:'d'+Date.now()+Math.random().toString(36).slice(2,7),itemType,amount,x,z,createdAt:Date.now()};world.drops.push(drop);inventory(p);send(ws,{type:'dropCreated',dropId:drop.id,drops:world.drops});broadcast();
+  }else if(m.type==='pickupDrop'){
+   if(p.dead)return;const i=world.drops.findIndex(d=>d.id===String(m.dropId||''));if(i<0)return err(ws,'Предмет уже подобрал другой игрок');const d=world.drops[i];if(!near(p,d.x,d.z,3.8))return err(ws,'Подойди ближе к предмету');
+   p.inventory[d.itemType]=(p.inventory[d.itemType]||0)+d.amount;world.drops.splice(i,1);inventory(p);send(ws,{type:'dropPicked',drops:world.drops});broadcast();
+  }else if(m.type==='eatFood'){
+   if(p.dead)return;const itemType=String(m.itemType||'');if(!['berries','meat'].includes(itemType))return err(ws,'Это нельзя съесть');if((p.inventory[itemType]||0)<1)return err(ws,'В рюкзаке нет еды');
+   p.inventory[itemType]--;p.hunger=Math.min(100,(p.hunger??100)+(itemType==='meat'?34:18));inventory(p);send(ws,{type:'eaten',itemType,hunger:p.hunger});broadcast();
+  }else if(m.type==='destroyPiece'){
+   if(p.dead)return;const i=world.pieces.findIndex(q=>q.id===String(m.pieceId||''));if(i<0)return err(ws,'Постройка уже разрушена');const q=world.pieces[i];if(!near(p,q.x,q.y,5.2))return err(ws,'Подойди ближе к постройке');
+   world.pieces.splice(i,1);const refund={wall:{wood:1},window:{wood:1},door:{wood:2},floor:{wood:1},foundation:{wood:1},roof:{wood:1},stairs:{wood:1},fence:{wood:1},chair:{wood:1},armchair:{wood:2},sofa:{wood:3},bed:{wood:3},campfire:{wood:1,stone:1}}[q.kind]||{};for(const[k,v]of Object.entries(refund))p.inventory[k]=(p.inventory[k]||0)+v;inventory(p);send(ws,{type:'pieceDestroyed',pieceId:q.id,drops:world.drops});broadcast();
+  }else if(m.type==='toggleBuildDoor'){
+   const q=world.pieces.find(v=>v.id===String(m.pieceId||'')&&v.kind==='door');if(!q)return err(ws,'Дверь не найдена');if(!near(p,q.x,q.y,4))return err(ws,'Подойди ближе к двери');q.open=!q.open;broadcast();
   }else if(m.type==='attackAnimal'){
    if(p.dead)return;
    const a=world.animals.find(q=>q.id===m.animalId);
@@ -217,10 +253,11 @@ setInterval(()=>{
  const now=Date.now(),dt=Math.max(0.01,Math.min(0.2,(now-lastTick)/1000));lastTick=now;
  if(pruneDisconnected(now))broadcast();
  const weather=world.weather;
+ for(const p of world.players.values())if(p.emote&&now-(p.emoteAt||0)>2800)p.emote='';
  weather.clock+=dt;
  weather.day=(weather.day+dt*0.018)%(Math.PI*2);
- const phase=weather.clock%150,wasFog=weather.fogActive;
- weather.fogStrength=smooth01(47,59,phase)*(1-smooth01(91,103,phase));
+ const phase=weather.clock%240,wasFog=weather.fogActive;
+ weather.fogStrength=smooth01(92,101,phase)*(1-smooth01(116,126,phase));
  weather.fogActive=weather.fogStrength>.22;
  if(!wasFog&&weather.fogActive){fogSpawnTimer=2;console.log('KROMKA: shared fog event started');}
  if(wasFog&&!weather.fogActive){
@@ -231,8 +268,8 @@ setInterval(()=>{
   fogSpawnTimer-=dt;
   if(fogSpawnTimer<=0){
    const living=world.animals.filter(a=>a.kind==='fog'&&!a.dead).length;
-   if(living<3)spawnFogMonster();
-   fogSpawnTimer=11;
+   if(living<2)spawnFogMonster();
+   fogSpawnTimer=22;
   }
  }
  // Resource respawn is room-wide.
@@ -291,6 +328,8 @@ setInterval(()=>{
    a.attackCooldown=isFog?1.35:1.5;
   }
  }
+ // Remove stale dropped items after ten minutes to keep world snapshots bounded.
+ world.drops=world.drops.filter(d=>now-(d.createdAt||now)<600000);
  // Remove expired fog entities after clients have received their death state.
  world.animals=world.animals.filter(a=>!(a.kind==='fog'&&a.dead&&a.despawnAt&&now>=a.despawnAt));
  // Broadcast one authoritative snapshot to every player at 5 Hz.

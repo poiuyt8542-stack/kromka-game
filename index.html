@@ -420,6 +420,9 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
 (async()=>{
  const status=document.getElementById('startStatus');
  const setStatus=(message)=>{if(status)status.textContent=message;};
+ // Read the saved graphics profile before any startup status message uses it.
+ // Keep this declaration in the async module scope to avoid a TDZ ReferenceError.
+ const graphicsQuality=(()=>{const q=localStorage.getItem('kromka-graphics-quality')||'current';return ['current','high','maximum'].includes(q)?q:'current';})();
  setStatus('Загрузка 3D-движка…');
  const sources=[
   '/vendor/three.module.js',
@@ -446,7 +449,6 @@ const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccbc8);scene.fog=new THREE.FogExp2(0x9ccbc8,.009);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
 const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const isLowEnd=isMobile||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
-const graphicsQuality=(()=>{const q=localStorage.getItem('kromka-graphics-quality')||'current';return ['current','high','maximum'].includes(q)?q:'current';})();
 const isHighGraphics=graphicsQuality==='high'||graphicsQuality==='maximum',isMaxGraphics=graphicsQuality==='maximum',highDetail=!isLowEnd||isHighGraphics;
 const renderScale=()=>isMaxGraphics?Math.min(devicePixelRatio||1,isMobile?1.4:2):isHighGraphics?Math.min(devicePixelRatio||1,isMobile?1.15:1.5):Math.min(devicePixelRatio,isMobile?(navigator.deviceMemory&&navigator.deviceMemory<=2?.42:.50):isLowEnd?.72:1.1);
 const renderer=new THREE.WebGLRenderer({antialias:isMaxGraphics?true:!isLowEnd,powerPreference:isMaxGraphics?'high-performance':'low-power',stencil:false,depth:true});renderer.setPixelRatio(renderScale());renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=isHighGraphics||!isLowEnd;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=highDetail?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=highDetail?1.22:1;renderer.useLegacyLights=false;renderer.info.autoReset=true;const maxAnisotropy=renderer.capabilities.getMaxAnisotropy();$('game').appendChild(renderer.domElement);

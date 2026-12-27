@@ -3160,7 +3160,7 @@ function applyPbrToScene(enable){
    const upgrade=m=>{
     if(!m?.isMeshStandardMaterial)return m;
     if(materialCache.has(m.uuid))return materialCache.get(m.uuid);
-    let p=m.isMeshPhysicalMaterial?m.clone():new THREE.MeshPhysicalMaterial().copy(m);
+    let p;if(m.isMeshPhysicalMaterial){p=m.clone();}else{p=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(p,m);}
     const c=m.color,label=(m.name||'').toLowerCase();const isSkin=label.includes('skin')||(!label&&!!(c&&c.r>.35&&c.r>c.g*1.12&&c.g>c.b*1.02&&c.b>.18));
     const isLeaf=label.includes('leaf')||(!label&&!!(c&&c.g>c.r*1.12&&c.g>c.b*1.08));const isFur=label.includes('deer-fur')||(!label&&!!(c&&c.r>c.g*1.23&&c.r>c.b*1.30&&c.g>.12));const isFabric=label.includes('cloth')||label.includes('trousers');
     const isMonster=label.includes('stalker-fur')||label.includes('fog-monster-hide');const tex=buildRealismTextures();if(isSkin){p.map=tex.skin.map;p.bumpMap=tex.skin.bump;p.bumpScale=.022;p.color.set(0xffffff);}else if(isLeaf){p.map=tex.foliage.map;p.bumpMap=tex.foliage.bump;p.bumpScale=.028;p.color.set(0xffffff);}else if(isFur){p.map=tex.fur.map;p.bumpMap=tex.fur.bump;p.bumpScale=.045;p.color.set(0xffffff);}else if(isMonster){p.map=tex.monster.map;p.bumpMap=tex.monster.bump;p.bumpScale=.035;p.color.set(0xffffff);}else if(isFabric){p.map=tex.fabric.map;p.bumpMap=tex.fabric.bump;p.bumpScale=.018;}

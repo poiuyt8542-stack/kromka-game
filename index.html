@@ -505,32 +505,200 @@ function heightAt(x,z){
 }
 const terrainSegments=isMaxGraphics?(isMobile?72:160):isHighGraphics?(isMobile?48:120):(isMobile?32:isLowEnd?46:96);const geo=new THREE.PlaneGeometry(176,176,terrainSegments,terrainSegments);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}
 // Carve a real opening at the cave mouth into the terrain mesh (not a painted decal).
-const CAVE_ENTRANCE={x:-28,z:-24,r:3.35};
-if(geo.index){const source=geo.index.array,kept=[];for(let i=0;i<source.length;i+=3){const ax=pos.getX(source[i]),az=pos.getZ(source[i]),bx=pos.getX(source[i+1]),bz=pos.getZ(source[i+1]),cx=pos.getX(source[i+2]),cz=pos.getZ(source[i+2]);const mx=(ax+bx+cx)/3,mz=(az+bz+cz)/3;if(Math.hypot(mx-CAVE_ENTRANCE.x,mz-CAVE_ENTRANCE.z)>CAVE_ENTRANCE.r)kept.push(source[i],source[i+1],source[i+2]);}geo.setIndex(kept);}
+const CAVE_ENTRANCE={x:-28,z:-24,r:3.35,id:'main'};
+// A second, clearly marked surface exit makes the maze traversable in both directions.
+const CAVE_BACK_EXIT={x:-47,z:-54,r:3.15,id:'back'};
+const CAVE_PORTALS=[CAVE_ENTRANCE,CAVE_BACK_EXIT];
+// Carve actual holes in the island surface at both cave portals; do not leave a thin
+// terrain sheet above the entrance/exit that can visually cap the opening.
+if(geo.index){
+ const source=geo.index.array,kept=[];
+ for(let i=0;i<source.length;i+=3){
+  const ax=pos.getX(source[i]),az=pos.getZ(source[i]),bx=pos.getX(source[i+1]),bz=pos.getZ(source[i+1]),cx=pos.getX(source[i+2]),cz=pos.getZ(source[i+2]);
+  const mx=(ax+bx+cx)/3,mz=(az+bz+cz)/3;
+  const insidePortal=CAVE_PORTALS.some(p=>Math.hypot(mx-p.x,mz-p.z)<p.r+.62||Math.hypot(ax-p.x,az-p.z)<p.r||Math.hypot(bx-p.x,bz-p.z)<p.r||Math.hypot(cx-p.x,cz-p.z)<p.r);
+  if(!insidePortal)kept.push(source[i],source[i+1],source[i+2]);
+ }
+ geo.setIndex(kept);
+}
 geo.computeVertexNormals();const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x759b61,roughness:.96}));ground.receiveShadow=true;island.add(ground);
 
 const beachGeo=new THREE.RingGeometry(72,84,isMaxGraphics?192:isHighGraphics?144:isLowEnd?72:112);beachGeo.rotateX(-Math.PI/2);const beach=new THREE.Mesh(beachGeo,sand);beach.position.y=-.08;island.add(beach);
-// Walkable underground cave network. The surface is cut at the entrance; a sloped
-// tunnel and two chambers sit below terrain level and share the same walk-surface solver.
-const caveFloorPoints=[
- {x:CAVE_ENTRANCE.x,z:CAVE_ENTRANCE.z,y:heightAt(CAVE_ENTRANCE.x,CAVE_ENTRANCE.z)-.1},
- {x:-30,z:-28,y:-1.25},{x:-33,z:-32,y:-3.5},{x:-38,z:-35,y:-5.8},
- {x:-43,z:-39,y:-6.15},{x:-39,z:-44,y:-6.15},{x:-33,z:-45,y:-6.1}
+// Full underground cave maze: 7 chambers, branching passages, a loop and two surface exits.
+// All passages use the same walk-surface sampler and solid, opaque rock shells.
+const caveRoomDefs=[
+ {id:'hub',x:-41,z:-42,y:-6.80,rx:7.0,rz:6.3,wallH:3.0,roofH:3.45},
+ {id:'west',x:-53,z:-40,y:-7.05,rx:5.35,rz:5.0,wallH:2.85,roofH:3.15},
+ {id:'north',x:-47,z:-30,y:-6.48,rx:4.7,rz:4.45,wallH:2.7,roofH:2.95},
+ {id:'east',x:-27,z:-50,y:-7.02,rx:6.45,rz:5.85,wallH:3.0,roofH:3.35},
+ {id:'deep',x:-42,z:-59,y:-7.72,rx:6.0,rz:5.35,wallH:2.95,roofH:3.25},
+ {id:'westEnd',x:-62,z:-34,y:-7.08,rx:4.15,rz:3.95,wallH:2.55,roofH:2.9},
+ {id:'eastEnd',x:-16,z:-44,y:-6.86,rx:4.2,rz:4.1,wallH:2.55,roofH:2.9}
 ];
+const caveRoomById=Object.fromEntries(caveRoomDefs.map(r=>[r.id,r]));
+const caveMainPath=[
+ {x:CAVE_ENTRANCE.x,z:CAVE_ENTRANCE.z,y:heightAt(CAVE_ENTRANCE.x,CAVE_ENTRANCE.z)-.12},
+ {x:-29,z:-27,y:.62},{x:-31,z:-30,y:-1.35},{x:-34,z:-34,y:-3.45},
+ {x:-38,z:-38,y:-5.55},{x:-41,z:-42,y:-6.80}
+];
+const caveP=(x,z,y)=>({x,z,y});
+const cavePaths=[
+ {id:'main-descent',walkRadius:2.12,points:caveMainPath},
+ {id:'hub-west',walkRadius:2.10,points:[caveP(-41,-42,-6.80),caveP(-45,-43,-6.88),caveP(-49,-42,-6.98),caveP(-53,-40,-7.05)]},
+ {id:'hub-north',walkRadius:2.08,points:[caveP(-41,-42,-6.80),caveP(-43,-37,-6.68),caveP(-45,-33,-6.56),caveP(-47,-30,-6.48)]},
+ {id:'hub-east',walkRadius:2.12,points:[caveP(-41,-42,-6.80),caveP(-37,-45,-6.88),caveP(-32,-48,-6.96),caveP(-27,-50,-7.02)]},
+ {id:'east-deep',walkRadius:2.08,points:[caveP(-27,-50,-7.02),caveP(-29,-54,-7.18),caveP(-34,-57,-7.42),caveP(-38,-58,-7.60),caveP(-42,-59,-7.72)]},
+ {id:'west-deep-loop',walkRadius:2.08,points:[caveP(-53,-40,-7.05),caveP(-54,-45,-7.16),caveP(-51,-50,-7.38),caveP(-47,-55,-7.58),caveP(-42,-59,-7.72)]},
+ {id:'west-dead-end',walkRadius:2.02,points:[caveP(-53,-40,-7.05),caveP(-57,-38,-7.08),caveP(-60,-35,-7.08),caveP(-62,-34,-7.08)]},
+ {id:'east-dead-end',walkRadius:2.02,points:[caveP(-27,-50,-7.02),caveP(-23,-48,-6.96),caveP(-20,-46,-6.90),caveP(-16,-44,-6.86)]},
+ // A long switchback ascends to a second surface exit. It is a genuine walkable route,
+ // not a teleport trigger, so players can leave the underground maze without admin help.
+ {id:'back-exit-switchback',walkRadius:2.04,points:[caveP(-42,-59,-7.72),caveP(-45,-60,-7.12),caveP(-48,-60,-6.20),caveP(-50,-58,-4.85),caveP(-50,-55,-3.55),caveP(-48,-52,-2.12),caveP(-47,-54,heightAt(CAVE_BACK_EXIT.x,CAVE_BACK_EXIT.z)-.10)]}
+];
+// Compatibility alias: no other gameplay system should depend on a single straight cave.
+const caveFloorPoints=caveMainPath;
 function caveSample(x,z){
  let best=null,bestD=Infinity;
- for(let i=0;i<caveFloorPoints.length-1;i++){const a=caveFloorPoints[i],b=caveFloorPoints[i+1],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;const t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(l2||1)));const px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(x-px,z-pz);if(d<bestD){bestD=d;best={y:a.y+(b.y-a.y)*t,d,segment:i,t};}}
- const rooms=[{x:-43,z:-39,y:-6.15,r:5.0},{x:-34,z:-45,y:-6.1,r:4.2}];for(const room of rooms){const d=Math.hypot(x-room.x,z-room.z);if(d<room.r&&d<bestD){bestD=d;best={y:room.y,d,room:true};}}
- return best&&best.d<2.35?best:null;
+ for(const path of cavePaths){
+  const pts=path.points;
+  for(let i=0;i<pts.length-1;i++){
+   const a=pts[i],b=pts[i+1],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;
+   const t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(l2||1)));
+   const px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(x-px,z-pz);
+   if(d<=path.walkRadius&&d<bestD){bestD=d;best={y:a.y+(b.y-a.y)*t,d,segment:i,path:path.id,t};}
+  }
+ }
+ // Broad walkable chamber floors connect the branch mouths and offer room to turn around.
+ for(const room of caveRoomDefs){
+  const dx=x-room.x,dz=z-room.z;
+  const nx=dx/(room.rx-.48),nz=dz/(room.rz-.48),q=Math.sqrt(nx*nx+nz*nz);
+  if(q<=1.0){const d=q*Math.min(room.rx,room.rz);if(d<bestD+0.18){bestD=d;best={y:room.y,d,room:room.id,q};}}
+ }
+ return best;
 }
-const caveRock=new THREE.MeshStandardMaterial({color:0x343b3b,roughness:1,side:THREE.BackSide}),caveFloorMat=mat(0x4d5149),caveCrystalMat=new THREE.MeshStandardMaterial({color:0x65b5b0,emissive:0x236f71,emissiveIntensity:1.2,roughness:.4});
-const caveGroup=new THREE.Group();caveGroup.name='underground-cave-network';
-const caveCurve=new THREE.CatmullRomCurve3(caveFloorPoints.map(p=>new THREE.Vector3(p.x,p.y+1.85,p.z)),false,'centripetal');
-const caveTube=new THREE.Mesh(new THREE.TubeGeometry(caveCurve,isMaxGraphics?72:isHighGraphics?56:isLowEnd?24:42,2.25,isMaxGraphics?12:isHighGraphics?10:isLowEnd?6:8,false),caveRock);caveGroup.add(caveTube);
-for(let i=0;i<caveFloorPoints.length-1;i++){const a=caveFloorPoints[i],b=caveFloorPoints[i+1],mid=new THREE.Vector3((a.x+b.x)/2,(a.y+b.y)/2-.16,(a.z+b.z)/2),dir=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z),length=dir.length();const floorMesh=new THREE.Mesh(new THREE.BoxGeometry(3.55,.28,length+1.0),caveFloorMat);floorMesh.position.copy(mid);floorMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir.normalize());caveGroup.add(floorMesh);}
-for(const room of [{x:-43,z:-39,y:-6.15,r:5.1},{x:-34,z:-45,y:-6.1,r:4.25}]){const shell=new THREE.Mesh(new THREE.SphereGeometry(room.r,12,9),caveRock);shell.position.set(room.x,room.y+1.8,room.z);caveGroup.add(shell);const light=new THREE.PointLight(0x6ccac2,isLowEnd?1.3:2.1,10);light.position.set(room.x,room.y+1.05,room.z);caveGroup.add(light);for(let i=0;i<5;i++){const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.22+Math.random()*.24,0),caveCrystalMat);const a=i*2.4;crystal.position.set(room.x+Math.cos(a)*2.2,room.y+.45+Math.random()*1.3,room.z+Math.sin(a)*2.2);caveGroup.add(crystal);}}
-const mouthArch=new THREE.Mesh(new THREE.TorusGeometry(2.15,.34,7,16,Math.PI),bark);mouthArch.position.set(CAVE_ENTRANCE.x,heightAt(CAVE_ENTRANCE.x,CAVE_ENTRANCE.z)+1.15,CAVE_ENTRANCE.z);mouthArch.rotation.x=Math.PI/2;caveGroup.add(mouthArch);
-const mouthDark=new THREE.Mesh(new THREE.CircleGeometry(2.05,20),new THREE.MeshBasicMaterial({color:0x020707}));mouthDark.position.set(CAVE_ENTRANCE.x,heightAt(CAVE_ENTRANCE.x,CAVE_ENTRANCE.z)+.04,CAVE_ENTRANCE.z);mouthDark.rotation.x=-Math.PI/2;caveGroup.add(mouthDark);
+const caveRock=new THREE.MeshStandardMaterial({color:0x303638,roughness:.96,metalness:0,side:THREE.DoubleSide,depthWrite:true});
+const caveWallMat=new THREE.MeshStandardMaterial({color:0x454846,roughness:1,side:THREE.DoubleSide,depthWrite:true});
+const caveRibMat=new THREE.MeshStandardMaterial({color:0x51483b,roughness:.95,side:THREE.DoubleSide});
+const caveFloorMat=new THREE.MeshStandardMaterial({color:0x55564e,roughness:.98,side:THREE.DoubleSide,depthWrite:true});
+const caveCrystalMat=new THREE.MeshStandardMaterial({color:0x76c6be,emissive:0x286b70,emissiveIntensity:isMaxGraphics?1.45:1.0,roughness:.32,metalness:.08});
+const caveOreMat=new THREE.MeshStandardMaterial({color:0x777d84,metalness:.28,roughness:.62,emissive:0x111820,emissiveIntensity:.2});
+const caveGroup=new THREE.Group();caveGroup.name='underground-cave-maze';
+const caveWorldUp=new THREE.Vector3(0,1,0),caveAxisZ=new THREE.Vector3(0,0,1);
+const caveRadial=isMaxGraphics?(isMobile?10:14):isHighGraphics?10:(isLowEnd?6:8);
+const caveRng=(n)=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
+
+// Passage shells are continuous opaque tubes. This prevents the outside terrain from
+// showing through gaps between scattered rock pieces while keeping the cave lightweight.
+for(let pi=0;pi<cavePaths.length;pi++){
+ const path=cavePaths[pi],pts=path.points;
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p.x,p.y+2.05,p.z)),false,'centripetal',.35);
+ const length=pts.reduce((sum,p,i)=>i?sum+Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y,p.z-pts[i-1].z):0,0);
+ const tubular=Math.max(isLowEnd?20:30,Math.min(isMaxGraphics?260:170,Math.ceil(length*(isLowEnd?2.1:3.8))));
+ const shell=new THREE.Mesh(new THREE.TubeGeometry(curve,tubular,2.82,caveRadial,false),caveRock);
+ shell.name='cave-rock-shell-'+path.id;shell.castShadow=highDetail;shell.receiveShadow=true;caveGroup.add(shell);
+ // Stone path floor: overlapping segments deliberately bridge every bend and junction.
+ for(let i=0;i<pts.length-1;i++){
+  const a=pts[i],b=pts[i+1],mid=new THREE.Vector3((a.x+b.x)/2,(a.y+b.y)/2-.16,(a.z+b.z)/2);
+  const dir=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z),len=dir.length();
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(4.88,.32,len+.78),caveFloorMat);
+  slab.position.copy(mid);slab.quaternion.setFromUnitVectors(caveAxisZ,dir.normalize());slab.receiveShadow=true;caveGroup.add(slab);
+ }
+ // Reinforcement arches make tunnels readable and break up long, smooth surfaces.
+ const archCount=Math.max(1,Math.floor(length/7.5));
+ for(let ai=1;ai<=archCount;ai++){
+  const u=ai/(archCount+1),p=curve.getPointAt(u),tangent=curve.getTangentAt(u).normalize();
+  const arch=new THREE.Mesh(new THREE.TorusGeometry(2.48,.105,6,isLowEnd?10:16),caveRibMat);
+  arch.position.copy(p);arch.quaternion.setFromUnitVectors(caveAxisZ,tangent);arch.castShadow=false;caveGroup.add(arch);
+ }
+}
+
+// Each chamber has an elliptical floor, segmented walls with real portal openings,
+// and an opaque domed ceiling. Unlike a translucent overlay, the roof occludes terrain.
+function caveRoomPortalAngles(room){
+ const angles=[];
+ for(const path of cavePaths){
+  const p=path.points;
+  if(Math.hypot(p[0].x-room.x,p[0].z-room.z)<.35){const n=p[1];angles.push(Math.atan2(n.z-room.z,n.x-room.x));}
+  const e=p[p.length-1],prev=p[p.length-2];
+  if(Math.hypot(e.x-room.x,e.z-room.z)<.35)angles.push(Math.atan2(prev.z-room.z,prev.x-room.x));
+ }
+ return angles;
+}
+function angleGap(a,b){let d=(a-b+Math.PI)%(Math.PI*2);if(d<0)d+=Math.PI*2;return Math.abs(d-Math.PI);}
+for(const room of caveRoomDefs){
+ const portalAngles=caveRoomPortalAngles(room);
+ const wallPositions=[],wallIndices=[];const segments=isLowEnd?28:44;
+ for(let i=0;i<segments;i++){
+  const a0=i/segments*Math.PI*2,a1=(i+1)/segments*Math.PI*2,mid=(a0+a1)/2;
+  if(portalAngles.some(a=>angleGap(mid,a)<.50))continue;
+  const k=wallPositions.length/3;
+  wallPositions.push(
+   room.x+Math.cos(a0)*room.rx,room.y,room.z+Math.sin(a0)*room.rz,
+   room.x+Math.cos(a1)*room.rx,room.y,room.z+Math.sin(a1)*room.rz,
+   room.x+Math.cos(a1)*room.rx,room.y+room.wallH,room.z+Math.sin(a1)*room.rz,
+   room.x+Math.cos(a0)*room.rx,room.y+room.wallH,room.z+Math.sin(a0)*room.rz
+  );
+  wallIndices.push(k,k+1,k+2,k,k+2,k+3);
+ }
+ const wallGeo=new THREE.BufferGeometry();wallGeo.setAttribute('position',new THREE.Float32BufferAttribute(wallPositions,3));wallGeo.setIndex(wallIndices);wallGeo.computeVertexNormals();
+ const walls=new THREE.Mesh(wallGeo,caveWallMat);walls.name='cave-room-walls-'+room.id;walls.receiveShadow=true;caveGroup.add(walls);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(1,segments),caveFloorMat);floor.rotation.x=-Math.PI/2;floor.position.set(room.x,room.y+.015,room.z);floor.scale.set(room.rx-.35,room.rz-.35,1);floor.receiveShadow=true;caveGroup.add(floor);
+ const roof=new THREE.Mesh(new THREE.SphereGeometry(1,segments,isLowEnd?10:16,0,Math.PI*2,0,Math.PI/2),caveRock);
+ roof.position.set(room.x,room.y+room.wallH,room.z);roof.scale.set(room.rx,room.roofH,room.rz);roof.name='opaque-cave-ceiling-'+room.id;roof.receiveShadow=true;caveGroup.add(roof);
+ // Small, readable landmarks: crystal clusters placed outside portal lanes.
+ for(let i=0;i<8;i++){
+  const a=(i/8)*Math.PI*2+.19,portalBlocked=portalAngles.some(p=>angleGap(a,p)<.68);
+  if(portalBlocked)continue;
+  const rx=room.rx*.78,rz=room.rz*.78;
+  const h=.55+caveRng(i+room.x*3+room.z)*.95;
+  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.28+caveRng(i+83+room.x)*.17,0),caveCrystalMat);
+  crystal.position.set(room.x+Math.cos(a)*rx,room.y+h*.42,room.z+Math.sin(a)*rz);
+  crystal.scale.set(.72,h, .72);crystal.rotation.y=a;crystal.castShadow=highDetail;caveGroup.add(crystal);
+ }
+ // Low, non-blocking light source in each room. Use fewer lights on mobile/low-end devices.
+ const roomIndex=caveRoomDefs.indexOf(room);
+ if(!isLowEnd||roomIndex%2===0){
+  const light=new THREE.PointLight(roomIndex%2?0x9aaecb:0x72c4bd,isLowEnd?1.0:isMaxGraphics?2.25:1.65,isLowEnd?10:15,2);
+  light.position.set(room.x,room.y+2.15,room.z);caveGroup.add(light);
+ }
+}
+
+// A few ore seams and stalagmites are instanced so the expanded maze does not flood
+// the draw-call count on phones. All are placed near the wall, outside the walking lane.
+const caveStalagGeo=new THREE.ConeGeometry(.34,1.0,6);
+const caveStalagMat=new THREE.MeshStandardMaterial({color:0x51524c,roughness:1,side:THREE.DoubleSide});
+const caveStalag=new THREE.InstancedMesh(caveStalagGeo,caveStalagMat,isLowEnd?18:42);
+const caveCrystalInstances=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.28,0),caveCrystalMat,isLowEnd?18:36);
+const caveOreInstances=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.34,0),caveOreMat,isLowEnd?10:22);
+const caveDummy=new THREE.Object3D();let stalagCount=0,crystalCount=0,oreCount=0;
+for(let ri=0;ri<caveRoomDefs.length;ri++){
+ const room=caveRoomDefs[ri],portals=caveRoomPortalAngles(room);
+ const count=isLowEnd?2:5;
+ for(let j=0;j<count;j++){
+  const a=(j/count)*Math.PI*2+ri*.41;
+  if(portals.some(p=>angleGap(a,p)<.72))continue;
+  const x=room.x+Math.cos(a)*room.rx*.83,z=room.z+Math.sin(a)*room.rz*.83;
+  const h=.7+caveRng(ri*31+j)*1.7;
+  if(stalagCount<caveStalag.count){caveDummy.position.set(x,room.y+h*.5,z);caveDummy.scale.set(.65,h,.65);caveDummy.rotation.set(0,a,0);caveDummy.updateMatrix();caveStalag.setMatrixAt(stalagCount++,caveDummy.matrix);}
+  if(crystalCount<caveCrystalInstances.count){caveDummy.position.set(x*.99,room.y+.35+caveRng(ri*17+j)*.35,z*.99);caveDummy.scale.set(.8,1.3+caveRng(j+ri*9),.8);caveDummy.rotation.set(.1,a,.2);caveDummy.updateMatrix();caveCrystalInstances.setMatrixAt(crystalCount++,caveDummy.matrix);}
+  if(oreCount<caveOreInstances.count&&j%2===0){caveDummy.position.set(x*.99,room.y+.55,z*.99);caveDummy.scale.set(.7,.45,.7);caveDummy.rotation.set(a*.2,a,0);caveDummy.updateMatrix();caveOreInstances.setMatrixAt(oreCount++,caveDummy.matrix);}
+ }
+}
+caveStalag.count=stalagCount;caveCrystalInstances.count=crystalCount;caveOreInstances.count=oreCount;
+caveStalag.instanceMatrix.needsUpdate=true;caveCrystalInstances.instanceMatrix.needsUpdate=true;caveOreInstances.instanceMatrix.needsUpdate=true;
+caveStalag.castShadow=highDetail;caveCrystalInstances.castShadow=false;caveOreInstances.castShadow=false;
+caveGroup.add(caveStalag,caveCrystalInstances,caveOreInstances);
+
+function addCavePortal(portal,isExit=false){
+ const groundY=heightAt(portal.x,portal.z);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(isExit?2.0:2.15,.34,7,18,Math.PI),bark);
+ arch.position.set(portal.x,groundY+1.12,portal.z);arch.rotation.x=Math.PI/2;arch.castShadow=true;caveGroup.add(arch);
+ const dark=new THREE.Mesh(new THREE.CircleGeometry(isExit?1.9:2.05,24),new THREE.MeshBasicMaterial({color:0x020505,side:THREE.DoubleSide,depthWrite:true}));
+ dark.position.set(portal.x,groundY+.025,portal.z);dark.rotation.x=-Math.PI/2;caveGroup.add(dark);
+ const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),new THREE.MeshStandardMaterial({color:isExit?0xe1b66b:0x68c7c0,emissive:isExit?0x76501b:0x185b59,emissiveIntensity:1.5}));
+ marker.position.set(portal.x,groundY+2.45,portal.z);caveGroup.add(marker);
+}
+addCavePortal(CAVE_ENTRANCE,false);addCavePortal(CAVE_BACK_EXIT,true);
 island.add(caveGroup);
 
 // scatter rocks and vegetation
@@ -1229,13 +1397,13 @@ function showDeathScreen(){
  craftOpen=false;document.exitPointerLock?.();$('deathOverlay').style.display='flex';setStats();
 }
 function completeRespawn(x=0,z=8,floorY=heightAt(0,8)){
- hp=MAX_HP;isDead=false;resting=false;player.userData.pose='stand';player.userData.towerRampId=null;player.position.set(x,floorY,z);jumpV=0;grounded=true;
+ hp=MAX_HP;isDead=false;resting=false;player.userData.pose='stand';player.userData.towerRampId=null;player.userData.inCave=false;player.userData.caveExitArmed=false;player.position.set(x,floorY,z);jumpV=0;grounded=true;
  for(const k of Object.keys(keys))keys[k]=false;resetAllTouchControls?.();$('deathOverlay').style.display='none';setStats();cameraUpdate();toast('Ты вернулся на остров');
 }
 function respawnPlayer(){if(!isDead)return;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'respawn'}));return;}completeRespawn();}
 
-function save(){const data={x:player.position.x,z:player.position.z,playerY:player.position.y,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasTorch,torchEquipped,activeHandItem,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
-function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;const sx=Number(d.x),sz=Number(d.z);if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>76)return false;player.position.set(sx,Number.isFinite(Number(d.playerY))?Number(d.playerY):getWalkSurfaceY(sx,sz,heightAt(sx,sz)),sz);Object.assign(inventory,d.inventory||{});const savedHp=Number(d.hp);hp=Number.isFinite(savedHp)?Math.max(0,Math.min(MAX_HP,savedHp)):MAX_HP;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;activeHandItem=['torch','spear','axe','knife'].includes(d.activeHandItem)?d.activeHandItem:(torchEquipped?'torch':'none');player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);applyHandItemVisual(player,activeHandItem);updateHeldItemButton();for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
+function save(){const data={x:player.position.x,z:player.position.z,playerY:player.position.y,inCave:!!player.userData.inCave,caveExitArmed:!!player.userData.caveExitArmed,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasTorch,torchEquipped,activeHandItem,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
+function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;const sx=Number(d.x),sz=Number(d.z);if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>76)return false;const savedY=Number.isFinite(Number(d.playerY))?Number(d.playerY):heightAt(sx,sz);player.position.set(sx,savedY,sz);player.userData.inCave=!!d.inCave||!!(caveSample(sx,sz)&&savedY<heightAt(sx,sz)-.9);player.userData.caveExitArmed=!!d.caveExitArmed||(player.userData.inCave&&savedY<heightAt(sx,sz)-1.2);Object.assign(inventory,d.inventory||{});const savedHp=Number(d.hp);hp=Number.isFinite(savedHp)?Math.max(0,Math.min(MAX_HP,savedHp)):MAX_HP;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;activeHandItem=['torch','spear','axe','knife'].includes(d.activeHandItem)?d.activeHandItem:(torchEquipped?'torch':'none');player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);applyHandItemVisual(player,activeHandItem);updateHeldItemButton();for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
 const shelterDoors=[];
 // The fixed expedition outpost has a real interactive hinged door too.
 shelterDoors.push({hinge:labDoor,x:HOUSE_X-.98*HOUSE_SCALE_X,z:HOUSE_Z+HOUSE_FRONT*HOUSE_SCALE_Z,open:false,group:lab});
@@ -1931,8 +2099,18 @@ function findSafeTowerSpawn(x,z){
 }
 function getWalkSurfaceY(x,z,referenceY=heightAt(x,z)){
  let floor=heightAt(x,z);
- if(player.userData.inCave){const cave=caveSample(x,z);if(cave)return cave.y;const entranceDistance=Math.hypot(x-CAVE_ENTRANCE.x,z-CAVE_ENTRANCE.z);if(entranceDistance<CAVE_ENTRANCE.r+1.4&&referenceY<heightAt(x,z)-.18)return referenceY;player.userData.inCave=false;}
- if(Math.hypot(x-CAVE_ENTRANCE.x,z-CAVE_ENTRANCE.z)<CAVE_ENTRANCE.r*.92&&referenceY<=heightAt(x,z)+.8){const cave=caveSample(x,z);if(cave){player.userData.inCave=true;return cave.y;}}
+ if(player.userData.inCave){
+  const cave=caveSample(x,z);
+  if(cave)return cave.y;
+  // Keep cave mode active at rock walls. move() rejects the invalid candidate and
+  // restores the previous valid cave position; falling back to terrain height here
+  // was the cause of the old wall-touch teleport to the surface.
+  const nearPortal=CAVE_PORTALS.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+1.25);
+  if(nearPortal&&referenceY<heightAt(x,z)+.65)return referenceY;
+  return referenceY;
+ }
+ const portal=CAVE_PORTALS.find(p=>Math.hypot(x-p.x,z-p.z)<p.r*.92);
+ if(portal&&referenceY<=heightAt(x,z)+.8){const cave=caveSample(x,z);if(cave){player.userData.inCave=true;return cave.y;}}
  // The ramp is selected only after the player has entered it from a landing.
  // X/Z overlap alone must never lift someone walking on the ground underneath it.
  for(const tw of watchTowers){
@@ -2087,7 +2265,30 @@ function move(dt){
   if(hz<HOUSE_STAIR_HIGH_Z-.55||hz>HOUSE_STAIR_LOW_Z+.60||Math.abs(hx-HOUSE_STAIR_X)>HOUSE_STAIR_HALF+.42)player.userData.onHouseStairs=false;
  }
  floor=getWalkSurfaceY(nx,nz,player.position.y);
- if(player.userData.inCave){const caveNext=caveSample(nx,nz);if(!caveNext){nx=oldX;nz=oldZ;floor=getWalkSurfaceY(oldX,oldZ,player.position.y);}else{floor=caveNext.y;if(Math.hypot(nx-CAVE_ENTRANCE.x,nz-CAVE_ENTRANCE.z)<1.15&&player.position.y>=heightAt(nx,nz)-.5)player.userData.inCave=false;}}
+ if(player.userData.inCave){
+  const caveNext=caveSample(nx,nz);
+  if(!caveNext){
+   // Sweep the attempted movement against the walkable cave corridor. Stop at the
+   // inner edge of the rock and preserve tangential movement along the wall.
+   // Never clear inCave or fall back to island height on a failed sample.
+   let lo=0,hi=1;
+   for(let i=0;i<12;i++){
+    const mid=(lo+hi)*.5;
+    if(caveSample(oldX+(nx-oldX)*mid,oldZ+(nz-oldZ)*mid))lo=mid;else hi=mid;
+   }
+   const safeT=Math.max(0,lo-.006);
+   nx=oldX+(nx-oldX)*safeT;nz=oldZ+(nz-oldZ)*safeT;
+   const oldCave=caveSample(oldX,oldZ),safeCave=caveSample(nx,nz);
+   floor=safeCave?safeCave.y:(oldCave?oldCave.y:player.position.y);
+  }else{
+   floor=caveNext.y;
+   // Only arm exits after the player has actually descended well below the surface;
+   // this prevents the entrance itself from immediately cancelling cave mode.
+   if(player.position.y<heightAt(nx,nz)-1.2)player.userData.caveExitArmed=true;
+   const exitPortal=CAVE_PORTALS.find(p=>Math.hypot(nx-p.x,nz-p.z)<1.22);
+   if(player.userData.caveExitArmed&&exitPortal&&player.position.y>=heightAt(nx,nz)-.72&&caveNext.y>=heightAt(nx,nz)-.82){player.userData.inCave=false;player.userData.caveExitArmed=false;}
+  }
+ }
  // Other player-built cabins use their actual floor footprint (not a wide trigger zone).
  for(const structure of structures){
   const sx=nx-structure.position.x,sz=nz-structure.position.z;

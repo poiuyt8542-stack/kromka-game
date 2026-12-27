@@ -1,0 +1,11 @@
+ASSET MANIFEST — KROMKA REALISTIC FOREST STAGE
+
+Mint CC0 1.0:
+- pine-tree.glb — 19,446 triangles; 1 mesh; 1 material; 3 embedded textures; 2.8 MB; 1.13 x 1.89 x 1.14 m.
+- oak-tree.glb — 18,644 triangles; 1 mesh; 1 material; 3 embedded textures; 3.5 MB; 1.87 x 1.43 x 1.87 m.
+- mossy-boulder.glb — 19,720 triangles; 1 mesh; 1 material; 3 embedded textures; 3.3 MB; 1.90 x 1.55 x 1.89 m.
+
+Poly Haven CC0:
+- Forest Ground 01: diffuse, normal (OpenGL), roughness JPEG PBR maps (4K source).
+
+The model binaries and texture maps are pulled lazily by the Railway server at runtime and are not embedded in this ZIP. The existing procedural environment remains the offline fallback.

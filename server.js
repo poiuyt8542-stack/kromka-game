@@ -1,9 +1,54 @@
 const http=require('http'),fs=require('fs'),path=require('path'),WebSocket=require('ws');
 const PORT=Number(process.env.PORT||3000),ROOT=__dirname;
 const MAX_HP=250,GATHER_RANGE=7.2;
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.wav':'audio/wav'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.wav':'audio/wav','.glb':'model/gltf-binary','.jpg':'image/jpeg'};
 const server=http.createServer((req,res)=>{
  const requestPath=(req.url||'/').split('?')[0];
+ // Serve Three.js examples modules locally so GLTFLoader works without another browser CDN.
+ if(requestPath.startsWith('/vendor/three/examples/jsm/')){
+  const vendorRoot=path.resolve(ROOT,'node_modules','three');
+  const relative=requestPath.slice('/vendor/three/'.length);
+  const addonFile=path.resolve(vendorRoot,relative);
+  if(!addonFile.startsWith(vendorRoot+path.sep)){res.writeHead(403);return res.end('Forbidden');}
+  if(!fs.existsSync(addonFile)||!fs.statSync(addonFile).isFile()){res.writeHead(404);return res.end('Three.js addon not found');}
+  res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'public, max-age=86400'});
+  return fs.createReadStream(addonFile).pipe(res);
+ }
+ // Fixed allow-list proxy for CC0 environment assets. Files are cached in memory after first request.
+ const externalAssetSources={
+  '/models/pine-tree.glb':'https://mint.gg/free-3d-models/download/pine-tree.glb',
+  '/models/oak-tree.glb':'https://mint.gg/free-3d-models/download/oak-tree.glb',
+  '/models/mossy-boulder.glb':'https://mint.gg/free-3d-models/download/mossy-boulder.glb',
+  '/textures/forest-ground-diff-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_diff_4k.jpg',
+  '/textures/forest-ground-normal-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_nor_gl_4k.jpg',
+  '/textures/forest-ground-rough-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_rough_4k.jpg'
+ };
+ if(externalAssetSources[requestPath]){
+  const key=requestPath,remoteUrl=externalAssetSources[key];
+  if(!server.__kromkaExternalAssetCache)server.__kromkaExternalAssetCache=new Map();
+  const cache=server.__kromkaExternalAssetCache;
+  (async()=>{
+   try{
+    let bytes=cache.get(key);
+    if(!bytes){
+     const upstream=await fetch(remoteUrl,{redirect:'follow',signal:AbortSignal.timeout(30000),headers:{'User-Agent':'Kromka-Game-Asset-Proxy/1.0'}});
+     if(!upstream.ok)throw new Error('upstream status '+upstream.status);
+     bytes=Buffer.from(await upstream.arrayBuffer());
+     if(bytes.length<16||bytes.length>20*1024*1024)throw new Error('unexpected asset size '+bytes.length);
+     if(key.endsWith('.glb')&&bytes.subarray(0,4).toString('ascii')!=='glTF')throw new Error('response is not a GLB file');
+     if(key.endsWith('.jpg')&&!(bytes[0]===0xff&&bytes[1]===0xd8))throw new Error('response is not a JPEG file');
+     cache.set(key,bytes);
+    }
+    const type=key.endsWith('.glb')?'model/gltf-binary':'image/jpeg';
+    res.writeHead(200,{'Content-Type':type,'Content-Length':bytes.length,'Cache-Control':'public, max-age=604800','Access-Control-Allow-Origin':'*'});
+    res.end(bytes);
+   }catch(error){
+    console.error('[Kromka assets] failed to fetch '+key+':',error.message);
+    if(!res.headersSent){res.writeHead(502,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end('Asset temporarily unavailable: '+key);}
+   }
+  })();
+  return;
+ }
  // Serve Three.js from the locally installed npm dependency. This avoids a
  // browser-side dependency on jsDelivr/unpkg being reachable by each player.
  if(requestPath==='/vendor/three.module.js'){

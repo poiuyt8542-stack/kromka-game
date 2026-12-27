@@ -36,21 +36,44 @@ function isSocketOpen(p){return !!(p&&p.ws&&p.ws.readyState===WebSocket.OPEN);}
 function connectedPlayers(){return [...world.players.values()].filter(isSocketOpen);}
 function connectedCount(){return connectedPlayers().length;}
 function pruneDisconnected(now=Date.now()){let changed=false;for(const [id,p] of world.players){if(!isSocketOpen(p)&&p.disconnectedAt&&now-p.disconnectedAt>30000){world.players.delete(id);changed=true;}}return changed;}
+const towerSpawnSites=[{x:-50,z:4},{x:14,z:-40},{x:54,z:16}];
+function terrainHeightAt(x,z){
+ const r=Math.hypot(x,z),base=Math.max(-.12,Math.min(3.0,(1-r/82)*3.2));
+ const hill=(cx,cz,amp,spread)=>amp*Math.exp(-((x-cx)**2+(z-cz)**2)/(2*spread*spread));
+ const plateau=(cx,cz,rise,radius,edge)=>{const d=Math.hypot(x-cx,z-cz),q=Math.max(0,Math.min(1,(radius+edge-d)/(2*edge)));return rise*q*q*(3-2*q);};
+ const escarpment=plateau(-48,5,5.2,10.5,1.65)+plateau(41,31,4.3,8.5,1.35)+plateau(4,53,3.2,7.5,1.25);
+ const brokenRidge=1.15*Math.sin(x*.39+z*.23)*Math.exp(-((x+6)**2+(z-40)**2)/420);
+ return base+Math.sin(x*.18)*.25+Math.cos(z*.16)*.21+hill(35,-34,3.8,12)+hill(-45,28,2.6,9)+hill(43,32,3.2,11)+hill(5,-52,2.2,8)+escarpment+brokenRidge;
+}
+function isTowerSpawnBlocked(x,z){
+ for(const t of towerSpawnSites){const dx=Math.abs(x-t.x),dz=z-t.z;
+  if(dx<3.15&&dz>.2&&dz<30.8)return true;
+  if(dx<2.85&&Math.abs(dz)<3.05)return true;
+ }
+ return false;
+}
+function isNearTowerStructure(x,z){return towerSpawnSites.some(t=>{const dx=Math.abs(x-t.x),dz=z-t.z;return dx<4.2&&dz>-.5&&dz<32;});}
 function chooseSpawn(x,z,floorY){
  const others=connectedPlayers();
- // A joining player must appear beside someone already in the shared world, not at
- // their own stale/local save coordinates on the opposite side of the island.
- // Copy the active host's floor height too, so players can meet inside the house
- // or on the same watchtower/upper floor instead of one appearing below the deck.
- let offsets=[[0,0],[1.9,0],[-1.9,0],[0,1.9],[0,-1.9],[1.9,1.9],[-1.9,1.9],[1.9,-1.9],[-1.9,-1.9],[2.8,0],[-2.8,0],[0,2.8],[0,-2.8]];
- if(others.length){
-  const anchor=others[0];x=anchor.x;z=anchor.y;
-  if(Number.isFinite(anchor.floorY))floorY=anchor.floorY;
-  const angle=Number(anchor.angle)||0,fx=-Math.sin(angle),fz=-Math.cos(angle),rx=Math.cos(angle),rz=-Math.sin(angle);
-  offsets=[[fx*1.9,fz*1.9],[-fx*1.9,-fz*1.9],[rx*1.9,rz*1.9],[-rx*1.9,-rz*1.9],[fx*2.8,fz*2.8],[-fx*2.8,-fz*2.8],[rx*2.8,rz*2.8],[-rx*2.8,-rz*2.8],[fx*1.9+rx*1.9,fz*1.9+rz*1.9],[fx*1.9-rx*1.9,fz*1.9-rz*1.9]];
+ if(others.length){x=others[0].x;z=others[0].y;}
+ const anchorGround=terrainHeightAt(x,z);
+ const preserveUpperFloor=others.length>0&&!isNearTowerStructure(x,z)&&Number.isFinite(others[0].floorY)&&others[0].floorY>anchorGround+1.15;
+ const candidates=[];
+ if(!others.length)candidates.push({x,z});
+ // Search outward in rings. This deliberately skips the volume under every tower
+ // staircase and its deck, even when the host or a saved location is there.
+ for(const r of [2.6,3.6,4.8,6.2,8.0,10.5,13.5,17])for(let i=0;i<24;i++){
+  const a=i*Math.PI*2/24;candidates.push({x:x+Math.cos(a)*r,z:z+Math.sin(a)*r});
  }
- for(const [dx,dz] of offsets){const sx=Math.max(-76,Math.min(76,x+dx)),sz=Math.max(-76,Math.min(76,z+dz));if(others.every(q=>Math.hypot(q.x-sx,q.y-sz)>=1.65))return{x:sx,z:sz,floorY};}
- return{x:x+3.2,z,floorY};
+ candidates.push({x:0,z:8},{x:4,z:8},{x:-4,z:8},{x:0,z:13},{x:0,z:3});
+ for(const q of candidates){
+  const sx=q.x,sz=q.z;
+  if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>74||isTowerSpawnBlocked(sx,sz)||blockedByBuild(sx,sz))continue;
+  if(others.some(v=>Math.hypot(v.x-sx,v.y-sz)<2.05))continue;
+  const floor=preserveUpperFloor&&Math.hypot(sx-x,sz-z)<8?others[0].floorY:terrainHeightAt(sx,sz);
+  return{x:sx,z:sz,floorY:floor};
+ }
+ return{x:0,z:8,floorY:terrainHeightAt(0,8)};
 }
 function inv(p){return {...p.inventory};}
 function gearData(p){return {armor:!!p.gear.armor,pack:!!p.gear.pack,helmet:!!p.gear.helmet,axe:!!p.hasAxe,knife:!!p.hasKnife,spear:!!p.hasSpear,torch:!!p.hasTorch,torchEquipped:!!p.torchEquipped,equipped:{...p.gear.equipped}};}
@@ -136,6 +159,12 @@ wss.on('connection',ws=>{
    broadcast();return;
   }
   if(!p||p.ws!==ws)return err(ws,'Сначала подключитесь к комнате');
+  if(m.type==='leave'){
+   const leaving=p;
+   if(leaving.ws===ws){world.players.delete(leaving.id);leaving.ws=null;leaving.disconnectedAt=Date.now();leaving.moving=false;leaving.running=false;leaving.resting=false;leaving.pose='stand';
+    console.log(`KROMKA: player left ${leaving.name} (${leaving.id}); online ${connectedCount()}/4`);broadcast();}
+   p=null;try{ws.close(1000,'player left');}catch(_){}return;
+  }
   p.lastSeenAt=Date.now();
   if(m.type==='move'){
    if(p.dead)return;

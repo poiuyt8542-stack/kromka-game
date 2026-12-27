@@ -1229,7 +1229,7 @@ function showDeathScreen(){
  craftOpen=false;document.exitPointerLock?.();$('deathOverlay').style.display='flex';setStats();
 }
 function completeRespawn(x=0,z=8,floorY=heightAt(0,8)){
- hp=MAX_HP;isDead=false;resting=false;player.userData.pose='stand';player.position.set(x,floorY,z);jumpV=0;grounded=true;
+ hp=MAX_HP;isDead=false;resting=false;player.userData.pose='stand';player.userData.towerRampId=null;player.position.set(x,floorY,z);jumpV=0;grounded=true;
  for(const k of Object.keys(keys))keys[k]=false;resetAllTouchControls?.();$('deathOverlay').style.display='none';setStats();cameraUpdate();toast('Ты вернулся на остров');
 }
 function respawnPlayer(){if(!isDead)return;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'respawn'}));return;}completeRespawn();}
@@ -1633,7 +1633,8 @@ function makeRemoteNameplate(name,dead=false){
  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false,depthTest:false}));
  sprite.scale.set(dead?2.5:2.0,dead?.64:.5,1);sprite.position.set(0,3.05,0);sprite.renderOrder=50;return sprite;
 }
-let reconnectTimer=null;let reconnectDelay=1200;let joiningSocket=null;
+let reconnectTimer=null;let reconnectDelay=1200;let joiningSocket=null;let pageIsLeaving=false;
+function leaveOnlineRoom(){if(pageIsLeaving)return;pageIsLeaving=true;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}const socket=ws;if(socket){if(socket.readyState===WebSocket.OPEN){try{socket.send(JSON.stringify({type:'leave'}));}catch(_){}try{socket.close(1000,'page closed');}catch(_){}}else if(socket.readyState===WebSocket.CONNECTING){try{socket.close(1000,'page closed before join');}catch(_){}}}}
 function getClientSessionId(){let id=sessionStorage.getItem('kromka-session-id');if(!id){id='km-'+Array.from(crypto.getRandomValues(new Uint8Array(12))).map(v=>v.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('kromka-session-id',id);}return id;}
 const clientSessionId=getClientSessionId();
 function updateOnlineBadge(count=1,connected=online){
@@ -1728,7 +1729,7 @@ function connect(){
  const url=(location.protocol==='https:'?'wss://':'ws://')+location.host;
  try{
   ws=new WebSocket(url);
-  ws.onopen=()=>{joiningSocket=ws;ws.send(JSON.stringify({type:'join',sessionId:clientSessionId,name:'Путник-'+clientSessionId.slice(-4).toUpperCase(),x:player.position.x,y:player.position.z,floorY:getWalkSurfaceY(player.position.x,player.position.z,player.position.y),hp}));};
+  ws.onopen=()=>{joiningSocket=ws;if(pageIsLeaving){try{ws.close(1000,'page already closed');}catch(_){}return;}ws.send(JSON.stringify({type:'join',sessionId:clientSessionId,name:'Путник-'+clientSessionId.slice(-4).toUpperCase(),x:player.position.x,y:player.position.z,floorY:getWalkSurfaceY(player.position.x,player.position.z,player.position.y),hp}));};
   ws.onmessage=e=>{
    const m=JSON.parse(e.data);
    if((m.type==='state'||m.type==='welcome')&&typeof ngSyncDrops==='function')ngSyncDrops(m.drops||[]);
@@ -1741,7 +1742,7 @@ function connect(){
    if(m.type==='pieceDestroyed'&&typeof ngSyncDrops==='function')ngSyncDrops(m.drops||[]);
    if(m.type==='moveRejected'){player.position.set(Number(m.x)||0,Number.isFinite(Number(m.floorY))?Number(m.floorY):heightAt(m.x,m.y),Number(m.y)||0);}
    if(m.type==='welcome'){
-    online=true;playerId=m.id;reconnectDelay=1200;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}serverWeather=m.weather||null;if(Number.isFinite(m.hp))hp=m.hp;const self=(m.players||[]).find(q=>q.id===playerId);if(self){player.position.set(Number(self.x)||0,Number.isFinite(Number(self.floorY))?Number(self.floorY):heightAt(Number(self.x)||0,Number(self.y)||0),Number(self.y)||0);player.rotation.y=Number(self.angle)||0;resting=!!self.resting;player.userData.pose=self.dead?'lie':(self.pose||'stand');}syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
+    online=true;playerId=m.id;reconnectDelay=1200;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}serverWeather=m.weather||null;if(Number.isFinite(m.hp))hp=m.hp;const self=(m.players||[]).find(q=>q.id===playerId);if(self){let sx=Number(self.x)||0,sz=Number(self.y)||0,sy=Number.isFinite(Number(self.floorY))?Number(self.floorY):heightAt(sx,sz);if(isTowerNoSpawnZone(sx,sz)&&Math.abs(sy-heightAt(sx,sz))<.9){const safe=findSafeTowerSpawn(sx,sz);sx=safe.x;sz=safe.z;sy=heightAt(sx,sz);player.userData.towerRampId=null;ws.send(JSON.stringify({type:'move',x:sx,y:sz,floorY:sy,angle:player.rotation.y,moving:false,running:false,hp}));toast('Стартовая точка перенесена из-под вышки');}player.position.set(sx,sy,sz);player.rotation.y=Number(self.angle)||0;resting=!!self.resting;player.userData.pose=self.dead?'lie':(self.pose||'stand');}syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
     for(const r of resources){island.remove(r);resourceMeshes.delete(r.userData.id);}
     resources.length=0;resourceMeshes.clear();
     for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);
@@ -1777,12 +1778,12 @@ function connect(){
    online=false;playerId=null;serverWeather=null;
    for(const [id,e] of remotePlayers){scene.remove(e.mesh);e.mesh.traverse(o=>{if(o.isSprite&&o.material){o.material.map?.dispose();o.material.dispose();}});remotePlayers.delete(id);}
    updateOnlineBadge(1,false);
-   if(playing&&!reconnectTimer){reconnectTimer=setTimeout(()=>{reconnectTimer=null;if(playing)connect();},reconnectDelay);reconnectDelay=Math.min(10000,reconnectDelay*1.7);}
+   if(playing&&!pageIsLeaving&&!reconnectTimer){reconnectTimer=setTimeout(()=>{reconnectTimer=null;if(playing&&!pageIsLeaving)connect();},reconnectDelay);reconnectDelay=Math.min(10000,reconnectDelay*1.7);}
   };
   thisSocket.onerror=()=>updateOnlineBadge(1,false);
  }catch{updateOnlineBadge(1,false);}
 }
-function start(){if(playing){if(gamePaused)resumeGame();return;}gamePaused=false;playing=true;$('menu').style.display='none';document.body.classList.add('gamePlaying');try{initHorrorAudio();}catch(e){console.warn('[Кромка] Аудио не запущено:',e);}cachedAimTarget=null;aimUpdateTimer=0;try{cameraUpdate();}catch(e){console.error('[Кромка] Ошибка камеры при старте:',e);}try{renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});}catch(_){}if(location.protocol!=='file:'){try{connect();}catch(e){console.error('[Кромка] Не удалось подключиться:',e);}}if(isMobile){try{const fs=document.documentElement.requestFullscreen?.();if(fs&&typeof fs.then==='function')fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}catch(_){}}try{renderer.render(scene,camera);}catch(e){console.error('[Кромка] Первый кадр не отрисован:',e);toast('Мир запущен, но возникла ошибка графики. Обнови страницу.');} }
+function start(){if(playing){if(gamePaused)resumeGame();return;}const startInsideTowerGround=isTowerNoSpawnZone(player.position.x,player.position.z)&&Math.abs(player.position.y-heightAt(player.position.x,player.position.z))<.9;const safeStart=startInsideTowerGround?findSafeTowerSpawn(player.position.x,player.position.z):{x:player.position.x,z:player.position.z};if(safeStart.x!==player.position.x||safeStart.z!==player.position.z){player.position.set(safeStart.x,heightAt(safeStart.x,safeStart.z),safeStart.z);player.userData.towerSurfaceId=null;player.userData.towerRampId=null;jumpV=0;grounded=true;toast('Стартовая точка перенесена на свободное место');}gamePaused=false;playing=true;$('menu').style.display='none';document.body.classList.add('gamePlaying');try{initHorrorAudio();}catch(e){console.warn('[Кромка] Аудио не запущено:',e);}cachedAimTarget=null;aimUpdateTimer=0;try{cameraUpdate();}catch(e){console.error('[Кромка] Ошибка камеры при старте:',e);}try{renderer.domElement.tabIndex=0;renderer.domElement.focus({preventScroll:true});}catch(_){}if(location.protocol!=='file:'){try{connect();}catch(e){console.error('[Кромка] Не удалось подключиться:',e);}}if(isMobile){try{const fs=document.documentElement.requestFullscreen?.();if(fs&&typeof fs.then==='function')fs.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});}catch(_){}}try{renderer.render(scene,camera);}catch(e){console.error('[Кромка] Первый кадр не отрисован:',e);toast('Мир запущен, но возникла ошибка графики. Обнови страницу.');} }
 function pauseGame(){if(!playing||gamePaused)return;gamePaused=true;for(const k of Object.keys(keys))keys[k]=false;touchMove.x=0;touchMove.y=0;footstepTimer=0;document.exitPointerLock?.();$('menu').style.display='flex';window.__KROMKA_MENU_PAUSE_MODE?.(true);window.__KROMKA_MENU_SHOW_PAGE?.('home');}
 function resumeGame(){if(!playing||!gamePaused)return;gamePaused=false;$('menu').style.display='none';window.__KROMKA_MENU_PAUSE_MODE?.(false);try{renderer.domElement.focus({preventScroll:true});}catch(_){} }
 window.__KROMKA_IS_PAUSED=()=>gamePaused;window.__KROMKA_RESUME=resumeGame;window.__KROMKA_SAVE_FOR_RELOAD=()=>{if(playing)save();};
@@ -1882,7 +1883,8 @@ if(hasNativeTouch){
  lookArea?.addEventListener('lostpointercapture',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
 }
 addEventListener('blur',resetAllTouchControls);
-addEventListener('pagehide',resetAllTouchControls);
+addEventListener('pagehide',()=>{resetAllTouchControls();leaveOnlineRoom();});
+addEventListener('pageshow',()=>{if(pageIsLeaving){pageIsLeaving=false;if(playing&&(!ws||ws.readyState===WebSocket.CLOSED))connect();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetAllTouchControls();});
 $('touchUse')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing){if(selectedBuild&&!buildOpen)placeSelectedBuild();else performUseAction();}});
 $('touchAttack')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing&&!craftOpen&&!buildOpen){if(selectedBuild)placeSelectedBuild();else attack();}});
@@ -1897,15 +1899,47 @@ $('touchItem')?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopProp
 $('touchZoomIn')?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(playing)stepCameraZoom(-1);});
 $('touchZoomOut')?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(playing)stepCameraZoom(1);});
 $('touchSave')?.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)save();});
+// A watchtower ramp is a walkable surface only when the player is already at
+// approximately that height. This prevents the ground-floor space UNDER the ramp
+// from being mistaken for the staircase and snapping the player upward.
+function getTowerRampSurface(tw,x,z){
+ const dx=x-tw.x,dz=z-tw.z,low=tw.lowZ??27,high=tw.highZ??1.95,half=tw.stairWalkHalf??1.06;
+ if(dz<high-.32||dz>low+.32||Math.abs(dx)>half+.22)return null;
+ const q=Math.max(0,Math.min(1,(low-dz)/(low-high)));
+ const bottom=tw.stairBaseY??heightAt(tw.x,tw.z+low);
+ const top=tw.baseY+(tw.deckSurfaceY??(tw.deckY+.16));
+ return {y:bottom+q*(top-bottom),groundY:heightAt(x,z),q,dx,dz};
+}
+function isTowerNoSpawnZone(x,z){
+ for(const tw of watchTowers){
+  const dx=Math.abs(x-tw.x),dz=z-tw.z;
+  // Never spawn inside the stair run, its lower landing, or the tower deck.
+  // This is only a spawn exclusion: walking under the stairs remains legal.
+  if(dx<3.15&&dz>.2&&dz<30.8)return true;
+  if(dx<2.85&&Math.abs(dz)<3.05)return true;
+ }
+ return false;
+}
+function findSafeTowerSpawn(x,z){
+ if(!isTowerNoSpawnZone(x,z))return {x,z};
+ const candidates=[];
+ for(const r of [3.6,4.8,6.2,8.0,10.5,13.5])for(let i=0;i<24;i++){
+  const a=i*Math.PI*2/24;candidates.push({x:x+Math.cos(a)*r,z:z+Math.sin(a)*r});
+ }
+ candidates.push({x:0,z:8},{x:4,z:8},{x:-4,z:8},{x:0,z:13},{x:0,z:3});
+ return candidates.find(q=>Math.hypot(q.x,q.z)<74&&!isTowerNoSpawnZone(q.x,q.z))||{x:0,z:8};
+}
 function getWalkSurfaceY(x,z,referenceY=heightAt(x,z)){
  let floor=heightAt(x,z);
  if(player.userData.inCave){const cave=caveSample(x,z);if(cave)return cave.y;const entranceDistance=Math.hypot(x-CAVE_ENTRANCE.x,z-CAVE_ENTRANCE.z);if(entranceDistance<CAVE_ENTRANCE.r+1.4&&referenceY<heightAt(x,z)-.18)return referenceY;player.userData.inCave=false;}
  if(Math.hypot(x-CAVE_ENTRANCE.x,z-CAVE_ENTRANCE.z)<CAVE_ENTRANCE.r*.92&&referenceY<=heightAt(x,z)+.8){const cave=caveSample(x,z);if(cave){player.userData.inCave=true;return cave.y;}}
- // Watchtower stairs and decks: remote avatars and local movement share this exact surface.
+ // The ramp is selected only after the player has entered it from a landing.
+ // X/Z overlap alone must never lift someone walking on the ground underneath it.
  for(const tw of watchTowers){
-  const tx=x-tw.x,tz=z-tw.z,low=tw.lowZ??27,high=tw.highZ??1.95,half=tw.stairWalkHalf??1.06;
-  if(tz>=high-.32&&tz<=low+.32&&Math.abs(tx)<=half){const q=Math.max(0,Math.min(1,(low-tz)/(low-high)));const bottom=tw.stairBaseY??heightAt(tw.x,tw.z+low);return bottom+q*((tw.baseY+(tw.deckSurfaceY??(tw.deckY+.16)))-bottom);}
-  if(Math.abs(tx)<=1.82&&Math.abs(tz)<=1.82)return tw.baseY+(tw.deckSurfaceY??(tw.deckY+.16));
+  const ramp=getTowerRampSurface(tw,x,z);
+  if(ramp&&player.userData.towerRampId===tw.index)return ramp.y;
+  const tx=x-tw.x,tz=z-tw.z,deckY=tw.baseY+(tw.deckSurfaceY??(tw.deckY+.16));
+  if(Math.abs(tx)<=1.82&&Math.abs(tz)<=1.82&&Math.abs(referenceY-deckY)<=1.25)return deckY;
  }
  const hx=(x-HOUSE_X)/HOUSE_SCALE_X,hz=(z-HOUSE_Z)/HOUSE_SCALE_Z,lower=HOUSE_BASE_Y+HOUSE_FLOOR_1,upper=HOUSE_BASE_Y+HOUSE_FLOOR_2;
  // Covered entry steps, veranda and the continuous main floor.
@@ -1982,29 +2016,37 @@ function move(dt){
 
  const crossed=(a,b,line)=>(a<line&&b>=line)||(a>line&&b<=line);
  let floor=heightAt(nx,nz);
- // Watchtower stair rails and platform guardrails are real movement limits.
+ // Watchtower ramp state is entered only from its lower/upper landing.
+ // A player walking underneath the ramp has no towerRampId, so remains on terrain.
+ const oldY=player.position.y;
  for(const tw of watchTowers){
-  const tx=nx-tw.x,tz=nz-tw.z,oldTx=oldX-tw.x,oldTz=oldZ-tw.z;
+  const oldTx=oldX-tw.x,oldTz=oldZ-tw.z;
   const low=tw.lowZ??27,high=tw.highZ??1.95,walkHalf=tw.stairWalkHalf??1.06;
-  const inSpan=(q)=>q>=high-.38&&q<=low+.38;
-  // Once on the staircase, keep the capsule inside the side rails for the whole climb.
-  if(inSpan(oldTz)&&Math.abs(oldTx)<=walkHalf+.18&&inSpan(tz)){
-   if(Math.abs(tx)>walkHalf)nx=oldX;
+  const deckHalf=1.82,deckY=tw.baseY+(tw.deckSurfaceY??tw.deckY+.16);
+  const oldRamp=getTowerRampSurface(tw,oldX,oldZ),nextRamp=getTowerRampSurface(tw,nx,nz);
+  const oldDeck=Math.abs(oldTx)<=deckHalf&&Math.abs(oldTz)<=deckHalf&&Math.abs(oldY-deckY)<=1.25;
+  const nextInsideLane=!!nextRamp&&Math.abs(nx-tw.x)<=walkHalf+.06;
+  const enteredFromBottom=nextInsideLane&&oldTz>=low-.48&&oldTz<=low+2.5&&nz<oldZ;
+  const enteredFromTop=nextInsideLane&&oldDeck&&oldTz<=high+.75&&nz>oldZ;
+  if(player.userData.towerRampId!==tw.index&&(enteredFromBottom||enteredFromTop))player.userData.towerRampId=tw.index;
+  let onThisRamp=player.userData.towerRampId===tw.index;
+  // While on the stairs, side rails keep the player within the walkable width.
+  if(onThisRamp&&nz>=tw.z+high-.55&&nz<=tw.z+low+.55&&Math.abs(nx-tw.x)>walkHalf){nx=oldX;}
+  let refreshed=getTowerRampSurface(tw,nx,nz);
+  onThisRamp=player.userData.towerRampId===tw.index;
+  if(onThisRamp&&refreshed&&Math.abs(nx-tw.x)<=walkHalf+.06){floor=refreshed.y;}
+  // Leave ramp mode only after reaching a real landing beyond either end.
+  if(onThisRamp&&(nz<tw.z+high-.48||nz>tw.z+low+.62)){
+   player.userData.towerRampId=null;
+   onThisRamp=false;
   }
-  // Prevent entering the stair ramp from outside the guardrails at an arbitrary height.
-  if(inSpan(tz)&&Math.abs(tx)<=walkHalf&&Math.abs(oldTx)>walkHalf+.18&&inSpan(oldTz))nx=oldX;
-  const stairNow=inSpan(tz)&&Math.abs(nx-tw.x)<=walkHalf+.02;
-  if(stairNow){
-   const q=Math.max(0,Math.min(1,(low-tz)/(low-high))),bottom=tw.stairBaseY??heightAt(tw.x,tw.z+low);
-   floor=bottom+q*((tw.baseY+(tw.deckSurfaceY??tw.deckY+.16))-bottom);
-  }
-  // Deck edges: block all three closed sides; the centre of the front edge is the stair entrance.
-  const deckHalf=1.82,oldDeck=Math.abs(oldTx)<=deckHalf&&Math.abs(oldTz)<=deckHalf,newDeck=Math.abs(nx-tw.x)<=deckHalf&&Math.abs(nz-tw.z)<=deckHalf;
+  // Deck collision is height-gated. It cannot pull a ground-level player up.
+  const newDeck=Math.abs(nx-tw.x)<=deckHalf&&Math.abs(nz-tw.z)<=deckHalf&&Math.abs(oldY-deckY)<=1.25;
   if(oldDeck||newDeck){
    if(crossed(oldX,nx,tw.x-deckHalf)||crossed(oldX,nx,tw.x+deckHalf))nx=oldX;
    if(crossed(oldZ,nz,tw.z-deckHalf))nz=oldZ;
    if(crossed(oldZ,nz,tw.z+deckHalf)&&Math.abs(nx-tw.x)>1.18)nz=oldZ;
-   if(Math.abs(nx-tw.x)<=deckHalf&&Math.abs(nz-tw.z)<=deckHalf)floor=tw.baseY+(tw.deckSurfaceY??tw.deckY+.16);
+   if(Math.abs(nx-tw.x)<=deckHalf&&Math.abs(nz-tw.z)<=deckHalf&&Math.abs(oldY-deckY)<=1.25)floor=deckY;
   }
  }
  // Main lodge: solid swept collision planes cover timber wall sections AND glass windows.

@@ -30,7 +30,10 @@ const server=http.createServer((req,res)=>{
   '/textures/wood-planks-rough-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_planks/wood_planks_rough_2k.jpg',
   '/textures/stone-wall-diff-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_diff_2k.jpg',
   '/textures/stone-wall-normal-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_nor_gl_2k.jpg',
-  '/textures/stone-wall-rough-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_rough_2k.jpg'
+  '/textures/stone-wall-rough-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_rough_2k.jpg',
+  '/textures/wood-floor-diff-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_floor/wood_floor_diff_2k.jpg',
+  '/textures/wood-floor-normal-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_floor/wood_floor_nor_gl_2k.jpg',
+  '/textures/wood-floor-rough-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_floor/wood_floor_rough_2k.jpg'
  };
  if(externalAssetSources[requestPath]){
   const key=requestPath,remoteUrl=externalAssetSources[key];

@@ -167,7 +167,7 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
 <body>
 <div id="game"></div>
 <div id="mobileRotate"><div class="rotateCard"><span>↻</span>Поверни телефон горизонтально<br><small style="display:block;margin-top:12px;color:#a9c2b6;font-weight:400">Так обзор и управление будут удобнее</small></div></div>
-<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.3 PERFORMANCE EDITION</small><small id="forestStatus" title="Статус загрузки 3D-моделей деревьев">ДЕРЕВЬЯ · ЗАГРУЗКА PBR-МОДЕЛЕЙ</small></div>
+<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.3 PERFORMANCE EDITION</small><small id="forestStatus" title="Статус загрузки 3D-моделей деревьев">ДЕРЕВЬЯ · ЗАГРУЗКА PBR-МОДЕЛЕЙ</small><small id="worldStatus" title="Состояние PBR-материалов земли, дома и камней">МИР · PBR-МАТЕРИАЛЫ ЗАГРУЖАЮТСЯ</small><small id="creatureStatus" title="Состояние моделей животных и существ">СУЩЕСТВА · ЗАГРУЗКА МОДЕЛЕЙ</small></div>
 <div id="stats" class="panel">
  <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ · 250</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
  <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
@@ -553,7 +553,51 @@ if(geo.index){
  }
  geo.setIndex(kept);
 }
-geo.computeVertexNormals();const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x759b61,roughness:.96}));ground.receiveShadow=true;island.add(ground);
+geo.computeVertexNormals();
+const terrainColorArray=new Float32Array(pos.count*3);
+for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i),z=pos.getZ(i),y=pos.getY(i);
+ const broad=Math.sin(x*.115+Math.cos(z*.09))*Math.cos(z*.13-x*.045);
+ const fine=Math.sin(x*.73+z*.41)*Math.cos(z*.67-x*.28);
+ const damp=Math.max(0,Math.min(1,(broad*.5+.5)*.72+(fine*.5+.5)*.28));
+ const slope=Math.min(1,Math.hypot(pos.getX(i)-pos.getX(Math.max(0,i-1)),pos.getZ(i)-pos.getZ(Math.max(0,i-1)))*.22);
+ terrainColorArray[i*3]=.67+damp*.17-slope*.12;
+ terrainColorArray[i*3+1]=.72+damp*.22-slope*.14;
+ terrainColorArray[i*3+2]=.57+damp*.12-slope*.08;
+}
+geo.setAttribute('color',new THREE.BufferAttribute(terrainColorArray,3));
+const groundMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.98,vertexColors:true});
+const ground=new THREE.Mesh(geo,groundMaterial);ground.receiveShadow=true;island.add(ground);
+async function loadTerrainPBR(){
+ const loader=new THREE.TextureLoader();
+ const load=url=>new Promise((resolve,reject)=>loader.load(url,resolve,undefined,reject));
+ try{
+  const [diffuse,normal,roughness]=await Promise.all([
+   load('/textures/forest-ground-diff-4k.jpg'),
+   load('/textures/forest-ground-normal-4k.jpg'),
+   load('/textures/forest-ground-rough-4k.jpg')
+  ]);
+  for(const texture of [diffuse,normal,roughness]){
+   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+   texture.repeat.set(isMaxGraphics?27:19,isMaxGraphics?27:19);
+   texture.anisotropy=Math.min(8,maxAnisotropy||1);
+   texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;
+  }
+  diffuse.colorSpace=THREE.SRGBColorSpace;
+  normal.colorSpace=THREE.NoColorSpace;roughness.colorSpace=THREE.NoColorSpace;
+  groundMaterial.map=diffuse;groundMaterial.normalMap=normal;groundMaterial.roughnessMap=roughness;
+  groundMaterial.normalScale.set(isMaxGraphics?.92:.68,isMaxGraphics?.92:.68);
+  groundMaterial.needsUpdate=true;
+  window.__KROMKA_TERRAIN_STATUS='pbr-ground-loaded';
+  const badge=document.getElementById('worldStatus');if(badge)badge.textContent='МИР · PBR ЗЕМЛЯ ЗАГРУЖЕНА';
+  console.info('[Кромка] PBR ground maps loaded');
+ }catch(error){
+  window.__KROMKA_TERRAIN_STATUS='procedural-ground-fallback';
+  const badge=document.getElementById('worldStatus');if(badge)badge.textContent='МИР · РЕЗЕРВНЫЕ МАТЕРИАЛЫ';
+  console.warn('[Кромка] PBR ground maps unavailable; vertex-coloured ground remains active.',error);
+ }
+}
+loadTerrainPBR();
 
 const beachGeo=new THREE.RingGeometry(72,84,isMaxGraphics?192:isHighGraphics?144:isLowEnd?72:112);beachGeo.rotateX(-Math.PI/2);const beach=new THREE.Mesh(beachGeo,sand);beach.position.y=-.08;island.add(beach);
 // Full underground cave maze: 7 chambers, branching passages, a loop and two surface exits.
@@ -921,14 +965,14 @@ function buildStaticTreeInstances(records=staticTreeRecords){
  return group;
 }
 
-for(let i=0;i<(isMaxGraphics?(isMobile?64:170):isHighGraphics?(isMobile?48:130):(isMobile?36:(isLowEnd?68:100)));i++){const a=rand()*Math.PI*2,r=9+rand()*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
+for(let i=0;i<(isMaxGraphics?(isMobile?52:135):isHighGraphics?(isMobile?40:104):(isMobile?30:(isLowEnd?54:80)));i++){const a=rand()*Math.PI*2,r=9+rand()*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31 && Math.hypot(x,z)>5)tree(x,z,.7+rand()*.65);}
 // Dense outer forest belt around most of the island perimeter.
 {
- const count=isMaxGraphics?(isMobile?78:330):isHighGraphics?(isMobile?56:245):(isMobile?38:(isLowEnd?84:190)),placed=[];
+ const count=isMaxGraphics?(isMobile?60:260):isHighGraphics?(isMobile?44:196):(isMobile?30:(isLowEnd?68:150)),placed=[];
  for(let attempt=0;attempt<count*9&&placed.length<count;attempt++){
   const a=rand()*Math.PI*2,r=43+rand()*30,x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(Math.hypot(x-15,z-18)<16||inTowerAccessCorridor(x,z,1.2))continue;
-  if(placed.some(p=>Math.hypot(p.x-x,p.z-z)<3.8))continue;
+  if(placed.some(p=>Math.hypot(p.x-x,p.z-z)<4.1))continue;
   placed.push({x,z});tree(x,z,.78+rand()*.86);
  }
 }
@@ -958,13 +1002,24 @@ async function loadRealForestModels(){
    if(!Number.isFinite(dimensions.y)||dimensions.y<.1)throw new Error(label+' model has invalid dimensions');
    // Normalize the imported asset to a centered X/Z origin with its feet at Y=0.
    geometry.translate(-(bounds.min.x+bounds.max.x)*.5,-bounds.min.y,-(bounds.min.z+bounds.max.z)*.5);
+   // Pull the first major branches above head height, then stretch the crown upward.
+   // This leaves an open walkable trunk zone rather than branches brushing the player.
+   const clearanceFraction=label==='Pine'?.34:.32;
+   const stretch=1.45,clearanceLocal=dimensions.y*clearanceFraction;
+   const attribute=geometry.attributes.position;
+   for(let vertex=0;vertex<attribute.count;vertex++){
+    const y=attribute.getY(vertex);
+    if(y>clearanceLocal)attribute.setY(vertex,clearanceLocal+(y-clearanceLocal)*stretch);
+   }
+   attribute.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();
+   const transformedHeight=geometry.boundingBox.max.y-geometry.boundingBox.min.y;
    geometry.computeBoundingSphere();
-   return {geometry,material:source.material,height:dimensions.y,triangles:geometry.index?geometry.index.count/3:geometry.attributes.position.count/3};
+   return {geometry,material:source.material,height:transformedHeight,clearance:clearanceLocal,triangles:geometry.index?geometry.index.count/3:geometry.attributes.position.count/3};
   }
   const pine=prepareModel(pineAsset,'Pine'),oak=prepareModel(oakAsset,'Oak');
   const dummy=new THREE.Object3D(),group=new THREE.Group();
   group.name='real-forest-glb-instanced-v1';
-  function makeSpeciesBatch(species,model,targetHeight){
+  function makeSpeciesBatch(species,model,horizontalScale){
    const entries=staticTreeRecords.filter(record=>record.species===species);
    if(!entries.length)return;
    const batch=new THREE.InstancedMesh(model.geometry,model.material,entries.length);
@@ -977,7 +1032,9 @@ async function loadRealForestModels(){
     const scaleVariation=.91+seed*.18;
     dummy.position.set(record.x,record.baseY,record.z);
     dummy.rotation.set(0,seed*Math.PI*2,0);
-    dummy.scale.setScalar(targetHeight*record.scale*scaleVariation/model.height);
+    const verticalScale=(2.38*record.scale*scaleVariation)/model.clearance;
+    const horizontal=horizontalScale*record.scale*scaleVariation;
+    dummy.scale.set(horizontal,verticalScale,horizontal);
     dummy.updateMatrix();
     batch.setMatrixAt(i,dummy.matrix);
   }
@@ -988,8 +1045,8 @@ async function loadRealForestModels(){
   batch.computeBoundingSphere();
   group.add(batch);
   }
-  makeSpeciesBatch('pine',pine,7.6);
-  makeSpeciesBatch('oak',oak,6.35);
+  makeSpeciesBatch('pine',pine,3.10);
+  makeSpeciesBatch('oak',oak,1.72);
   if(!group.children.length)throw new Error('No real tree instances were created');
   island.add(group);
   if(forestFallbackGroup)forestFallbackGroup.visible=false;
@@ -1010,12 +1067,71 @@ async function loadRealForestModels(){
 }
 loadRealForestModels();
 
-function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<8)||inTowerAccessCorridor(x,z,1))return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
-for(let i=0;i<(isMaxGraphics?(isMobile?20:56):isHighGraphics?(isMobile?16:42):(isMobile?12:(isLowEnd?22:32)));i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
-const grassMat=mat(0x719653),flowerMats=[mat(0xe7d49a),mat(0xd98d7d),mat(0xe6e5ce)];
+const boulderRecords=[],boulderFallbacks=[];
+function rock(x,z,s=1){
+ if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;
+ if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<8)||inTowerAccessCorridor(x,z,1))return;
+ const fallback=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,1),rockMat);
+ fallback.position.set(x,heightAt(x,z)+.35*s,z);fallback.scale.set(1.2,.8,.9);
+ fallback.rotation.set(.08*Math.sin(x),Math.abs(Math.sin(x*12.7+z*4.3))*Math.PI*2,.06*Math.cos(z));
+ fallback.castShadow=true;fallback.receiveShadow=true;island.add(fallback);
+ boulderFallbacks.push(fallback);
+ const yaw=Math.abs(Math.sin(x*12.7+z*4.3))*Math.PI*2;
+ boulderRecords.push({x,y:heightAt(x,z),z,s,yaw});
+ obstacles.push({x,z,r:.65*s});
+}
+for(let i=0;i<(isMaxGraphics?(isMobile?16:38):isHighGraphics?(isMobile?13:30):(isMobile?10:(isLowEnd?16:24)));i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
+
+async function loadRealBoulders(){
+ try{
+  const {GLTFLoader}=await import('/vendor/three/examples/jsm/loaders/GLTFLoader.js');
+  const loader=new GLTFLoader();
+  const asset=await new Promise((resolve,reject)=>loader.load('/models/mossy-boulder.glb',resolve,undefined,reject));
+  asset.scene.updateMatrixWorld(true);
+  const meshes=[];asset.scene.traverse(o=>{if(o.isMesh&&o.geometry)meshes.push(o);});
+  if(meshes.length!==1)throw new Error('Mossy boulder expected one mesh, got '+meshes.length);
+  const source=meshes[0],geometry=source.geometry.clone();geometry.applyMatrix4(source.matrixWorld);geometry.computeBoundingBox();
+  const bounds=geometry.boundingBox,centerX=(bounds.min.x+bounds.max.x)*.5,centerZ=(bounds.min.z+bounds.max.z)*.5;
+  geometry.translate(-centerX,-bounds.min.y,-centerZ);geometry.computeBoundingSphere();
+  const batch=new THREE.InstancedMesh(geometry,source.material,boulderRecords.length),dummy=new THREE.Object3D();
+  batch.name='photogrammetric-mossy-boulders';batch.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  for(let i=0;i<boulderRecords.length;i++){
+   const r=boulderRecords[i];dummy.position.set(r.x,r.y+.015,r.z);dummy.rotation.set(0,r.yaw,0);
+   dummy.scale.setScalar(.82*r.s);dummy.updateMatrix();batch.setMatrixAt(i,dummy.matrix);
+  }
+  batch.instanceMatrix.needsUpdate=true;batch.castShadow=highDetail&&!isMobile;batch.receiveShadow=true;batch.computeBoundingSphere();island.add(batch);
+  for(const fallback of boulderFallbacks)fallback.visible=false;
+  window.__KROMKA_BOULDER_STATUS='photogrammetric';
+  const badge=document.getElementById('worldStatus');if(badge)badge.textContent='МИР · PBR ЗЕМЛЯ + ФОТОВАЛУНЫ';
+  console.info('[Кромка] Photogrammetric mossy boulders loaded:',boulderRecords.length);
+ }catch(error){
+  window.__KROMKA_BOULDER_STATUS='procedural-fallback';
+  console.warn('[Кромка] Mossy boulder model failed; procedural fallback kept visible.',error);
+ }
+}
+loadRealBoulders();
+
+const grassMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.98,side:THREE.DoubleSide});
+const flowerMats=[mat(0xe7d49a),mat(0xd98d7d),mat(0xe6e5ce)];
 // Batched grass and flowers: thousands of tiny meshes are rendered in two draw calls.
-const grassTuftCount=isMaxGraphics?(isMobile?220:900):isHighGraphics?(isMobile?145:620):(isMobile?76:(isLowEnd?170:360));
-const grassBladeGeo=new THREE.ConeGeometry(.085,.62,4);
+const grassTuftCount=isMaxGraphics?(isMobile?170:1350):isHighGraphics?(isMobile?115:900):(isMobile?66:(isLowEnd?130:520));
+function createGrassBladeGeometry(){
+ const geometry=new THREE.BufferGeometry(),positions=[],uvs=[],indices=[];
+ const stages=[0,.22,.48,.73,1],widths=[.085,.079,.060,.034,.002];
+ for(let i=0;i<stages.length;i++){
+  const t=stages[i],curve=Math.sin(t*Math.PI)*.075;
+  positions.push(-widths[i]+curve,t*.88,-t*t*.11, widths[i]+curve,t*.88,-t*t*.11);
+  uvs.push(0,t,1,t);
+  if(i>0){
+   const a=(i-1)*2,b=a+1,c=i*2,d=c+1;
+   indices.push(a,c,b,b,c,d);
+  }
+ }
+ geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ geometry.setIndex(indices);geometry.computeVertexNormals();return geometry;
+}
+const grassBladeGeo=createGrassBladeGeometry();
 const grassInstances=new THREE.InstancedMesh(grassBladeGeo,grassMat,grassTuftCount*6);
 grassInstances.castShadow=false;grassInstances.receiveShadow=false;
 const flowerGeo=new THREE.SphereGeometry(.085,7,6);
@@ -1030,7 +1146,7 @@ for(let i=0;i<grassTuftCount;i++){
  for(let j=0;j<3+Math.floor(rand()*4);j++){
   const h=.45+rand()*.4;
   grassDummy.position.set(x+(rand()-.5)*.24,heightAt(x,z)+.2,z+(rand()-.5)*.24);
-  grassDummy.rotation.set(0,rand()*Math.PI*2,(rand()-.5)*.7);
+  grassDummy.rotation.set((rand()-.5)*.18,rand()*Math.PI*2,(rand()-.5)*.48);
   grassDummy.scale.set(.8+rand()*.35,h/.62,.8+rand()*.35);grassDummy.updateMatrix();
   grassInstances.setMatrixAt(grassBladeIndex,grassDummy.matrix);
   grassTint.setHSL(.25+rand()*.035,.35,.36+rand()*.12);grassInstances.setColorAt(grassBladeIndex,grassTint);

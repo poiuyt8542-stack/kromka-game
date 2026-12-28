@@ -2391,6 +2391,8 @@ function syncAnimals(list){
   c.targetX=Number(a.x)||0;c.targetZ=Number(a.y)||0;c.targetAngle=Number.isFinite(Number(a.angle))?Number(a.angle):(c.targetAngle??0);
   c.x=Number.isFinite(c.x)?c.x:c.targetX;c.z=Number.isFinite(c.z)?c.z:c.targetZ;
   c.hp=Number(a.hp)||0;c.maxHp=Number(a.maxHp)||(c.fogBorn?72:c.passive?30:65);
+  c.alert=!!a.alerted;
+  c.modelMotion=c.passive?(Math.hypot((Number(a.x)||0)-c.x,(Number(a.y)||0)-c.z)>.08?'run':'idle'):(c.alert?'run':'idle');
   c.speed=Number(a.speed)||(c.fogBorn?5.85:c.passive?2.4:1.8);
   c.attack=Number(a.attack)||(c.fogBorn?7:c.passive?0:8);
   c.alertRange=Number(a.alertRange)||(c.fogBorn?26:13);

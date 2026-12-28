@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>КРОМКА — Затерянный остров 2.6 Cave & HUD Fix</title>
+<title>КРОМКА — Затерянный остров 3.0 Complete Survival</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--glass:rgba(8,18,22,.78);--line:rgba(210,240,226,.17);--mint:#a6f2c8;--muted:#a9c2b6}
@@ -101,6 +101,15 @@ body.ng-layout-edit #mobileControls{z-index:40;pointer-events:none!important}
 body.ng-layout-edit #mobileControls>*{pointer-events:auto!important;outline:1px dashed #a6f2c8aa;cursor:move;touch-action:none!important}
 body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
 #ngDropPanel{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(360px,92vw);padding:15px;background:#0b1b1bf5;border:1px solid #b5e7ce55;border-radius:14px}
+#ngFoodPanel{position:fixed;z-index:52;left:50%;bottom:82px;transform:translateX(-50%);display:none;width:min(330px,calc(100vw - 24px));padding:13px;background:rgba(7,22,22,.97);border:1px solid #b5e7ce66;border-radius:15px;box-shadow:0 18px 55px #000b;backdrop-filter:blur(16px)}
+#ngFoodPanel .foodTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:#a6f2c8;font-size:12px;letter-spacing:.1em;font-weight:800}
+#ngFoodPanel .foodChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ngFoodPanel .foodChoices button{min-height:54px;padding:8px;font-size:11px;line-height:1.35;background:#17352d;border-color:#9fdfbc66}
+#ngFoodPanel .foodChoices button:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed}
+#ngFoodPanel .foodChoices small{display:block;color:#b5c9be;font-size:9px;margin-top:3px}
+#ngFoodPanel .foodHint{display:block;margin-top:9px;color:#8fa99c;font-size:9px;text-align:center}
+@media (pointer:coarse),(max-width:700px){#ngFoodPanel{bottom:calc(env(safe-area-inset-bottom) + 70px);width:min(300px,calc(100vw - 24px));z-index:58}#ngFoodPanel .foodChoices button{min-height:48px;font-size:10px}}
+
 #ngDropPanel h3{margin:0 0 10px;color:#a6f2c8;font-size:13px}#ngDropPanel .ngDropRow{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid #ffffff1c;font-size:12px}
 #ngDropPanel button{padding:6px 9px;font-size:10px}
 #ngVoiceStatus{position:fixed;left:50%;top:146px;transform:translateX(-50%);z-index:10;padding:5px 9px;border-radius:8px;background:#10211dcc;color:#a6f2c8;font-size:9px;display:none;pointer-events:none}
@@ -183,9 +192,9 @@ body.ng-social-open #ngSocial{display:flex}
  #mobileActions{right:max(8px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 62px);grid-template-columns:repeat(2,46px);gap:5px;max-height:64dvh;overflow:visible}
  #mobileActions button{width:46px;height:46px;font-size:17px;border-radius:14px}
  #mobileActions button small{font-size:7px}
- #mobileActions button:nth-child(n+6){display:none}
+ #mobileActions button:nth-child(n+7){display:none}
  #mobileActions.expanded{bottom:calc(env(safe-area-inset-bottom) + 62px);max-height:68dvh;overflow-y:auto;padding:6px;background:rgba(5,17,19,.88);border:1px solid #ffffff2a;border-radius:14px;backdrop-filter:blur(12px)}
- #mobileActions.expanded button:nth-child(n+6){display:block}
+ #mobileActions.expanded button:nth-child(n+7){display:block}
  #mobileZoom{right:max(8px,env(safe-area-inset-right));top:43%;gap:5px}
  #mobileZoom button{width:36px;height:36px;font-size:20px}
  #lookArea{right:0;top:14%;width:62%;height:70%}
@@ -208,12 +217,31 @@ body.ng-social-open #ngSocial{display:flex}
  #ngHotbar{bottom:16px}
 }
 
+
+/* KROMKA 2.7: keep online status separate from the centered action toolbar. */
+#onlineBadge{
+ top:72px!important;left:18px!important;right:auto!important;transform:none!important;
+ z-index:13!important;padding:5px 9px!important;font-size:9px!important;
+ border-radius:9px!important;white-space:nowrap;max-width:170px;
+}
+#stats{top:111px!important}
+@media (pointer:coarse) and (orientation:landscape){
+ #onlineBadge{top:42px!important;left:8px!important}
+ #stats{top:68px!important}
+}
+@media (max-width:700px) and (orientation:landscape){
+ #onlineBadge{font-size:8px!important;padding:4px 7px!important}
+}
+
+/* 3.0 final responsive correction: portrait play is supported; do not cover the game with a rotate gate. */
+@media (pointer:coarse) and (orientation:portrait){body.gamePlaying #mobileRotate{display:none!important}#stats{top:58px!important;left:8px!important;width:126px!important}#onlineBadge{top:34px!important;left:auto!important;right:8px!important;transform:none!important;max-width:120px!important}#timeHud{top:78px!important;left:auto!important;right:8px!important;transform:none!important}#mobileActions{right:8px;bottom:calc(env(safe-area-inset-bottom) + 12px);grid-template-columns:repeat(2,44px)}#mobileActions button{width:44px;height:44px}#movePad{left:8px;bottom:calc(env(safe-area-inset-bottom) + 12px);width:100px;height:100px}#moveNub{width:42px;height:42px}#ngHotbar{bottom:calc(env(safe-area-inset-bottom) + 8px)!important;max-width:calc(100vw - 112px)}#prompt{bottom:calc(env(safe-area-inset-bottom) + 124px)!important}}
+@media (pointer:coarse) and (orientation:landscape){#onlineBadge{top:42px!important;left:8px!important;right:auto!important}#stats{top:68px!important}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="mobileRotate"><div class="rotateCard"><span>↻</span>Поверни телефон горизонтально<br><small style="display:block;margin-top:12px;color:#a9c2b6;font-weight:400">Так обзор и управление будут удобнее</small></div></div>
-<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.6 CAVE & HUD FIX</small></div>
+<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 3.0 COMPLETE SURVIVAL</small></div>
 <div id="stats" class="panel">
  <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ · 250</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
  <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
@@ -224,9 +252,9 @@ body.ng-social-open #ngSocial{display:flex}
  <div class="item">🌿 Волокно <span id="fiber">0</span></div><div class="item">🍓 Ягоды <span id="berries">0</span></div>
  <div class="item">🥩 Мясо <span id="meat">0</span></div><div class="item">🦌 Шкура <span id="hide">0</span></div>
 </div></div>
-<div id="topActions"><button id="menuBtn">☰ МЕНЮ [ESC]</button><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ [P]</button><button id="buildBtn">СТРОИТЬ [G]</button><button id="craftBtn">КРАФТ [C]</button><button id="bagBtn">🎒 РЮКЗАК [I]</button><button id="bookBtn">📖 СПРАВОЧНИК [H]</button></div>
+<div id="topActions"><button id="menuBtn">☰ МЕНЮ [ESC]</button><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ [P]</button><button id="buildBtn">СТРОИТЬ [G]</button><button id="craftBtn">КРАФТ [C]</button><button id="eatBtn">🍖 ЕСТЬ [Y]</button><button id="bagBtn">🎒 РЮКЗАК [I]</button><button id="bookBtn">📖 СПРАВОЧНИК [H]</button></div>
 <div id="objective" class="panel"><strong>ПЕРВАЯ ЗАДАЧА</strong><span id="task">Собери ресурсы, создай нож и отбейся от лесных ищeeк.</span></div>
-<div id="controls" class="panel">WASD — движение · SHIFT — бег · SPACE — прыжок<br>E — действие · ЛКМ — атака · V — камера · T — факел<br>G — стройка · X — выход · C — крафт · I — рюкзак · H — справочник<br>ENTER — чат · N — голос · F — эмоции · J — миссии<br>O — выбросить · K — разобрать · P — сохранить · 0–4 — предметы · [ / ] — смена предмета<br>+ / − — масштаб · U — настройка мобильных кнопок · ESC — меню</div>
+<div id="controls" class="panel">WASD — движение · SHIFT — бег · SPACE — прыжок<br>E — действие · ЛКМ — атака / добыча · V — камера · T — факел<br>G — стройка · X — выход · C — крафт · I — рюкзак · H — справочник<br>Y — есть · ENTER — чат · N — голос · F — эмоции · J — миссии<br>O — выбросить · K — разобрать · P — сохранить · 0–5 — инструменты<br>[ / ] — смена предмета · + / − — масштаб · U — мобильная раскладка · ESC — меню</div>
 <div id="prompt" class="panel"></div><div id="crosshair"></div><div id="toast" class="panel"></div><div id="mapLabel">ОСТРОВ · СЕКТОР 01</div>
 <div id="timeHud" style="position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:4;padding:7px 13px;border:1px solid #ffffff25;border-radius:12px;background:#10211dcc;color:#eef5e9;font:700 11px system-ui;letter-spacing:.8px;pointer-events:none">ДЕНЬ · ЯСНО</div>
 <div id="damageVignette" style="position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .08s;background:radial-gradient(ellipse at center,transparent 42%,rgba(150,8,12,.12) 67%,rgba(190,0,8,.68) 100%)"></div>
@@ -239,6 +267,7 @@ body.ng-social-open #ngSocial{display:flex}
   <button id="touchAttack" type="button">⚔<small>АТАКА</small></button>
   <button id="touchJump" type="button">⬆<small>ПРЫЖОК</small></button>
   <button id="touchRun" type="button">🏃<small>БЕГ</small></button>
+   <button id="touchEat" type="button">🍖<small>ЕСТЬ</small></button>
    <button id="touchBuild" type="button">⌂<small>СТРОИТЬ</small></button>
    <button id="touchCraft" type="button">⚒<small>КРАФТ</small></button>
    <button id="touchBag" type="button">🎒<small>РЮКЗАК</small></button>
@@ -254,12 +283,20 @@ body.ng-social-open #ngSocial{display:flex}
 </div>
 <div id="ngVoiceStatus"></div>
 <div id="ngHotbar" aria-label="Панель предметов">
- <button data-hand="none" class="active">✋<small>0</small></button><button data-hand="torch">🔥<small>1</small></button><button data-hand="axe">🪓<small>2</small></button><button data-hand="spear">🔱<small>3</small></button><button data-hand="knife">🗡<small>4</small></button>
+ <button data-hand="none" class="active">✋<small>0</small></button><button data-hand="torch">🔥<small>1</small></button><button data-hand="axe">🪓<small>2</small></button><button data-hand="pickaxe">⛏<small>3</small></button><button data-hand="spear">🔱<small>4</small></button><button data-hand="knife">🗡<small>5</small></button>
 </div>
 <div id="ngChatPanel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><b style="color:#a6f2c8">ОБЩИЙ ЧАТ</b><button id="ngChatClose">✕</button></div><div id="ngChatLog"></div><form id="ngChatForm"><input id="ngChatInput" maxlength="180" autocomplete="off" placeholder="Сообщение…"><button type="submit">ОТПРАВИТЬ</button></form></div>
 <div id="ngEmotePanel"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#a6f2c8">ЭМОЦИИ</b><button id="ngEmoteClose">✕</button></div><div id="ngEmoteGrid"><button data-emote="wave">👋</button><button data-emote="happy">😄</button><button data-emote="sad">😢</button><button data-emote="angry">😠</button><button data-emote="heart">❤️</button><button data-emote="help">🆘</button><button data-emote="dance">💃</button><button data-emote="thumb">👍</button></div></div>
 <div id="ngMissionPanel"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#a6f2c8;letter-spacing:.1em">ЗАДАНИЯ ВЫЖИВШЕГО</b><button id="ngMissionClose">✕</button></div><div id="ngMissionList"></div></div>
 <div id="ngDropPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h3>ПРЕДМЕТЫ РЯДОМ</h3><button id="ngDropClose">✕</button></div><div id="ngDropList"></div></div>
+<div id="ngFoodPanel" role="dialog" aria-label="Выбор еды">
+ <div class="foodTitle"><span>🍖 ЧТО СЪЕСТЬ?</span><button id="ngFoodClose" type="button" aria-label="Закрыть">✕</button></div>
+ <div class="foodChoices">
+  <button id="ngEatBerries" type="button">🍓 ЯГОДЫ <small id="ngEatBerriesCount">0 в рюкзаке · +18 сытости</small></button>
+  <button id="ngEatMeat" type="button">🥩 МЯСО <small id="ngEatMeatCount">0 в рюкзаке · +34 сытости</small></button>
+ </div>
+ <small class="foodHint" id="ngFoodHint">Выбери продукты из рюкзака.</small>
+</div>
 <div id="ngMobileEditor"><b style="color:#a6f2c8">НАСТРОЙКА МОБИЛЬНОГО УПРАВЛЕНИЯ</b><p>Нажми «Перемещать элементы», затем перетаскивай джойстик, каждую кнопку, панель предметов, чат и масштаб. Раскладка сохраняется на этом устройстве.</p><div style="display:flex;gap:7px;flex-wrap:wrap"><button id="ngEditControls">ПЕРЕМЕЩАТЬ ЭЛЕМЕНТЫ</button><button id="ngResetControls">СБРОСИТЬ РАСКЛАДКУ</button><button id="ngEditorDone">ГОТОВО</button></div></div>
 <button id="ngMobileEditToggle">⚙ УПРАВЛЕНИЕ [U]</button>
 
@@ -288,7 +325,8 @@ body.ng-social-open #ngSocial{display:flex}
  <div class="recipe"><div><strong>🗡 Каменный нож</strong><small>3 камня · 2 волокна — повышает урон</small></div><button id="craftKnife">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🩹 Лечебная повязка</strong><small>2 волокна · 2 ягоды — +35 здоровья</small></div><button id="craftBandage">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🍖 Полевой паёк</strong><small>3 ягоды — +30 сытости</small></div><button id="craftFood">СОЗДАТЬ</button></div>
- <div class="recipe"><div><strong>🪓 Усиленный топор</strong><small>4 дерева · 2 камня — быстрее сбор</small></div><button id="craftAxe">СОЗДАТЬ</button></div>
+ <div class="recipe"><div><strong>🪓 Усиленный топор</strong><small>4 дерева · 2 камня — рубка деревьев</small></div><button id="craftAxe">СОЗДАТЬ</button></div>
+  <div class="recipe"><div><strong>⛏ Кирка горняка</strong><small>5 дерева · 4 камня — разрушает большие валуны</small></div><button id="craftPickaxe">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🗡 Копьё</strong><small>3 дерева · 2 волокна · 1 камень — сильная атака</small></div><button id="craftSpear">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🔥 Ручной факел</strong><small>3 дерева · 2 волокна · 1 камень — освещает ночь и тёмные участки леса · T — взять/убрать</small></div><button id="craftTorch">СОЗДАТЬ</button></div>
  <div class="recipe"><div><strong>🛡 Кожаная броня</strong><small>5 шкур · 3 волокна — снижает получаемый урон на 35%</small></div><button id="craftArmor">СОЗДАТЬ</button></div>
@@ -370,7 +408,7 @@ body.ng-social-open #ngSocial{display:flex}
      <div class="menuQualityGrid">
       <button class="menuQualityOption" data-quality="current" type="button"><span class="menuQualityTag">ПО УМОЛЧАНИЮ</span><b>Текущая</b><small>Те же настройки, с которыми игра работает сейчас.</small></button>
       <button class="menuQualityOption" data-quality="high" type="button"><span class="menuQualityTag">УЛУЧШЕННАЯ</span><b>Высокая</b><small>Более чёткие тени, вода и детализация окружения.</small></button>
-      <button class="menuQualityOption" data-quality="maximum" type="button"><span class="menuQualityTag">МАКСИМУМ</span><b>Максимальная</b><small>Сглаживание, высокое разрешение, детальная геометрия и тени высокого разрешения. На телефонах разрешение ограничено для защиты от перегрузки.</small></button>
+      <button class="menuQualityOption" data-quality="maximum" type="button"><span class="menuQualityTag">МАКСИМУМ</span><b>Максимальная</b><small>Максимальные тени и PBR-детализация поверхности в радиусе вокруг игрока; вдали используется облегчённая графика. На телефонах радиус и разрешение автоматически уменьшаются.</small></button>
      </div>
      <p class="menuHint" id="graphicsPresetHint">Активный профиль: Текущая.</p>
     </div>
@@ -587,7 +625,8 @@ const caveRoomDefs=[
  {id:'west',x:-53,z:-40,y:-7.05,rx:5.35,rz:5.0,wallH:2.85,roofH:3.15},
  {id:'north',x:-47,z:-30,y:-6.48,rx:4.7,rz:4.45,wallH:2.7,roofH:2.95},
  {id:'east',x:-27,z:-50,y:-7.02,rx:6.45,rz:5.85,wallH:3.0,roofH:3.35},
- {id:'deep',x:-42,z:-59,y:-7.72,rx:6.0,rz:5.35,wallH:2.95,roofH:3.25},
+ {id:'deep',x:-42,z:-59,y:-7.72,rx:7.2,rz:6.4,wallH:3.35,roofH:3.65},
+ {id:'abyss',x:-34,z:-73,y:-9.25,rx:10.4,rz:9.0,wallH:4.35,roofH:4.9},
  {id:'westEnd',x:-62,z:-34,y:-7.08,rx:4.15,rz:3.95,wallH:2.55,roofH:2.9},
  {id:'eastEnd',x:-16,z:-44,y:-6.86,rx:4.2,rz:4.1,wallH:2.55,roofH:2.9}
 ];
@@ -607,6 +646,8 @@ const cavePaths=[
  {id:'west-deep-loop',walkRadius:2.08,points:[caveP(-53,-40,-7.05),caveP(-54,-45,-7.16),caveP(-51,-50,-7.38),caveP(-47,-55,-7.58),caveP(-42,-59,-7.72)]},
  {id:'west-dead-end',walkRadius:2.02,points:[caveP(-53,-40,-7.05),caveP(-57,-38,-7.08),caveP(-60,-35,-7.08),caveP(-62,-34,-7.08)]},
  {id:'east-dead-end',walkRadius:2.02,points:[caveP(-27,-50,-7.02),caveP(-23,-48,-6.96),caveP(-20,-46,-6.90),caveP(-16,-44,-6.86)]},
+ // A descending natural corridor opens into the large abyss boss arena.
+ {id:'deep-abyss',walkRadius:2.24,points:[caveP(-42,-59,-7.72),caveP(-39,-63,-8.08),caveP(-36,-67,-8.60),caveP(-34,-70,-9.02),caveP(-34,-73,-9.25)]},
  // A long switchback ascends to a second surface exit. It is a genuine walkable route,
  // not a teleport trigger, so players can leave the underground maze without admin help.
  {id:'back-exit-switchback',walkRadius:2.04,points:[caveP(-42,-59,-7.72),caveP(-45,-60,-7.12),caveP(-48,-60,-6.20),caveP(-50,-58,-4.85),caveP(-50,-55,-3.55),caveP(-48,-52,-2.12),caveP(-50,-53,-1.45),caveP(-52,-53,-.75),caveP(CAVE_BACK_EXIT.x,CAVE_BACK_EXIT.z,heightAt(CAVE_BACK_EXIT.x,CAVE_BACK_EXIT.z)-.10)]}
@@ -745,6 +786,34 @@ caveStalag.instanceMatrix.needsUpdate=true;caveCrystalInstances.instanceMatrix.n
 caveStalag.castShadow=highDetail;caveCrystalInstances.castShadow=false;caveOreInstances.castShadow=false;
 caveGroup.add(caveStalag,caveCrystalInstances,caveOreInstances);
 
+
+// The deepest chamber is a broad boss arena with geological pillars, mineral seams,
+// and a readable ritual ring. Props are decorative only and stay outside the walking core.
+{
+ const room=caveRoomById.abyss;
+ if(room){
+  const runeMat=new THREE.MeshStandardMaterial({color:0x286e70,emissive:0x14595d,emissiveIntensity:isMaxGraphics?1.35:.72,roughness:.55,metalness:.12});
+  const darkStone=new THREE.MeshStandardMaterial({color:0x343b39,roughness:1,flatShading:true});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.75,.11,8,isLowEnd?32:64),runeMat);
+  ring.rotation.x=Math.PI/2;ring.position.set(room.x,room.y+.09,room.z);caveGroup.add(ring);
+  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(3.35,.055,6,isLowEnd?28:48),caveRibMat);
+  innerRing.rotation.x=Math.PI/2;innerRing.position.set(room.x,room.y+.11,room.z);caveGroup.add(innerRing);
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4+.18,px=room.x+Math.cos(a)*8.1,pz=room.z+Math.sin(a)*6.9;
+   const h=2.5+caveRng(900+i)*1.7;
+   const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.52,.82,h,7,1),darkStone);
+   pillar.position.set(px,room.y+h*.5,pz);pillar.rotation.z=(caveRng(920+i)-.5)*.12;pillar.castShadow=highDetail;pillar.receiveShadow=true;caveGroup.add(pillar);
+   const cap=new THREE.Mesh(new THREE.ConeGeometry(.68,.95,7),caveCrystalMat);
+   cap.position.set(px,room.y+h+.25,pz);cap.rotation.y=a;cap.castShadow=highDetail;caveGroup.add(cap);
+  }
+  const altar=new THREE.Mesh(new THREE.DodecahedronGeometry(1.65,1),darkStone);
+  altar.position.set(room.x,room.y+.78,room.z);altar.scale.set(1.35,.62,1.05);altar.castShadow=true;altar.receiveShadow=true;caveGroup.add(altar);
+  const core=new THREE.Mesh(new THREE.OctahedronGeometry(.68,1),caveCrystalMat);
+  core.position.set(room.x,room.y+1.85,room.z);core.rotation.set(.2,.4,.15);core.castShadow=true;caveGroup.add(core);
+  if(!isLowEnd){const glow=new THREE.PointLight(0x4aaeb0,isMaxGraphics?3.4:1.8,18,2);glow.position.set(room.x,room.y+2.2,room.z);caveGroup.add(glow);}
+ }
+}
+
 function addCavePortal(portal,isExit=false){
  const groundY=heightAt(portal.x,portal.z);
  const route=portal.id==='main'?caveMainPath:cavePaths.find(p=>p.id==='back-exit-switchback')?.points;
@@ -835,7 +904,7 @@ for(let i=0;i<(isMaxGraphics?(isMobile?64:170):isHighGraphics?(isMobile?48:130):
 }
 buildStaticTreeInstances();
 
-function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<8)||inTowerAccessCorridor(x,z,1))return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
+function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<8)||inTowerAccessCorridor(x,z,1))return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});foliage.push({mesh:m,x,z,r:.65*s});}
 for(let i=0;i<(isMaxGraphics?(isMobile?20:56):isHighGraphics?(isMobile?16:42):(isMobile?12:(isLowEnd?22:32)));i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}
 const grassMat=mat(0x719653),flowerMats=[mat(0xe7d49a),mat(0xd98d7d),mat(0xe6e5ce)];
 // Batched grass and flowers: thousands of tiny meshes are rendered in two draw calls.
@@ -963,7 +1032,10 @@ function makePlayer(color=0xd6c6a2){
  add(head,new THREE.SphereGeometry(.19,12,8),skin,[0,-.16,.035],[1,.68,.88]); // jaw / lower face
  for(const sx of [-1,1])add(head,new THREE.SphereGeometry(.065,8,7),skin,[sx*.25,-.015,0],[.65,1,.48]);
  // Hair cap and short side/back hair.
- const hair=add(head,new THREE.SphereGeometry(.272,16,10,0,Math.PI*2,0,Math.PI*.58),hairMat,[0,.075,-.018],[1,.82,1]);
+ const hair=add(head,new THREE.SphereGeometry(.278,20,14,0,Math.PI*2,0,Math.PI*.70),hairMat,[0,.055,-.012],[1.04,.94,1.04]);
+ // Layered fringe and side locks cover the scalp seam so no pale bald patch peeks through.
+ for(let i=0;i<5;i++){const x=(i-2)*.082;const lock=add(head,new THREE.SphereGeometry(.073,9,7),hairMat,[x,.115,.222-Math.abs(i-2)*.012],[1.0,.82,.70]);lock.rotation.z=(i-2)*-.11;}
+ for(const sx of [-1,1]){const sideLock=add(head,new THREE.CapsuleGeometry(.061,.20,3,7),hairMat,[sx*.224,-.005,.018],[1,1,1]);sideLock.rotation.z=sx*-.12;}
  for(const sx of [-1,1])add(head,new THREE.SphereGeometry(.105,8,7),hairMat,[sx*.205,-.03,-.04],[.7,1.2,.9]);
  add(head,new THREE.SphereGeometry(.12,9,7),hairMat,[0,-.055,-.19],[1,.88,.72]);
  const brows=[];
@@ -1025,17 +1097,43 @@ function makePlayer(color=0xd6c6a2){
  for(const sx of [-1,1])add(pack,new THREE.BoxGeometry(.065,.54,.035),mat(0x9b9b79),[sx*.235,-.015,-.13]);
 
  // Hand-held items remain root children; their placement follows the right hand.
+ const toolWood=new THREE.MeshStandardMaterial({color:0x755033,roughness:.88});
+ const toolDarkWood=new THREE.MeshStandardMaterial({color:0x4d3424,roughness:.94});
+ const toolMetal=new THREE.MeshStandardMaterial({color:0x9ca6a8,metalness:.82,roughness:.31});
+ const toolEdge=new THREE.MeshStandardMaterial({color:0xd0d6d5,metalness:.9,roughness:.2});
+ const toolBinding=new THREE.MeshStandardMaterial({color:0x4b3527,roughness:.96});
+ function toolBlade(parent,points,depth,material,pos){const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.018});geo.computeVertexNormals();return add(parent,geo,material,pos);}
+ function wrappedGrip(parent,z,len){const ring=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,len,9),toolBinding);ring.rotation.x=Math.PI/2;ring.position.set(0,0,z);parent.add(ring);}
  const weapon=new THREE.Group();
- const spearHandle=add(weapon,new THREE.CylinderGeometry(.035,.045,1.22,7),mat(0x815b38),[0,0,0]);spearHandle.rotation.x=Math.PI/2;spearHandle.position.z=.50;
- const spearTip=add(weapon,new THREE.ConeGeometry(.105,.32,7),metal,[0,0,0]);spearTip.rotation.x=Math.PI/2;spearTip.position.z=1.25;
+ const spearHandle=add(weapon,new THREE.CylinderGeometry(.033,.052,1.38,10),toolWood,[0,0,0]);spearHandle.rotation.x=Math.PI/2;spearHandle.position.z=.55;
+ wrappedGrip(weapon,.09,.18);wrappedGrip(weapon,.32,.10);
+ const spearFerrule=add(weapon,new THREE.CylinderGeometry(.065,.052,.13,10),toolMetal,[0,0,0]);spearFerrule.rotation.x=Math.PI/2;spearFerrule.position.z=1.14;
+ const spearTip=toolBlade(weapon,[[0,0],[-.10,.18],[-.075,.43],[0,.60],[.075,.43],[.10,.18]],.07,toolMetal,[-.035,-.23,1.18]);
+ const spearEdge=toolBlade(weapon,[[0,0],[-.012,.15],[0,.34],[.012,.15]],.074,toolEdge,[-.035,-.23,1.18]);
  weapon.position.set(.47,.77,.18);weapon.visible=false;g.add(weapon);g.userData.weapon=weapon;
  const axeVisual=new THREE.Group();
- const axeHandle=add(axeVisual,new THREE.CylinderGeometry(.035,.045,.98,7),mat(0x795331),[0,0,0]);axeHandle.rotation.x=Math.PI/2;axeHandle.position.z=.40;
- const axeHead=add(axeVisual,new THREE.BoxGeometry(.42,.34,.14),metal,[-.06,.02,.87]);axeHead.rotation.z=-.18;
+ const axeHandle=add(axeVisual,new THREE.CylinderGeometry(.038,.055,1.06,10),toolWood,[0,0,0]);axeHandle.rotation.x=Math.PI/2;axeHandle.position.z=.43;
+ const axeButt=add(axeVisual,new THREE.CylinderGeometry(.055,.05,.11,10),toolMetal,[0,0,0]);axeButt.rotation.x=Math.PI/2;axeButt.position.z=-.105;
+ wrappedGrip(axeVisual,.08,.16);wrappedGrip(axeVisual,.37,.12);
+ const axeFerrule=add(axeVisual,new THREE.CylinderGeometry(.075,.06,.16,10),toolMetal,[0,0,0]);axeFerrule.rotation.x=Math.PI/2;axeFerrule.position.z=.82;
+ toolBlade(axeVisual,[[0,-.23],[-.17,-.20],[-.34,-.10],[-.43,.08],[-.40,.24],[-.24,.20],[-.10,.11],[0,.12]],.16,toolMetal,[-.12,-.12,.80]);
+ toolBlade(axeVisual,[[-.34,-.09],[-.43,.08],[-.40,.24],[-.24,.20]],.165,toolEdge,[-.12,-.12,.80]);
+ const axePoll=add(axeVisual,new THREE.BoxGeometry(.18,.23,.18),toolMetal,[.075,.0,.87]);
  axeVisual.position.set(.47,.77,.16);axeVisual.visible=false;g.add(axeVisual);g.userData.axeVisual=axeVisual;
+ const pickaxeVisual=new THREE.Group();
+ const pickHandle=add(pickaxeVisual,new THREE.CylinderGeometry(.04,.057,1.10,10),toolWood,[0,0,0]);pickHandle.rotation.x=Math.PI/2;pickHandle.position.z=.45;
+ wrappedGrip(pickaxeVisual,.05,.18);wrappedGrip(pickaxeVisual,.36,.12);
+ const pickFerrule=add(pickaxeVisual,new THREE.CylinderGeometry(.075,.06,.16,10),toolMetal,[0,0,0]);pickFerrule.rotation.x=Math.PI/2;pickFerrule.position.z=.86;
+ toolBlade(pickaxeVisual,[[ -.48,.02],[-.35,.15],[-.18,.10],[0,.04],[.18,.10],[.36,.15],[.49,.02],[.35,-.12],[.15,-.08],[0,-.04],[-.17,-.08],[-.35,-.12]],.15,toolMetal,[-.02,-.02,.85]);
+ toolBlade(pickaxeVisual,[[-.48,.02],[-.35,.15],[-.18,.10]],.156,toolEdge,[-.02,-.02,.85]);
+ toolBlade(pickaxeVisual,[[.18,.10],[.36,.15],[.49,.02],[.35,-.12]],.156,toolEdge,[-.02,-.02,.85]);
+ pickaxeVisual.position.set(.47,.77,.16);pickaxeVisual.visible=false;g.add(pickaxeVisual);g.userData.pickaxeVisual=pickaxeVisual;
  const knifeVisual=new THREE.Group();
- const knifeHandle=add(knifeVisual,new THREE.CylinderGeometry(.04,.05,.36,7),leather,[0,0,0]);knifeHandle.rotation.x=Math.PI/2;knifeHandle.position.z=.13;
- const knifeBlade=add(knifeVisual,new THREE.ConeGeometry(.075,.34,5),metal,[0,0,0]);knifeBlade.rotation.x=-Math.PI/2;knifeBlade.position.z=.49;
+ const knifeHandle=add(knifeVisual,new THREE.CylinderGeometry(.045,.058,.42,9),toolDarkWood,[0,0,0]);knifeHandle.rotation.x=Math.PI/2;knifeHandle.position.z=.15;
+ wrappedGrip(knifeVisual,.13,.22);
+ const knifeGuard=add(knifeVisual,new THREE.BoxGeometry(.19,.055,.09),toolMetal,[0,0,.38]);
+ toolBlade(knifeVisual,[[ -.075,0],[-.095,.18],[-.065,.46],[0,.61],[.10,.48],[.085,.12],[.075,0]],.055,toolMetal,[-.02,-.29,.40]);
+ toolBlade(knifeVisual,[[ -.095,.18],[-.065,.46],[0,.61],[.10,.48]],.06,toolEdge,[-.02,-.29,.40]);
  knifeVisual.position.set(.45,.79,.17);knifeVisual.visible=false;g.add(knifeVisual);g.userData.knifeVisual=knifeVisual;
 
  // Wearables use the same articulated torso / head pivots.
@@ -1083,19 +1181,59 @@ function applyAvatarPoseVisual(g,pose='stand'){
  }
  g.rotation.x=0;g.rotation.z=0;g.userData.pose=pose;
 }
+
 const player=makePlayer();player.position.set(0,heightAt(0,8),8);scene.add(player);
+// Maximum profile: a softly feathered PBR ground-detail bubble follows the player.
+// The rest of the island keeps its light base material, preserving frame time and memory.
+const nearPbrRadius=isMaxGraphics?(isMobile?10:25):0;
+let nearPbrPatch=null,nearPbrGeometry=null,nearPbrLastX=Infinity,nearPbrLastZ=Infinity,nearPbrLastCave=null;
+if(nearPbrRadius>0){
+ const maskCanvas=document.createElement('canvas');maskCanvas.width=maskCanvas.height=256;
+ const maskCtx=maskCanvas.getContext('2d');
+ const radial=maskCtx.createRadialGradient(128,128,28,128,128,126);
+ radial.addColorStop(0,'rgba(255,255,255,1)');radial.addColorStop(.58,'rgba(255,255,255,.98)');
+ radial.addColorStop(.78,'rgba(255,255,255,.72)');radial.addColorStop(.94,'rgba(255,255,255,.16)');radial.addColorStop(1,'rgba(0,0,0,0)');
+ maskCtx.fillStyle=radial;maskCtx.fillRect(0,0,256,256);
+ const alphaTexture=new THREE.CanvasTexture(maskCanvas);
+ const pbrLoader=new THREE.TextureLoader();let nearPbrMaterial=null;
+ const detailMap=pbrLoader.load('/textures/forest-ground-diff-4k.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=Math.min(8,maxAnisotropy);t.needsUpdate=true;if(nearPbrMaterial)nearPbrMaterial.color.set(0xffffff);},undefined,e=>console.warn('[Кромка] PBR ground color map unavailable:',e));
+ const detailNormal=pbrLoader.load('/textures/forest-ground-normal-4k.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=Math.min(8,maxAnisotropy);t.needsUpdate=true;},undefined,e=>console.warn('[Кромка] PBR ground normal map unavailable:',e));
+ const detailRough=pbrLoader.load('/textures/forest-ground-rough-4k.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=Math.min(8,maxAnisotropy);t.needsUpdate=true;},undefined,e=>console.warn('[Кромка] PBR ground roughness map unavailable:',e));
+ nearPbrGeometry=new THREE.PlaneGeometry(nearPbrRadius*2,nearPbrRadius*2,isMobile?30:72,isMobile?30:72);
+ nearPbrGeometry.rotateX(-Math.PI/2);
+ nearPbrMaterial=new THREE.MeshStandardMaterial({color:0x6f8d57,map:detailMap,normalMap:detailNormal,roughnessMap:detailRough,roughness:1,metalness:0,alphaMap:alphaTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});
+ nearPbrPatch=new THREE.Mesh(nearPbrGeometry,nearPbrMaterial);nearPbrPatch.name='maximum-near-player-pbr-ground';nearPbrPatch.renderOrder=1;nearPbrPatch.frustumCulled=false;island.add(nearPbrPatch);
+}
+function updateNearPlayerPbr(force=false){
+ if(!nearPbrPatch)return;
+ const underground=!!player.userData.inCave;
+ nearPbrPatch.visible=!underground;
+ if(underground)return;
+ const px=player.position.x,pz=player.position.z;
+ if(!force&&nearPbrLastCave===underground&&Math.hypot(px-nearPbrLastX,pz-nearPbrLastZ)<1.7)return;
+ nearPbrLastX=px;nearPbrLastZ=pz;nearPbrLastCave=underground;
+ const centerY=heightAt(px,pz),attr=nearPbrGeometry.attributes.position;
+ for(let i=0;i<attr.count;i++){
+  const wx=px+attr.getX(i),wz=pz+attr.getZ(i);
+  attr.setY(i,heightAt(wx,wz)-centerY+.055);
+ }
+ attr.needsUpdate=true;nearPbrGeometry.computeVertexNormals();
+ nearPbrPatch.position.set(px,centerY,pz);
+}
+updateNearPlayerPbr(true);
 let hasTorch=false,torchEquipped=false,activeHandItem='none';
+
 
 function applyEquipment(target=player,gear=null){if(!target?.userData)return;const e=gear?.equipped||gear||{armor:equippedArmor,pack:equippedPack,helmet:equippedHelmet};if(target.userData.armorVisual)target.userData.armorVisual.visible=!!e.armor;if(target.userData.packVisual)target.userData.packVisual.visible=!!e.pack;if(target.userData.helmetVisual)target.userData.helmetVisual.visible=!!e.helmet;const torchOn=gear?!!(gear.torch&&gear.torchEquipped):!!(hasTorch&&torchEquipped);if(target.userData.carriedTorch)target.userData.carriedTorch.visible=torchOn;if(target.userData.torchLight)target.userData.torchLight.intensity=torchOn?(target.userData.torchLightBase||30):0;if(target.userData.torchBeam)target.userData.torchBeam.intensity=torchOn?(target.userData.torchBeamBase||0):0;}
 function updateGearUI(){const rows=[['equipArmor',hasArmor,equippedArmor],['equipPack',hasPack,equippedPack],['equipHelmet',hasHelmet,equippedHelmet]];for(const [id,owned,on] of rows){const b=$(id);if(b){b.disabled=!owned;b.textContent=!owned?'НЕТ':on?'СНЯТЬ':'НАДЕТЬ';}}const status=[];if(equippedArmor)status.push('броня: −35% урона');if(equippedHelmet)status.push('шлем: −10% урона');if(equippedPack)status.push('рюкзак: +25% восстановления энергии');$('gearStatus').textContent=status.length?'Надето: '+status.join(' · '):'Экипировка пока не надета.';}
 function toggleGear(key){const owned=key==='armor'?hasArmor:key==='pack'?hasPack:hasHelmet;const on=key==='armor'?equippedArmor:key==='pack'?equippedPack:equippedHelmet;if(!owned)return toast('Сначала создай этот предмет в мастерской');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'equipGear',key,equipped:!on}));return;}if(key==='armor')equippedArmor=!equippedArmor;else if(key==='pack')equippedPack=!equippedPack;else equippedHelmet=!equippedHelmet;applyEquipment(player);updateGearUI();save();toast(on?'Экипировка снята':'Экипировка надета');}
-function setServerGear(g){if(!g)return;hasAxe=!!g.axe;hasKnife=!!g.knife;hasSpear=!!g.spear;hasTorch=!!g.torch;torchEquipped=!!g.torchEquipped;if(torchEquipped)activeHandItem='torch';else if(activeHandItem==='torch')activeHandItem='none';hasArmor=!!g.armor;hasPack=!!g.pack;hasHelmet=!!g.helmet;equippedArmor=!!g.equipped?.armor;equippedPack=!!g.equipped?.pack;equippedHelmet=!!g.equipped?.helmet;applyEquipment(player,g);updateHeldItemButton();updateGearUI();syncInventory();if(typeof ngUpdateHotbar==='function')ngUpdateHotbar();}
+function setServerGear(g){if(!g)return;hasAxe=!!g.axe;hasPickaxe=!!g.pickaxe;hasKnife=!!g.knife;hasSpear=!!g.spear;hasTorch=!!g.torch;torchEquipped=!!g.torchEquipped;if(torchEquipped)activeHandItem='torch';else if(activeHandItem==='torch')activeHandItem='none';hasArmor=!!g.armor;hasPack=!!g.pack;hasHelmet=!!g.helmet;equippedArmor=!!g.equipped?.armor;equippedPack=!!g.equipped?.pack;equippedHelmet=!!g.equipped?.helmet;applyEquipment(player,g);updateHeldItemButton();updateGearUI();syncInventory();if(typeof ngUpdateHotbar==='function')ngUpdateHotbar();if(typeof ngUpdateFoodPanel==='function')ngUpdateFoodPanel();}
 $('equipArmor').onclick=()=>toggleGear('armor');$('equipPack').onclick=()=>toggleGear('pack');$('equipHelmet').onclick=()=>toggleGear('helmet');
-function applyHandItemVisual(target,item){if(!target?.userData)return;const u=target.userData;if(u.weapon)u.weapon.visible=item==='spear';if(u.axeVisual)u.axeVisual.visible=item==='axe';if(u.knifeVisual)u.knifeVisual.visible=item==='knife';if(target===player&&u.carriedTorch)u.carriedTorch.visible=item==='torch'&&hasTorch;}
-function updateHeldItemButton(){const b=$('touchItem'),label=$('touchItemLabel');if(!b)return;const names={none:'ПРЕДМЕТ',torch:'ФАКЕЛ',spear:'КОПЬЁ',axe:'ТОПОР',knife:'НОЖ'};b.title=activeHandItem==='none'?'Взять предмет':'Убрать / сменить предмет';if(label)label.textContent=names[activeHandItem]||'ПРЕДМЕТ';b.classList.toggle('primary',activeHandItem!=='none');}
-function selectHandItem(item,quiet=false){const valid=['none','torch','spear','axe','knife'].includes(item)?item:'none';if(valid==='torch'&&!hasTorch){if(!quiet)toast('Сначала создай факел в мастерской');return false;}if(valid==='spear'&&!hasSpear){if(!quiet)toast('Сначала создай копьё в мастерской');return false;}if(valid==='axe'&&!hasAxe){if(!quiet)toast('Сначала создай топор в мастерской');return false;}if(valid==='knife'&&!hasKnife){if(!quiet)toast('Сначала создай нож в мастерской');return false;}
- const wantTorch=valid==='torch';if(hasTorch&&torchEquipped!==wantTorch&&online&&ws?.readyState===1)ws.send(JSON.stringify({type:'toggleTorch'}));torchEquipped=wantTorch&&hasTorch;activeHandItem=valid;applyEquipment(player);applyHandItemVisual(player,valid);updateHeldItemButton();if(!quiet)toast(valid==='none'?'Предмет убран':({torch:'Факел взят в руку',spear:'Копьё взято в руку',axe:'Топор взят в руку',knife:'Нож взят в руку'}[valid]));return true;}
-function cycleHandheldItem(){const available=[];if(hasTorch)available.push('torch');if(hasSpear)available.push('spear');if(hasAxe)available.push('axe');if(hasKnife)available.push('knife');if(!available.length){toast('Сначала создай факел, копьё, топор или нож');return;}const current=available.indexOf(activeHandItem);const next=current<0?available[0]:(current===available.length-1?'none':available[current+1]);selectHandItem(next);}
+function applyHandItemVisual(target,item){if(!target?.userData)return;const u=target.userData;if(u.weapon)u.weapon.visible=item==='spear';if(u.axeVisual)u.axeVisual.visible=item==='axe';if(u.pickaxeVisual)u.pickaxeVisual.visible=item==='pickaxe';if(u.knifeVisual)u.knifeVisual.visible=item==='knife';if(target===player&&u.carriedTorch)u.carriedTorch.visible=item==='torch'&&hasTorch;}
+function updateHeldItemButton(){const b=$('touchItem'),label=$('touchItemLabel');if(!b)return;const names={none:'ПРЕДМЕТ',torch:'ФАКЕЛ',spear:'КОПЬЁ',axe:'ТОПОР',pickaxe:'КИРКА',knife:'НОЖ'};b.title=activeHandItem==='none'?'Взять предмет':'Убрать / сменить предмет';if(label)label.textContent=names[activeHandItem]||'ПРЕДМЕТ';b.classList.toggle('primary',activeHandItem!=='none');}
+function selectHandItem(item,quiet=false){const valid=['none','torch','spear','axe','knife','pickaxe'].includes(item)?item:'none';if(valid==='torch'&&!hasTorch){if(!quiet)toast('Сначала создай факел в мастерской');return false;}if(valid==='spear'&&!hasSpear){if(!quiet)toast('Сначала создай копьё в мастерской');return false;}if(valid==='axe'&&!hasAxe){if(!quiet)toast('Сначала создай топор в мастерской');return false;}if(valid==='pickaxe'&&!hasPickaxe){if(!quiet)toast('Сначала создай кирку в мастерской');return false;}if(valid==='knife'&&!hasKnife){if(!quiet)toast('Сначала создай нож в мастерской');return false;}
+ const wantTorch=valid==='torch';if(hasTorch&&torchEquipped!==wantTorch&&online&&ws?.readyState===1)ws.send(JSON.stringify({type:'toggleTorch'}));torchEquipped=wantTorch&&hasTorch;activeHandItem=valid;applyEquipment(player);applyHandItemVisual(player,valid);updateHeldItemButton();if(!quiet)toast(valid==='none'?'Предмет убран':({torch:'Факел взят в руку',spear:'Копьё взято в руку',axe:'Топор взят в руку',pickaxe:'Кирка взята в руку',knife:'Нож взят в руку'}[valid]));return true;}
+function cycleHandheldItem(){const available=[];if(hasTorch)available.push('torch');if(hasSpear)available.push('spear');if(hasAxe)available.push('axe');if(hasPickaxe)available.push('pickaxe');if(hasKnife)available.push('knife');if(!available.length){toast('Сначала создай инструмент в мастерской');return;}const current=available.indexOf(activeHandItem);const next=current<0?available[0]:(current===available.length-1?'none':available[current+1]);selectHandItem(next);}
 
 
 const inventory={wood:0,stone:0,fiber:0,berries:0,meat:0,hide:0};let hasArmor=false,hasPack=false,hasHelmet=false,equippedArmor=false,equippedPack=false,equippedHelmet=false;const MAX_HP=250;let hp=MAX_HP,stamina=100,hunger=100,third=true,playing=false,gamePaused=false,locked=false,online=false,ws=null,playerId=null,lastNet=0,day=0,attackCooldown=0,jumpV=0,grounded=true,isDead=false;
@@ -1446,10 +1584,13 @@ const moteGeo=new THREE.BufferGeometry(),moteCount=isMobile?18:110,motePositions
 for(let i=0;i<moteCount;i++){const a=rand()*Math.PI*2,r=4+rand()*76;motePositions[i*3]=Math.cos(a)*r;motePositions[i*3+1]=.4+rand()*5;motePositions[i*3+2]=Math.sin(a)*r;}
 moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));
 const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xd5e8bb,size:.07,transparent:true,opacity:.5,depthWrite:false}));island.add(motes);
-const resources=[];const resourceMeshes=new Map();let structures=[];
+const resources=[];const resourceMeshes=new Map();const mineableBoulders=new Map();let structures=[];
 function addResource(id,type,x,z){if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<5)||inTowerAccessCorridor(x,z,1.2))return;const group=new THREE.Group();group.position.set(x,heightAt(x,z),z);let mesh;if(type==='wood'){mesh=new THREE.Group();for(let j=0;j<3;j++){const log=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.2,7),woodMat);log.rotation.z=Math.PI/2;log.position.set((j-1)*.22,.16,0);mesh.add(log);}}else if(type==='stone'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.43,0),stoneMat);mesh.scale.set(1.1,.8,.9);mesh.position.y=.3;}else if(type==='fiber'){mesh=new THREE.Group();for(let j=0;j<5;j++){const stem=new THREE.Mesh(new THREE.ConeGeometry(.12,.9,5),fiberMat);stem.position.set(Math.cos(j*1.25)*.17,.42,Math.sin(j*1.25)*.17);stem.rotation.z=(rand()-.5)*.6;mesh.add(stem);}}else{mesh=new THREE.Group();const bush=new THREE.Mesh(new THREE.SphereGeometry(.38,8,7),leaf2);bush.position.y=.25;mesh.add(bush);for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),berryMat);b.position.set(Math.cos(j*1.25)*.3,.35+rand()*.2,Math.sin(j*1.25)*.3);mesh.add(b);}}group.add(mesh);group.userData={id,type,x,z,active:true};island.add(group);resources.push(group);resourceMeshes.set(id,group);}
-let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>78)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
-function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasSpear)eq.push('🔱 Копьё');if(hasTorch)eq.push(torchEquipped?'🔥 Факел в руке':'🔥 Факел в рюкзаке');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();if(typeof ngUpdateHotbar==='function')ngUpdateHotbar();}
+function makeMineableBoulder(id,x,z,hp=5,maxHp=5){let entry=mineableBoulders.get(id);if(!entry){const group=new THREE.Group();const stone=new THREE.MeshStandardMaterial({color:0x707a76,roughness:.96,metalness:.04});const moss=new THREE.MeshStandardMaterial({color:0x3c6041,roughness:1});const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,2),stone);rock.scale.set(1.25,.95,1.08);rock.rotation.set(.11,rand()*Math.PI*2,-.08);rock.castShadow=true;rock.receiveShadow=true;group.add(rock);for(let k=0;k<4;k++){const patch=new THREE.Mesh(new THREE.SphereGeometry(.28+rand()*.12,8,6),moss);patch.scale.set(1.3,.22,.8);const a=k*Math.PI*.5;patch.position.set(Math.cos(a)*.65,.72+rand()*.18,Math.sin(a)*.58);group.add(patch);}const crack=new THREE.Mesh(new THREE.BoxGeometry(.045,.015,.55),new THREE.MeshStandardMaterial({color:0x343a38,roughness:1}));crack.position.set(-.12,1.02,.04);crack.rotation.z=-.24;group.add(crack);group.position.set(x,heightAt(x,z)+.78,z);group.userData={id,x,z,hp,maxHp,mineable:true};island.add(group);const obstacle={x,z,r:1.42};obstacles.push(obstacle);entry={mesh:group,obstacle,x,z,hp,maxHp,active:true};mineableBoulders.set(id,entry);}entry.hp=hp;entry.maxHp=maxHp;entry.active=true;entry.mesh.visible=true;entry.mesh.position.set(x,heightAt(x,z)+.78,z);entry.mesh.userData.hp=hp;entry.mesh.userData.maxHp=maxHp;}
+function syncMineableBoulders(list){const seen=new Set();for(const b of list||[]){seen.add(b.id);makeMineableBoulder(b.id,Number(b.x)||0,Number(b.y)||0,Number(b.hp)||5,Number(b.maxHp)||5);const entry=mineableBoulders.get(b.id);if(entry){entry.active=!!b.active;entry.mesh.visible=entry.active&&!isBuildPointCovered(entry.x,entry.z);const oi=obstacles.indexOf(entry.obstacle);if(entry.active&&oi<0)obstacles.push(entry.obstacle);else if(!entry.active&&oi>=0)obstacles.splice(oi,1);}}for(const [id,entry] of mineableBoulders){if(!seen.has(id)){island.remove(entry.mesh);const oi=obstacles.indexOf(entry.obstacle);if(oi>=0)obstacles.splice(oi,1);mineableBoulders.delete(id);}}}
+function seedOfflineBoulders(){for(let i=0;i<14;i++){const a=rand()*Math.PI*2,r=16+rand()*57,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-15,z-18)<13||towerSites.some(t=>Math.hypot(x-t.x,z-t.z)<9)||obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<3))continue;makeMineableBoulder('local-boulder-'+i,x,z,4,4);}}
+let rid=0;for(let i=0;i<140;i++){const a=rand()*Math.PI*2,r=5+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>78)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
+function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasPickaxe)eq.push('⛏ Кирка горняка');if(hasSpear)eq.push('🔱 Копьё');if(hasTorch)eq.push(torchEquipped?'🔥 Факел в руке':'🔥 Факел в рюкзаке');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();if(typeof ngUpdateHotbar==='function')ngUpdateHotbar();}
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
 function showDeathScreen(){
  if(isDead)return;isDead=true;hp=0;resting=false;player.userData.pose='stand';
@@ -1464,20 +1605,20 @@ function completeRespawn(x=0,z=8,floorY=heightAt(0,8)){
 }
 function respawnPlayer(){if(!isDead)return;if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'respawn'}));return;}completeRespawn();}
 
-function save(){const data={x:player.position.x,z:player.position.z,playerY:player.position.y,inCave:!!player.userData.inCave,caveExitArmed:!!player.userData.caveExitArmed,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasSpear,hasTorch,torchEquipped,activeHandItem,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
-function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;const sx=Number(d.x),sz=Number(d.z);if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>76)return false;const savedY=Number.isFinite(Number(d.playerY))?Number(d.playerY):heightAt(sx,sz);player.position.set(sx,savedY,sz);player.userData.inCave=!!d.inCave||!!(caveSample(sx,sz)&&savedY<heightAt(sx,sz)-.9);player.userData.caveExitArmed=!!d.caveExitArmed||(player.userData.inCave&&savedY<heightAt(sx,sz)-1.2);Object.assign(inventory,d.inventory||{});const savedHp=Number(d.hp);hp=Number.isFinite(savedHp)?Math.max(0,Math.min(MAX_HP,savedHp)):MAX_HP;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;activeHandItem=['torch','spear','axe','knife'].includes(d.activeHandItem)?d.activeHandItem:(torchEquipped?'torch':'none');player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);applyHandItemVisual(player,activeHandItem);updateHeldItemButton();for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
+function save(){const data={x:player.position.x,z:player.position.z,playerY:player.position.y,inCave:!!player.userData.inCave,caveExitArmed:!!player.userData.caveExitArmed,inventory,hp,stamina,hunger,structures:structures.map(s=>({x:s.position.x,z:s.position.z})),hasKnife,hasAxe,hasPickaxe,hasSpear,hasTorch,torchEquipped,activeHandItem,hasArmor,hasPack,hasHelmet,equippedArmor,equippedPack,equippedHelmet};localStorage.setItem('kromka-save-v2',JSON.stringify(data));toast('Мир сохранён на этом устройстве');}
+function load(){try{const d=JSON.parse(localStorage.getItem('kromka-save-v2'));if(!d)return false;const sx=Number(d.x),sz=Number(d.z);if(!Number.isFinite(sx)||!Number.isFinite(sz)||Math.hypot(sx,sz)>76)return false;const savedY=Number.isFinite(Number(d.playerY))?Number(d.playerY):heightAt(sx,sz);player.position.set(sx,savedY,sz);player.userData.inCave=!!d.inCave||!!(caveSample(sx,sz)&&savedY<heightAt(sx,sz)-.9);player.userData.caveExitArmed=!!d.caveExitArmed||(player.userData.inCave&&savedY<heightAt(sx,sz)-1.2);Object.assign(inventory,d.inventory||{});const savedHp=Number(d.hp);hp=Number.isFinite(savedHp)?Math.max(0,Math.min(MAX_HP,savedHp)):MAX_HP;stamina=d.stamina??100;hunger=d.hunger??100;hasKnife=!!d.hasKnife;hasAxe=!!d.hasAxe;hasPickaxe=!!d.hasPickaxe;hasSpear=!!d.hasSpear;hasTorch=!!d.hasTorch;torchEquipped=!!d.torchEquipped;activeHandItem=['torch','spear','axe','knife','pickaxe'].includes(d.activeHandItem)?d.activeHandItem:(torchEquipped?'torch':'none');player.userData.carriedTorch.visible=hasTorch&&torchEquipped;hasArmor=!!d.hasArmor;hasPack=!!d.hasPack;hasHelmet=!!d.hasHelmet;equippedArmor=!!d.equippedArmor;equippedPack=!!d.equippedPack;equippedHelmet=!!d.equippedHelmet;applyEquipment(player);applyHandItemVisual(player,activeHandItem);updateHeldItemButton();for(const s of d.structures||[])placeShelter(s.x,s.z,false);syncInventory();return true;}catch{return false;}}
+seedOfflineBoulders();
 const shelterDoors=[];
 // The fixed expedition outpost has a real interactive hinged door too.
 shelterDoors.push({hinge:labDoor,x:HOUSE_X-.98*HOUSE_SCALE_X,z:HOUSE_Z+HOUSE_FRONT*HOUSE_SCALE_Z,open:false,group:lab});
 function clearBuildingSite(x,z,rx=7,rz=6){
  // Remove instanced grass beneath each replicated placed building piece.
  const hiddenMatrix=new THREE.Object3D();hiddenMatrix.position.set(0,-1000,0);hiddenMatrix.scale.setScalar(0);hiddenMatrix.updateMatrix();
- for(const patch of grassPatches){let changed=false;for(const item of patch.instances){if(!item.hidden&&Math.abs(item.x-x)<rx&&Math.abs(item.z-z)<rz){patch.mesh.setMatrixAt(item.id,hiddenMatrix.matrix);item.hidden=true;changed=true;}}if(changed)patch.mesh.instanceMatrix.needsUpdate=true;}
- for(const [id,t] of treeMeshes){if(Math.abs(t.x-x)<rx+1.5&&Math.abs(t.z-z)<rz+1.5){island.remove(t.mesh);treeMeshes.delete(id);const i=obstacles.indexOf(t.obstacle);if(i>=0)obstacles.splice(i,1);}}
- for(let i=foliage.length-1;i>=0;i--){const f=foliage[i];if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){
-  if(f.instances){const hidden=new THREE.Object3D();hidden.position.set(0,-1000,0);hidden.scale.setScalar(0);hidden.updateMatrix();for(const item of f.instances){item.mesh.setMatrixAt(item.id,hidden.matrix);item.mesh.instanceMatrix.needsUpdate=true;}}
-  else if(f.mesh)island.remove(f.mesh);
-  foliage.splice(i,1);
+ for(const patch of grassPatches){let changed=false;for(const item of patch.instances){if(!item.hidden&&Math.abs(item.x-x)<rx&&Math.abs(item.z-z)<rz){item.originalMatrix=item.originalMatrix||new THREE.Matrix4();patch.mesh.getMatrixAt(item.id,item.originalMatrix);patch.mesh.setMatrixAt(item.id,hiddenMatrix.matrix);item.hidden=true;changed=true;}}if(changed)patch.mesh.instanceMatrix.needsUpdate=true;}
+ for(const [id,t] of treeMeshes){if(Math.abs(t.x-x)<rx+1.5&&Math.abs(t.z-z)<rz+1.5){t.mesh.visible=false;const i=obstacles.indexOf(t.obstacle);if(i>=0)obstacles.splice(i,1);}}
+ for(const f of foliage){if(Math.abs(f.x-x)<rx&&Math.abs(f.z-z)<rz){
+  if(f.instances){const hidden=new THREE.Object3D();hidden.position.set(0,-1000,0);hidden.scale.setScalar(0);hidden.updateMatrix();for(const item of f.instances){if(!item.hidden){item.originalMatrix=item.originalMatrix||new THREE.Matrix4();item.mesh.getMatrixAt(item.id,item.originalMatrix);item.mesh.setMatrixAt(item.id,hidden.matrix);item.hidden=true;item.mesh.instanceMatrix.needsUpdate=true;}}}
+  else if(f.mesh)f.mesh.visible=false;
  }}
 }
 clearBuildingSite(HOUSE_X,HOUSE_Z,8.6,8.6);
@@ -1494,15 +1635,15 @@ function placeShelter(x,z,notify=true){
  part(11.8,.22,9.8,trim,0,.42,0);
  for(let i=0;i<24;i++)part(.47,.09,9.55,plank,-5.4+i*.47,.58,0);
  // framed rear wall with horizontal timber courses
- for(let y=.9;y<3.05;y+=.42)part(11.4,.34,.18,wood,0,y,-4.78);
+ for(let y=.79;y<3.05;y+=.42)part(11.4,.34,.18,wood,0,y,-4.78);
  for(let xx=-5.55;xx<=5.56;xx+=1.85)part(.16,2.65,.22,trim,xx,1.95,-4.78);
  // front wall leaves a wide entry; side panels flank the hinged double door
- for(let y=.9;y<2.75;y+=.42){part(3.65,.34,.18,wood,-3.72,y,4.78);part(3.65,.34,.18,wood,3.72,y,4.78);}
+ for(let y=.79;y<2.75;y+=.42){part(3.65,.34,.18,wood,-3.72,y,4.78);part(3.65,.34,.18,wood,3.72,y,4.78);}
  for(const xx of [-5.55,-1.82,1.82,5.55])part(.18,2.55,.24,trim,xx,1.9,4.78);
  part(3.75,.22,.22,trim,0,2.78,4.78);
  // side walls: large real glazed windows with sill, lintel, mullions and shutters
  for(const side of [-1,1]){
-  for(let y=.9;y<3.05;y+=.42){part(.18,.34,9.45,wood,side*5.68,y,0);}
+  for(let y=.79;y<3.05;y+=.42){part(.18,.34,9.45,wood,side*5.68,y,0);}
   for(const zz of [-4.72,-2.35,0,2.35,4.72])part(.22,2.6,.18,trim,side*5.68,1.92,zz);
   for(const zz of [-2.35,2.35]){
    const pane=new THREE.Mesh(new THREE.BoxGeometry(.045,1.38,1.95),glass);pane.position.set(side*5.68,2.0,zz);g.add(pane);
@@ -1569,6 +1710,8 @@ const buildCosts={
 };
 let selectedBuild=null,buildOpen=false;
 const builtPieces=new Map();
+function isBuildPointCovered(x,z){for(const g of builtPieces.values()){const kind=g.userData.kind;const dx=x-g.position.x,dz=z-g.position.z,c=Math.cos(-g.rotation.y),ss=Math.sin(-g.rotation.y),lx=dx*c-dz*ss,lz=dx*ss+dz*c;if(Math.abs(lx)<1.06&&Math.abs(lz)<1.06)return true;}return false;}
+function refreshBuildOcclusion(){for(const r of resources){r.visible=!!r.userData.active&&!isBuildPointCovered(r.userData.x,r.userData.z);}for(const entry of mineableBoulders.values())entry.mesh.visible=!!entry.active&&!isBuildPointCovered(entry.x,entry.z);const hidden=new THREE.Object3D();hidden.position.set(0,-1000,0);hidden.scale.setScalar(0);hidden.updateMatrix();for(const t of treeMeshes.values()){const covered=isBuildPointCovered(t.x,t.z);t.mesh.visible=!covered;const oi=obstacles.indexOf(t.obstacle);if(covered&&oi>=0)obstacles.splice(oi,1);else if(!covered&&oi<0)obstacles.push(t.obstacle);}for(const patch of grassPatches){let dirty=false;for(const item of patch.instances){const covered=isBuildPointCovered(item.x,item.z);if(covered&&!item.hidden){item.originalMatrix=item.originalMatrix||new THREE.Matrix4();patch.mesh.getMatrixAt(item.id,item.originalMatrix);patch.mesh.setMatrixAt(item.id,hidden.matrix);item.hidden=true;dirty=true;}else if(!covered&&item.hidden&&item.originalMatrix){patch.mesh.setMatrixAt(item.id,item.originalMatrix);item.hidden=false;dirty=true;}}if(dirty)patch.mesh.instanceMatrix.needsUpdate=true;}for(const f of foliage){const covered=isBuildPointCovered(f.x,f.z);if(f.instances){const hiddenObj=new THREE.Object3D();hiddenObj.position.set(0,-1000,0);hiddenObj.scale.setScalar(0);hiddenObj.updateMatrix();let dirty=false;for(const item of f.instances){if(covered&&!item.hidden){item.originalMatrix=item.originalMatrix||new THREE.Matrix4();item.mesh.getMatrixAt(item.id,item.originalMatrix);item.mesh.setMatrixAt(item.id,hiddenObj.matrix);item.hidden=true;dirty=true;}else if(!covered&&item.hidden&&item.originalMatrix){item.mesh.setMatrixAt(item.id,item.originalMatrix);item.hidden=false;dirty=true;}}if(dirty)for(const item of f.instances)item.mesh.instanceMatrix.needsUpdate=true;}else if(f.mesh)f.mesh.visible=!covered;}}
 function makeBuildMesh(kind,x,z,id,rotation=0){
  const group=new THREE.Group();group.position.set(x,heightAt(x,z),z);group.rotation.y=Number(rotation)||0;
  const wood=mat(0x8b633e),plank=mat(0xa77b4d),stone=mat(0x737d78),glass=new THREE.MeshStandardMaterial({color:0x8fd8d2,transparent:true,opacity:.42,roughness:.2});
@@ -1666,7 +1809,7 @@ function placeSelectedBuild(){
  const {x,z,rotation}=target;
  if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'buildPiece',kind:selectedBuild,x,z,rotation}));return true;}
  for(const [k,v] of Object.entries(cost))inventory[k]-=v;
- syncInventory();clearBuildingSite(x,z,.92,.92);makeBuildMesh(selectedBuild,x,z,'local-'+Date.now()+Math.random(),rotation);ngMissionEvent('build',1);toast('Постройка размещена');return true;
+ syncInventory();clearBuildingSite(x,z,.92,.92);makeBuildMesh(selectedBuild,x,z,'local-'+Date.now()+Math.random(),rotation);refreshBuildOcclusion();ngMissionEvent('build',1);toast('Постройка размещена');return true;
 }
 document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{
  selectedBuild=b.dataset.build;buildOpen=false;
@@ -1688,6 +1831,7 @@ function getAimedTarget(){
  const entries=[];
  for(const r of resources)if(r.visible&&r.userData.active)entries.push({root:r,type:'resource',data:r,range:RESOURCE_COLLECT_RANGE,x:r.userData.x,z:r.userData.z});
  for(const [id,t] of treeMeshes)if(t.mesh?.visible)entries.push({root:t.mesh,type:'tree',data:{id,...t},range:4.5,x:t.x,z:t.z});
+ for(const [id,b] of mineableBoulders)if(b.active&&b.mesh.visible)entries.push({root:b.mesh,type:'boulder',data:{id,...b},range:5.6,x:b.x,z:b.z});
  for(const c of creatures)if(!c.dead&&c.mesh?.visible)entries.push({root:c.mesh,type:'animal',data:c,range:5.0,x:c.x,z:c.z});
  for(const g of builtPieces.values())if(g.userData.furniture)entries.push({root:g,type:'furniture',data:{kind:g.userData.kind,position:g.position,rotation:g.rotation.y,source:g},range:3.4,x:g.position.x,z:g.position.z});
  for(const f of houseFurnitureAimMeshes)entries.push({root:f.mesh,type:'furniture',data:f.furniture,range:f.furniture.interactOnly?3.15:3.35,x:f.furniture.x,z:f.furniture.z});
@@ -1835,7 +1979,7 @@ function useFurniture(target=getAimedTarget()){
 function performUseAction(){const target=getAimedTarget();if(target?.type==='drop'){if(online)ngSend({type:'pickupDrop',dropId:target.data.id});else{inventory[target.data.itemType]=(inventory[target.data.itemType]||0)+target.data.amount;const g=ngDropMeshes.get(target.data.id);if(g)island.remove(g);ngDropMeshes.delete(target.data.id);syncInventory();}return;}if(target?.type==='building'&&target.data.kind==='door'){ngSend({type:'toggleBuildDoor',pieceId:target.data.netId});return;}if(target?.type==='resource'||target?.type==='tree'){gather(target);return;}if(target)playUseSound();if(!useFurniture(target))gather(target);}
 
 function nearTree(){let best=null,dist=3.7;for(const [id,t] of treeMeshes){const d=Math.hypot(player.position.x-t.x,player.position.z-t.z);if(d<dist){dist=d;best={id,...t};}}return best;}
-function chopTree(target){const t=target?.type==='tree'?target.data:null;if(!t)return false;if(!hasAxe)return toast('Нужен топор: создай его в мастерской');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'chopTree',treeId:t.id}));return true;}playWoodSound();const live=treeMeshes.get(t.id);if(!live)return false;live.hp--;toast(live.hp>0?`Дерево повреждено · осталось ударов: ${live.hp}`:'Дерево срублено · +8 дерева');if(live.hp<=0){island.remove(live.mesh);treeMeshes.delete(t.id);const i=obstacles.indexOf(live.obstacle);if(i>=0)obstacles.splice(i,1);inventory.wood+=8;syncInventory();}return true;}
+function chopTree(target){const t=target?.type==='tree'?target.data:null;if(!t)return false;if(!hasAxe)return toast('Нужен топор: создай его в мастерской');if(activeHandItem!=='axe')return toast('Возьми топор в руку');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'chopTree',treeId:t.id}));return true;}playWoodSound();const live=treeMeshes.get(t.id);if(!live)return false;live.hp--;toast(live.hp>0?`Дерево повреждено · осталось ударов: ${live.hp}`:'Дерево срублено · +8 дерева');if(live.hp<=0){island.remove(live.mesh);treeMeshes.delete(t.id);const i=obstacles.indexOf(live.obstacle);if(i>=0)obstacles.splice(i,1);inventory.wood+=8;syncInventory();}return true;}
 function gather(target=getAimedTarget()){
  if(target?.type==='tree'){chopTree(target);return;}
  if(target?.type!=='resource')return toast('Наведи прицел на ресурс поблизости');
@@ -1917,21 +2061,50 @@ function syncBuildPieces(list){
  const seen=new Set();
  for(const p of list||[]){seen.add(p.id);if(!builtPieces.has(p.id)){clearBuildingSite(p.x,p.y,.92,.92);makeBuildMesh(p.kind,p.x,p.y,p.id,p.rotation||0);}const pieceMesh=builtPieces.get(p.id);if(pieceMesh){pieceMesh.userData.open=!!p.open;const leaf=pieceMesh.children.find(c=>c.userData?.isDoor);if(leaf)leaf.rotation.y=p.open?-Math.PI/2:0;}}
  for(const [id,obj] of builtPieces){if(!seen.has(id)&&!id.startsWith('local-')){island.remove(obj);builtPieces.delete(id);}}
+ refreshBuildOcclusion();
 }
+
+function makeCaveEnemyVisual(a){
+ const before=creatures.length;
+ if(a.kind==='cave_boss'||a.kind==='cave_brute')makeFogMonster(a.x,a.y);else makeStalker(a.x,a.y);
+ const c=creatures[before]||creatures[creatures.length-1];
+ if(!c)return null;
+ c.isCaveEnemy=true;c.floorY=Number(a.floorY)||-7;
+ c.name=a.name||(a.kind==='cave_boss'?'Древний страж':'Пещерный охотник');
+ const boss=a.kind==='cave_boss',brute=a.kind==='cave_brute';
+ const scale=boss?1.28:brute?1.12:1.02;c.mesh.scale.setScalar(scale);
+ const armorMat=new THREE.MeshStandardMaterial({color:boss?0x263f43:0x343d39,roughness:.86,metalness:.16,emissive:boss?0x123b42:0x101715,emissiveIntensity:boss?.48:.12});
+ const crystalMat=new THREE.MeshStandardMaterial({color:boss?0x54c6c0:0x879b91,emissive:boss?0x1c9b9b:0x29443d,emissiveIntensity:boss?2.2:.6,roughness:.28,metalness:.15});
+ for(let side of [-1,1]){
+  const shoulder=new THREE.Mesh(new THREE.IcosahedronGeometry(boss?.32:.23,1),armorMat);
+  shoulder.position.set(side*(boss?.47:.39),boss?2.03:1.72,.02);shoulder.scale.set(1,.72,1.28);shoulder.castShadow=true;c.mesh.add(shoulder);
+  const spike=new THREE.Mesh(new THREE.ConeGeometry(boss?.15:.105,boss?.72:.46,7),crystalMat);
+  spike.position.set(side*(boss?.42:.34),boss?2.48:2.02,-.08);spike.rotation.z=side*-.34;spike.castShadow=true;c.mesh.add(spike);
+ }
+ if(boss){
+  const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.42,1),crystalMat);crest.position.set(0,3.08,-.18);crest.scale.set(.8,1.5,.8);crest.castShadow=true;c.mesh.add(crest);
+  if(!isLowEnd){const aura=new THREE.PointLight(0x42bfc1,1.55,7,2);aura.position.set(0,2.35,.15);c.mesh.add(aura);c.mesh.userData.caveBossLight=aura;}
+  c.mesh.userData.caveBoss=true;
+ }
+ c.mesh.userData.caveEnemy=true;
+ return c;
+}
+
 function syncAnimals(list){
  const seen=new Set();
  for(const a of list||[]){
   seen.add(a.id);
   let c=creatures.find(x=>x.id===a.id);
   if(!c){
-   if(a.kind==='deer')makeDeer(a.x,a.y);
-   else if(a.kind==='fog')makeFogMonster(a.x,a.y);
-   else makeStalker(a.x,a.y);
-   c=creatures[creatures.length-1];c.id=a.id;
-   c.screamSeq=Number(a.screamSeq)||0;
+   if(a.cave||String(a.kind||'').startsWith('cave_'))c=makeCaveEnemyVisual(a);
+   else if(a.kind==='deer'){makeDeer(a.x,a.y);c=creatures[creatures.length-1];}
+   else if(a.kind==='fog'){makeFogMonster(a.x,a.y);c=creatures[creatures.length-1];}
+   else{makeStalker(a.x,a.y);c=creatures[creatures.length-1];}
+   if(c){c.id=a.id;c.screamSeq=Number(a.screamSeq)||0;}
   }
+  if(!c)continue;
   const previousScream=c.screamSeq||0;
-  c.serverManaged=true;c.fogBorn=a.kind==='fog'||!!a.fogBorn;
+  c.serverManaged=true;c.fogBorn=a.kind==='fog'||!!a.fogBorn;c.isCaveEnemy=!!a.cave||String(a.kind||'').startsWith('cave_');c.floorY=Number.isFinite(Number(a.floorY))?Number(a.floorY):-7;
   c.passive=a.kind==='deer';
   c.targetX=Number(a.x)||0;c.targetZ=Number(a.y)||0;c.targetAngle=Number.isFinite(Number(a.angle))?Number(a.angle):(c.targetAngle??0);
   c.x=Number.isFinite(c.x)?c.x:c.targetX;c.z=Number.isFinite(c.z)?c.z:c.targetZ;
@@ -1947,7 +2120,7 @@ function syncAnimals(list){
    if(distance<48){if(c.fogBorn)playFogScream(c,distance);else if(!c.passive)playStalkerGrowl(c,distance);}
   }
   if(c.dead){island.remove(c.mesh);continue;}
-  c.mesh.position.set(c.x,heightAt(c.x,c.z),c.z);
+  c.mesh.position.set(c.x,c.isCaveEnemy?c.floorY:heightAt(c.x,c.z),c.z);
  }
  for(const c of creatures){
   if(c.serverManaged&&!seen.has(c.id)){c.dead=true;island.remove(c.mesh);}
@@ -1972,10 +2145,10 @@ function connect(){
    if(m.type==='pieceDestroyed'&&typeof ngSyncDrops==='function')ngSyncDrops(m.drops||[]);
    if(m.type==='moveRejected'){player.position.set(Number(m.x)||0,Number.isFinite(Number(m.floorY))?Number(m.floorY):heightAt(m.x,m.y),Number(m.y)||0);}
    if(m.type==='welcome'){
-    online=true;playerId=m.id;reconnectDelay=1200;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}serverWeather=m.weather||null;if(Number.isFinite(m.hp))hp=m.hp;const self=(m.players||[]).find(q=>q.id===playerId);if(self){let sx=Number(self.x)||0,sz=Number(self.y)||0,sy=Number.isFinite(Number(self.floorY))?Number(self.floorY):heightAt(sx,sz);if(isTowerNoSpawnZone(sx,sz)&&Math.abs(sy-heightAt(sx,sz))<.9){const safe=findSafeTowerSpawn(sx,sz);sx=safe.x;sz=safe.z;sy=heightAt(sx,sz);player.userData.towerRampId=null;ws.send(JSON.stringify({type:'move',x:sx,y:sz,floorY:sy,angle:player.rotation.y,moving:false,running:false,hp}));toast('Стартовая точка перенесена из-под вышки');}player.position.set(sx,sy,sz);player.rotation.y=Number(self.angle)||0;resting=!!self.resting;player.userData.pose=self.dead?'lie':(self.pose||'stand');}syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
+    online=true;playerId=m.id;reconnectDelay=1200;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}serverWeather=m.weather||null;if(Number.isFinite(m.hp))hp=m.hp;const self=(m.players||[]).find(q=>q.id===playerId);if(self){let sx=Number(self.x)||0,sz=Number(self.y)||0,sy=Number.isFinite(Number(self.floorY))?Number(self.floorY):heightAt(sx,sz);if(isTowerNoSpawnZone(sx,sz)&&Math.abs(sy-heightAt(sx,sz))<.9){const safe=findSafeTowerSpawn(sx,sz);sx=safe.x;sz=safe.z;sy=heightAt(sx,sz);player.userData.towerRampId=null;ws.send(JSON.stringify({type:'move',x:sx,y:sz,floorY:sy,angle:player.rotation.y,moving:false,running:false,hp}));toast('Стартовая точка перенесена из-под вышки');}player.position.set(sx,sy,sz);player.rotation.y=Number(self.angle)||0;resting=!!self.resting;player.userData.pose=self.dead?'lie':(self.pose||'stand');}for(let i=creatures.length-1;i>=0;i--){const c=creatures[i];if(!c.serverManaged){island.remove(c.mesh);creatures.splice(i,1);}}syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
     for(const r of resources){island.remove(r);resourceMeshes.delete(r.userData.id);}
     resources.length=0;resourceMeshes.clear();
-    for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);
+    for(const n of m.nodes)addResource(n.id,n.type,n.x,n.y);syncMineableBoulders(m.boulders||[]);
     setServerInventory(m.inventory,m.gear);
     updateRemotePlayers(m.players||[]);syncBuildPieces(m.pieces||[]);for(const q of m.players||[])if(q.id!==playerId&&typeof ngEnsurePeer==='function')ngEnsurePeer(q.id);
     for(const s of m.shelters||[]){placeShelter(s.x,s.y,false);const structure=structures.at(-1);structure.userData.netId=s.id;const door=shelterDoors.find(d=>d.group===structure);if(door){door.group.userData.netId=s.id;door.open=!!s.open;door.hinge.rotation.y=door.open?-Math.PI*.5:0;}}
@@ -1983,10 +2156,10 @@ function connect(){
    }
    if(m.type==='state'){
     const self=(m.players||[]).find(p=>p.id===playerId);if(self){if(Number.isFinite(Number(self.hp)))hp=Math.max(0,Math.min(MAX_HP,Number(self.hp)));if(self.dead||hp<=0)showDeathScreen();setStats();}
-    if(m.weather)serverWeather=m.weather;syncAnimals(m.animals||[]);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
+    if(m.weather)serverWeather=m.weather;syncAnimals(m.animals||[]);if(m.boulders)syncMineableBoulders(m.boulders);for(const t of m.trees||[])if(!t.active){const live=treeMeshes.get(t.id);if(live){island.remove(live.mesh);treeMeshes.delete(t.id);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
     for(const n of m.nodes){
      const r=resourceMeshes.get(n.id);
-     if(r){r.userData.active=n.active;r.visible=n.active;}
+     if(r){r.userData.active=n.active;r.visible=!!n.active&&!isBuildPointCovered(r.userData.x,r.userData.z);}
     }
     for(const s of m.shelters){
      let structure=structures.find(x=>x.userData.netId===s.id);
@@ -1996,8 +2169,8 @@ function connect(){
     syncBuildPieces(m.pieces||[]);
     updateRemotePlayers(m.players||[]);
    }
-   if(m.type==='inventory')setServerInventory(m.inventory,m.gear);if(m.type==='gathered')playGatherSound();if(m.type==='treeHit'){playWoodSound();toast('Удар по дереву · осталось ударов: '+m.hp);}if(m.type==='treeChopped'){playWoodSound();const live=treeMeshes.get(m.treeId);if(live){island.remove(live.mesh);treeMeshes.delete(m.treeId);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
-   if(m.type==='damage'){playCombatSound(true);const dealt=Number(m.amount)||0;hp=Number.isFinite(m.hp)?Math.max(0,Math.min(MAX_HP,m.hp)):Math.max(0,hp-dealt);setStats();const attacker=m.attackerName||'Неизвестный монстр';toast(attacker+' атаковал тебя! −'+dealt+' HP'+(Number(m.rawAmount)>dealt?' (экипировка смягчила удар)':''));if(m.dead||hp<=0)showDeathScreen();}
+   if(m.type==='inventory')setServerInventory(m.inventory,m.gear);if(m.type==='gathered')playGatherSound();if(m.type==='boulderHit')toast('Удар киркой · прочность '+m.hp+'/'+m.maxHp);if(m.type==='boulderMined')toast('Валун разрушен · +'+(m.amount||8)+' камня');if(m.type==='treeHit'){playWoodSound();toast('Удар по дереву · осталось ударов: '+m.hp);}if(m.type==='treeChopped'){playWoodSound();const live=treeMeshes.get(m.treeId);if(live){island.remove(live.mesh);treeMeshes.delete(m.treeId);const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);}}
+   if(m.type==='bossDefeated'){toast('БОСС ПОВЕРЖЕН: '+(m.bossName||'Страж')+' · награда получена');}if(m.type==='damage'){playCombatSound(true);const dealt=Number(m.amount)||0;hp=Number.isFinite(m.hp)?Math.max(0,Math.min(MAX_HP,m.hp)):Math.max(0,hp-dealt);setStats();const attacker=m.attackerName||'Неизвестный монстр';toast(attacker+' атаковал тебя! −'+dealt+' HP'+(Number(m.rawAmount)>dealt?' (экипировка смягчила удар)':''));if(m.dead||hp<=0)showDeathScreen();}
    if(m.type==='gathered')toast('Ресурс добавлен в общий инвентарь');
    if(m.type==='respawn'){completeRespawn(Number(m.x)||0,Number(m.y)||8,Number.isFinite(Number(m.floorY))?Number(m.floorY):heightAt(0,8));}
    if(m.type==='error')toast(m.message);
@@ -2019,7 +2192,7 @@ function resumeGame(){if(!playing||!gamePaused)return;gamePaused=false;$('menu')
 window.__KROMKA_IS_PAUSED=()=>gamePaused;window.__KROMKA_RESUME=resumeGame;window.__KROMKA_SAVE_FOR_RELOAD=()=>{if(playing)save();};
 $('pauseResumeBtn').onclick=resumeGame;$('menuBtn').onclick=()=>{if(gamePaused)resumeGame();else pauseGame();};
 window.__KROMKA_START=start;$('startStatus').textContent='Игровой модуль загружен. Можно начинать.';$('respawnBtn').onclick=respawnPlayer;$('continueBtn').onclick=()=>{if(load())toast('Сохранение загружено');else toast('Сохранение не найдено');start();};
-window.addEventListener('keydown',e=>{if(!playing)return;if(resting&&['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code))exitRestPose(false);keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyM'&&!e.repeat){audioMuted=!audioMuted;localStorage.setItem('kromka-audio-muted',String(audioMuted));if(gameMasterGain)gameMasterGain.gain.setTargetAtTime(audioMuted?0:.68*audioVolume,horrorAudio?.currentTime||0,.08);toast(audioMuted?'Звук выключен':'Звук включён');}if(isDead){if(e.code==='Escape')e.preventDefault();return;}if(e.code==='KeyV')switchCamera();if(e.code==='KeyT'&&playing){if(!hasTorch)toast('Сначала создай факел в мастерской');else selectHandItem(activeHandItem==='torch'?'none':'torch');}if(e.code==='KeyE'&&playing)performUseAction();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing){if(buildOpen||selectedBuild)exitBuildMode();else openBuild();}if(e.code==='KeyX'&&playing&&(buildOpen||selectedBuild))exitBuildMode();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){e.preventDefault();if(gamePaused){resumeGame();return;}const hasTransient=selectedBuild||buildOpen||$('bagPanel').style.display==='block'||$('bookPanel').style.display==='block'||$('craftPanel').style.display==='block'||$('ngChatPanel')?.style.display==='block'||$('ngEmotePanel')?.style.display==='block'||$('ngDropPanel')?.style.display==='block'||$('ngMissionPanel')?.style.display==='block';if(hasTransient){if(selectedBuild||buildOpen)exitBuildMode();$('bagPanel').style.display='none';$('bookPanel').style.display='none';$('craftPanel').style.display='none';if($('ngChatPanel'))$('ngChatPanel').style.display='none';if($('ngEmotePanel'))$('ngEmotePanel').style.display='none';if($('ngDropPanel'))$('ngDropPanel').style.display='none';if($('ngMissionPanel'))$('ngMissionPanel').style.display='none';craftOpen=false;document.getElementById('houseChestPanel')?.remove();document.exitPointerLock?.();return;}pauseGame();return;}});
+window.addEventListener('keydown',e=>{if(!playing)return;const typingTarget=e.target||document.activeElement;if(typingTarget&&(typingTarget.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(typingTarget.tagName)||typingTarget.closest?.('[contenteditable="true"]')))return;if(resting&&['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code))exitRestPose(false);keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyM'&&!e.repeat){audioMuted=!audioMuted;localStorage.setItem('kromka-audio-muted',String(audioMuted));if(gameMasterGain)gameMasterGain.gain.setTargetAtTime(audioMuted?0:.68*audioVolume,horrorAudio?.currentTime||0,.08);toast(audioMuted?'Звук выключен':'Звук включён');}if(isDead){if(e.code==='Escape')e.preventDefault();return;}if(e.code==='KeyV')switchCamera();if(e.code==='KeyT'&&playing){if(!hasTorch)toast('Сначала создай факел в мастерской');else selectHandItem(activeHandItem==='torch'?'none':'torch');}if(e.code==='KeyE'&&playing)performUseAction();if(e.code==='KeyB'&&playing)build();if(e.code==='KeyG'&&playing){if(buildOpen||selectedBuild)exitBuildMode();else openBuild();}if(e.code==='KeyX'&&playing&&(buildOpen||selectedBuild))exitBuildMode();if(e.code==='KeyC'&&playing)toggleCraft();if(e.code==='KeyI'&&playing)togglePanel('bagPanel');if(e.code==='KeyH'&&playing)togglePanel('bookPanel');if(e.code==='Escape'&&playing){e.preventDefault();if(gamePaused){resumeGame();return;}const hasTransient=selectedBuild||buildOpen||$('bagPanel').style.display==='block'||$('bookPanel').style.display==='block'||$('craftPanel').style.display==='block'||$('ngChatPanel')?.style.display==='block'||$('ngEmotePanel')?.style.display==='block'||$('ngDropPanel')?.style.display==='block'||$('ngMissionPanel')?.style.display==='block'||$('ngFoodPanel')?.style.display==='block';if(hasTransient){if(selectedBuild||buildOpen)exitBuildMode();$('bagPanel').style.display='none';$('bookPanel').style.display='none';$('craftPanel').style.display='none';if($('ngChatPanel'))$('ngChatPanel').style.display='none';if($('ngEmotePanel'))$('ngEmotePanel').style.display='none';if($('ngDropPanel'))$('ngDropPanel').style.display='none';if($('ngMissionPanel'))$('ngMissionPanel').style.display='none';if($('ngFoodPanel'))$('ngFoodPanel').style.display='none';craftOpen=false;document.getElementById('houseChestPanel')?.remove();document.exitPointerLock?.();return;}pauseGame();return;}});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});window.addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(!playing)return;renderer.domElement.focus({preventScroll:true});if(!isMobile&&!document.pointerLockElement){try{const result=renderer.domElement.requestPointerLock?.();if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(_){}}});
 document.addEventListener('pointerlockchange',()=>locked=!!document.pointerLockElement);
@@ -2394,23 +2567,23 @@ function cameraUpdate(){
    const safeDistance=Math.max(.48,lo-.06);
    const cx=player.position.x+dx*safeDistance,cz=player.position.z+dz*safeDistance;
    const camFloor=caveSample(cx,cz)?.y??player.position.y;
-   camera.position.set(cx,camFloor+2.12,cz);
+   camera.position.set(cx,camFloor+2.28,cz);
    camera.fov=baseCameraFov;camera.updateProjectionMatrix();
-   camera.lookAt(target.x,target.y+1.08,target.z);
+   camera.lookAt(target.x,target.y+1.58,target.z);
   }else{
-   const offset=new THREE.Vector3(Math.sin(yaw)*cameraDistance,3.3+pitch*2,Math.cos(yaw)*cameraDistance);
-   camera.position.copy(target).add(offset);camera.fov=baseCameraFov;camera.updateProjectionMatrix();camera.lookAt(target.x,target.y+1.25,target.z);
+   const offset=new THREE.Vector3(Math.sin(yaw)*cameraDistance,3.75+pitch*2,Math.cos(yaw)*cameraDistance);
+   camera.position.copy(target).add(offset);camera.fov=baseCameraFov;camera.updateProjectionMatrix();camera.lookAt(target.x,target.y+1.62,target.z);
   }
  }else{
   if(torch&&torch.parent!==camera){torch.parent?.remove(torch);camera.add(torch);}
   if(torch){torch.position.set(.42,-.42,-.76);torch.rotation.set(.16,0,-.14);}
-  camera.position.set(player.position.x-Math.sin(yaw)*.12,player.position.y+1.72,player.position.z-Math.cos(yaw)*.12);
+  camera.position.set(player.position.x-Math.sin(yaw)*.12,player.position.y+1.98,player.position.z-Math.cos(yaw)*.12);
   const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(dir));
  }
 }
 
 // Version 0.3: hostile wildlife, combat, crafting and landmarks.
-let hasKnife=false,hasAxe=false,hasSpear=false,attackPower=18,attackRange=3.2,craftOpen=false;
+let hasKnife=false,hasAxe=false,hasPickaxe=false,hasSpear=false,attackPower=18,attackRange=3.2,craftOpen=false;
 const creatures=[];
 const creatureMat=mat(0x39463d,.85), creatureEye=mat(0xff624e,.3), hideMat=mat(0x78634c);
 function makeStalker(x,z){
@@ -2521,7 +2694,7 @@ function makeFogMonster(x,z){
  creatures.push({id:'fog-local-'+creatures.length,name:'Туманник',mesh:g,x,z,hp:72,maxHp:72,speed:5.85,attack:7,cooldown:1.1,dead:false,alert:false,fogBorn:true,alertRange:26});
 }
 
-for(let i=0;i<2;i++){const a=rand()*Math.PI*2,r=17+rand()*10;makeStalker(Math.cos(a)*r,Math.sin(a)*r);}
+for(let i=0;i<1;i++){const a=rand()*Math.PI*2,r=17+rand()*10;makeStalker(Math.cos(a)*r,Math.sin(a)*r);}
 let deerSpawnIndex=0;
 function makeDeer(x,z){
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const body=new THREE.Mesh(new THREE.SphereGeometry(.48,18,14),mat(0x98734f,.9));body.scale.set(.8,1.1,1.65);body.position.y=.95;body.castShadow=true;g.add(body);
@@ -2549,7 +2722,7 @@ function updateCreatures(dt){
  if(isDead)return;
  let nearestHostile=null,hostileD=999;
  if(online){
-  for(const c of creatures){if(c.dead||c.passive)continue;const d=Math.hypot(player.position.x-c.x,player.position.z-c.z);if(d<hostileD){hostileD=d;nearestHostile=c;}}
+  for(const c of creatures){if(c.dead||c.passive||!!c.isCaveEnemy!==!!player.userData.inCave)continue;const d=Math.hypot(player.position.x-c.x,player.position.z-c.z);if(d<hostileD){hostileD=d;nearestHostile=c;}}
   const threat=nearestHostile&&hostileD<14;
   $('threat').style.display=threat?'block':'none';
   if(threat){$('threatName').textContent=nearestHostile.name||'ЛЕСНОЙ ИЩЕЙКА';$('enemyHealth').firstElementChild.style.width=(nearestHostile.hp/nearestHostile.maxHp*100)+'%';}
@@ -2586,9 +2759,12 @@ function updateCreatures(dt){
  $('threat').style.display=threat?'block':'none';
  if(threat){$('threatName').textContent=nearestHostile.name||'ЛЕСНОЙ ИЩЕЙКА';$('enemyHealth').firstElementChild.style.width=(nearestHostile.hp/nearestHostile.maxHp*100)+'%';}
 }
+function mineBoulder(target){const b=target?.type==='boulder'?target.data:null;if(!b)return false;if(!hasPickaxe)return toast('Нужна кирка: создай её в мастерской');if(activeHandItem!=='pickaxe')return toast('Возьми кирку в руку');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'mineBoulder',boulderId:b.id}));return true;}const live=mineableBoulders.get(b.id);if(!live||!live.active)return false;live.hp--;live.mesh.userData.hp=live.hp;playCombatSound(false);if(live.hp<=0){live.active=false;live.mesh.visible=false;const oi=obstacles.indexOf(live.obstacle);if(oi>=0)obstacles.splice(oi,1);inventory.stone=(inventory.stone||0)+8;syncInventory();toast('Валун разрушен · +8 камня');}else toast('Удар киркой · прочность '+live.hp+'/'+live.maxHp);return true;}
 function attack(target=getAimedTarget()){
  if(!playing||attackCooldown>0)return;
- if(target?.type!=='animal')return toast('Наведи прицел на животное или противника');
+ if(target?.type==='tree'){if(!hasAxe)return toast('Для рубки нужен топор');if(activeHandItem!=='axe')return toast('Возьми топор в руку');attackCooldown=.58;stamina=Math.max(0,stamina-4);chopTree(target);return;}
+ if(target?.type==='boulder'){attackCooldown=.62;stamina=Math.max(0,stamina-5);mineBoulder(target);return;}
+ if(target?.type!=='animal')return toast('Наведи прицел на животное, дерево или валун');
  attackCooldown=.48;stamina=Math.max(0,stamina-5);playCombatSound(false);
  const c=target.data;
  if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'attackAnimal',animalId:c.id,damage:hasKnife?34:(hasSpear?42:attackPower)}));toast('Атака: '+(c.name|| (c.passive?'животное':'ищейка')));return;}
@@ -2603,6 +2779,7 @@ $('craftKnife').onclick=()=>{if(hasKnife)return toast('Каменный нож �
 $('craftBandage').onclick=()=>{if(spend({fiber:2,berries:2})){hp=Math.min(MAX_HP,hp+55);setStats();toast('Повязка использована: +35 здоровья');}};
 $('craftFood').onclick=()=>{if(spend({berries:3})){hunger=Math.min(100,hunger+30);setStats();toast('Полевой паёк съеден');}};
 $('craftAxe').onclick=()=>{if(hasAxe)return toast('Усиленный топор уже создан');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'axe'}));return;}if(spend({wood:4,stone:2})){hasAxe=true;syncInventory();toast('Усиленный топор создан: теперь можно рубить деревья');}};
+$('craftPickaxe').onclick=()=>{if(hasPickaxe)return toast('Кирка уже создана');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'pickaxe'}));return;}if(spend({wood:5,stone:4})){hasPickaxe=true;activeHandItem='pickaxe';applyHandItemVisual(player,'pickaxe');updateHeldItemButton();syncInventory();toast('Кирка создана · ЛКМ по большому валуну');}};
 $('craftSpear').onclick=()=>{if(hasSpear)return toast('Копьё уже создано');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'spear'}));return;}if(spend({wood:3,fiber:2,stone:1})){hasSpear=true;syncInventory();toast('Копьё создано: урон увеличен');}};
 $('craftTorch').onclick=()=>{if(hasTorch)return toast('Факел уже создан');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'torch'}));return;}if(spend({wood:3,fiber:2,stone:1})){hasTorch=true;torchEquipped=true;activeHandItem='torch';player.userData.carriedTorch.visible=true;applyHandItemVisual(player,'torch');updateHeldItemButton();syncInventory();toast('Факел создан и взят в руку · T — убрать/взять');}};
 $('craftArmor').onclick=()=>{if(hasArmor)return toast('Кожаная броня уже создана');if(online&&ws?.readyState===1){ws.send(JSON.stringify({type:'craftGear',key:'armor'}));return;}if(spend({hide:5,fiber:3})){hasArmor=true;syncInventory();toast('Кожаная броня создана — надень её в рюкзаке');}};
@@ -2612,6 +2789,22 @@ $('craftHelmet').onclick=()=>{if(hasHelmet)return toast('Кожаный шлем
 
 let weatherClock=0,fogActive=false,fogStrength=0,fogSpawnTimer=6,damageFlash=0,lastTrackedHP=100,serverWeather=null;
 const nightSky=new THREE.Color(0x07121c),daySky=new THREE.Color(0x9ccbc8),nightSunColor=new THREE.Color(0x8fa8cb),daySunColor=new THREE.Color(0xffe2b4),weatherFogColor=new THREE.Color();
+// Maximum profile celestial layer: sun disc, moon and fixed star field. Positions follow the same day phase as lighting.
+let maxCelestial=null;
+if(isMaxGraphics){
+ const celestial=new THREE.Group();celestial.name='kromka-realistic-celestial';scene.add(celestial);
+ const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:true,uniforms:{uDaylight:{value:1}},vertexShader:'varying vec3 vDirection; void main(){vDirection=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec3 vDirection;uniform float uDaylight;void main(){float h=clamp(normalize(vDirection).y*.5+.5,0.0,1.0);vec3 dayHorizon=vec3(0.77,0.84,0.83);vec3 dayZenith=vec3(0.15,0.39,0.62);vec3 nightHorizon=vec3(0.025,0.045,0.075);vec3 nightZenith=vec3(0.003,0.008,0.028);vec3 dayCol=mix(dayHorizon,dayZenith,smoothstep(0.12,0.96,h));vec3 nightCol=mix(nightHorizon,nightZenith,smoothstep(0.04,0.96,h));vec3 col=mix(nightCol,dayCol,uDaylight);gl_FragColor=vec4(col,1.0);}' });
+ const skyDome=new THREE.Mesh(new THREE.SphereGeometry(152,32,20),skyMat);skyDome.frustumCulled=false;skyDome.renderOrder=-100;celestial.add(skyDome);
+ const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3.0,24,16),new THREE.MeshBasicMaterial({color:0xfff0cf,transparent:true,opacity:.98,depthWrite:false}));sunDisc.renderOrder=20;celestial.add(sunDisc);
+ const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(5.8,20,14),new THREE.MeshBasicMaterial({color:0xffdca3,transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending}));sunGlow.renderOrder=19;celestial.add(sunGlow);
+ const moonMat=new THREE.MeshStandardMaterial({color:0xd9e0e4,roughness:1,metalness:0,emissive:0x68717b,emissiveIntensity:.18});
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(2.0,22,16),moonMat);moon.renderOrder=20;celestial.add(moon);
+ for(let i=0;i<12;i++){const crater=new THREE.Mesh(new THREE.CircleGeometry(.12+((i*7)%5)*.045,10),new THREE.MeshBasicMaterial({color:0x8e989f,transparent:true,opacity:.22,depthWrite:false}));const a=i*2.399;const rr=.5+((i*13)%11)/18;crater.position.set(Math.cos(a)*rr,Math.sin(a)*rr,1.92);moon.add(crater);}
+ const starPositions=[];let starSeed=9713;for(let i=0;i<700;i++){starSeed=(starSeed*1664525+1013904223)>>>0;const u=starSeed/4294967296;starSeed=(starSeed*1664525+1013904223)>>>0;const v=starSeed/4294967296;const theta=u*Math.PI*2,phi=Math.acos(2*v-1),rr=145;starPositions.push(rr*Math.sin(phi)*Math.cos(theta),rr*Math.cos(phi),rr*Math.sin(phi)*Math.sin(theta));}
+ const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));const starMat=new THREE.PointsMaterial({color:0xeaf2ff,size:.55,sizeAttenuation:true,transparent:true,opacity:.0,depthWrite:false});const stars=new THREE.Points(starGeo,starMat);stars.renderOrder=18;celestial.add(stars);
+ maxCelestial={group:celestial,skyMat,sunDisc,sunGlow,moon,stars,starMat};
+}
+
 function smooth01(a,b,v){const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);}
 function clampMonsterOutside(x,z,fromX,fromZ){
  for(const zone of monsterSafeZones){const dx=x-zone.x,dz=z-zone.z,d=Math.hypot(dx,dz);if(d<zone.r){let nx=dx,nz=dz;if(d<.001){nx=fromX-zone.x;nz=fromZ-zone.z;}const n=Math.hypot(nx,nz)||1;x=zone.x+nx/n*(zone.r+.18);z=zone.z+nz/n*(zone.r+.18);}}
@@ -2638,6 +2831,7 @@ function updateWeather(dt){
  weatherFogColor.copy(nightSky).lerp(daySky,daylight*.9);
  scene.fog.color.copy(weatherFogColor);scene.fog.density=.0085+night*.004+fogStrength*.03;
  sun.intensity=.12+daylight*2.18;sun.color.copy(nightSunColor).lerp(daySunColor,daylight);sun.position.set(Math.cos(day)*48,Math.sin(day)*62,Math.sin(day)*42);
+ if(maxCelestial){maxCelestial.skyMat.uniforms.uDaylight.value=daylight;const dir=new THREE.Vector3(Math.cos(day),Math.sin(day),Math.sin(day)*.68).normalize(),opposite=dir.clone().negate();const center=camera.position;maxCelestial.group.position.copy(center);maxCelestial.sunDisc.position.copy(dir).multiplyScalar(120);maxCelestial.sunGlow.position.copy(maxCelestial.sunDisc.position);maxCelestial.moon.position.copy(opposite).multiplyScalar(118);maxCelestial.sunDisc.visible=daylight>.025;maxCelestial.sunGlow.visible=daylight>.025;maxCelestial.moon.visible=daylight<.48;maxCelestial.starMat.opacity=Math.max(0,Math.min(.92,(.42-daylight)*2.1));}
  hemiLight.intensity=.18+daylight*1.6;fillLight.intensity=.035+daylight*.43;scene.background.copy(nightSky).lerp(daySky,daylight);
  const hud=$('timeHud');if(hud){const label=daylight<.12?'НОЧЬ':daylight<.38?'СУМЕРКИ':'ДЕНЬ';hud.textContent=label+(fogActive?' · ТУМАН':' · '+(daylight>.7?'ЯСНО':'ПАСМУРНО'));hud.style.borderColor=fogActive?'#a8b8bd88':'#ffffff25';}
  if(!online){
@@ -2837,13 +3031,13 @@ const clock=new THREE.Clock();let netTimer=0,waterUpdateTimer=0,aimUpdateTimer=0
 function animate(){requestAnimationFrame(animate);frameAccumulator+=Math.min(clock.getDelta(),.12);const frameStep=isMobile?1/30:0;if(frameStep&&frameAccumulator<frameStep)return;const dt=Math.min(frameAccumulator,.05);frameAccumulator=0;const t=clock.elapsedTime;
 if(highDetail){waterUpdateTimer+=dt;if(waterUpdateTimer>=.08){waterUpdateTimer=0;for(let i=0;i<waterPos.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2];waterPos.array[i*3+1]=waterBase[i*3+1]+Math.sin(x*.11+t*.7)*.055+Math.cos(z*.14+t*.55)*.045;}waterPos.needsUpdate=true;}}
 if(!isMobile){clouds.children.forEach(c=>{c.position.x+=dt*.16;if(c.position.x>90)c.position.x=-90;});motes.material.opacity=.35+Math.sin(t*1.4)*.12;foam.material.opacity=.14+Math.sin(t*.8)*.05;}
-if(playing&&!gamePaused){if(!online&&hp<=0)showDeathScreen();const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;move(dt);const walked=Math.hypot(player.position.x-beforeMoveX,player.position.z-beforeMoveZ);const moveInput=!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.abs(touchMove.x)>.12||Math.abs(touchMove.y)>.12);const actualSpeed=walked/Math.max(.001,dt);if(grounded&&moveInput&&actualSpeed>1.05){footstepTimer-=dt;if(footstepTimer<=0){const runningNow=!!keys.ShiftLeft&&stamina>.5;playFootstep(runningNow,player.position.x,player.position.z);footstepTimer=runningNow?.43:.62;}}else footstepTimer=0;updateAmbientAudio(dt);updateWildlifeAudio(dt);if(!online){for(const r of resources){if(!r.userData.active&&r.userData.respawnAt&&Date.now()>=r.userData.respawnAt){r.userData.active=true;r.userData.respawnAt=0;r.visible=true;}}}
+if(playing&&!gamePaused){if(!online&&hp<=0)showDeathScreen();const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;move(dt);updateNearPlayerPbr();const walked=Math.hypot(player.position.x-beforeMoveX,player.position.z-beforeMoveZ);const moveInput=!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.abs(touchMove.x)>.12||Math.abs(touchMove.y)>.12);const actualSpeed=walked/Math.max(.001,dt);if(grounded&&moveInput&&actualSpeed>1.05){footstepTimer-=dt;if(footstepTimer<=0){const runningNow=!!keys.ShiftLeft&&stamina>.5;playFootstep(runningNow,player.position.x,player.position.z);footstepTimer=runningNow?.43:.62;}}else footstepTimer=0;updateAmbientAudio(dt);updateWildlifeAudio(dt);if(!online){for(const r of resources){if(!r.userData.active&&r.userData.respawnAt&&Date.now()>=r.userData.respawnAt){r.userData.active=true;r.userData.respawnAt=0;r.visible=true;}}}
  const pose=player.userData.pose||'stand';
  applyAvatarPoseVisual(player,pose);
  const moving=(pose==='stand')&&(!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)||Math.abs(touchMove.x)>.08||Math.abs(touchMove.y)>.08),swing=moving?Math.sin(performance.now()*(keys.ShiftLeft?.018:.012))*(keys.ShiftLeft?.72:.5):0;
  if(pose==='stand'){if(!grounded){player.userData.leftArm.rotation.x=-.85;player.userData.rightArm.rotation.x=-.85;}else if(!moving&&player.userData.leftArm){player.userData.leftArm.rotation.x=Math.sin(t*1.4)*.035;player.userData.rightArm.rotation.x=-Math.sin(t*1.4)*.035;}if(player.userData.leftArm){player.userData.leftArm.rotation.x=swing;player.userData.rightArm.rotation.x=-swing;player.userData.leftLeg.rotation.x=-swing;player.userData.rightLeg.rotation.x=swing;if(player.userData.leftElbow)player.userData.leftElbow.rotation.x=.08+Math.max(0,swing)*.24;if(player.userData.rightElbow)player.userData.rightElbow.rotation.x=.08+Math.max(0,-swing)*.24;if(player.userData.leftKnee)player.userData.leftKnee.rotation.x=Math.max(0,swing)*.40;if(player.userData.rightKnee)player.userData.rightKnee.rotation.x=Math.max(0,-swing)*.40;}}
  applyHandItemVisual(player,activeHandItem);
- updateCreatures(dt);updateLocalFogScreams(dt);attackCooldown=Math.max(0,attackCooldown-dt);if(!online)day+=dt*.018;updateWeather(dt);updateDamageVignette(dt,t);if(player.userData.torchLight){const lit=hasTorch&&torchEquipped;player.userData.carriedTorch.visible=lit;const flicker=Math.sin(t*17)*.055+Math.sin(t*11)*.025;player.userData.torchLight.intensity=lit?(player.userData.torchLightBase||30)*(1+flicker):0;if(player.userData.torchBeam)player.userData.torchBeam.intensity=lit?(player.userData.torchBeamBase||0)*(1+flicker*.7):0;player.userData.torchFlame.rotation.z=Math.sin(t*13)*.08;player.userData.torchFlame.scale.set(1+Math.sin(t*19)*.08,1+Math.sin(t*15)*.11,1);}if(selectedBuild){buildUpdateTimer+=dt;if(buildUpdateTimer>.10){buildUpdateTimer=0;updateBuildPreview();}}netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,floorY:getWalkSurfaceY(player.position.x,player.position.z,player.position.y),angle:player.rotation.y,resting,hp,jumpHeight:Math.max(0,player.position.y-getWalkSurfaceY(player.position.x,player.position.z,player.position.y)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.abs(touchMove.x)>.08||Math.abs(touchMove.y)>.08),running:!!keys.ShiftLeft,pose:player.userData.pose||'stand',handItem:activeHandItem,voiceLevel:player.userData.voiceLevel||0}));netTimer=0;}aimUpdateTimer+=dt;statsUpdateTimer+=dt;if(aimUpdateTimer>.10){aimUpdateTimer=0;cachedAimTarget=getAimedTarget();}if(statsUpdateTimer>.10){statsUpdateTimer=0;setStats();}const aimed=cachedAimTarget;let promptText='';if(aimed?.type==='chest')promptText='[E] Открыть сундук';else if(aimed?.type==='door')promptText=aimed.data.open?'[E] Закрыть дверь':'[E] Открыть дверь';else if(aimed?.type==='furniture'){if(aimed.data.interactOnly)promptText='[E] '+(aimed.data.action==='storage'?'Открыть: ':aimed.data.action==='read'?'Осмотреть: ':aimed.data.action==='fireplace'?'Использовать: ':'Взаимодействовать: ')+(aimed.data.label||'мебель');else if(aimed.data.kind==='sofa'){const free=sofaSeatCandidates(aimed.data).filter(seat=>!sofaSeatIsOccupied(seat)).length;promptText=free?`[E] Лечь на диван · свободно мест: ${free}/2`:'Диван занят · 0/2';}else promptText='[E] '+(aimed.data.kind==='bed'?'Лечь':'Сесть');}else if(aimed?.type==='resource')promptText='[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[aimed.data.userData.type]||'ресурс');else if(aimed?.type==='tree')promptText=hasAxe?'[E] Рубить дерево':'[E] Нужен топор';else if(aimed?.type==='animal')promptText='ЛКМ — атаковать';else if(aimed?.type==='drop')promptText='[E] Подобрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды',meat:'мясо',hide:'шкуру'}[aimed.data.itemType]||'предмет');else if(aimed?.type==='building')promptText=aimed.data.kind==='door'?'[E] Открыть / закрыть дверь · [K] разобрать':'[K] Разрушить постройку';$('prompt').textContent=promptText;$('prompt').style.opacity=promptText?'1':'0';}
+ updateCreatures(dt);updateLocalFogScreams(dt);attackCooldown=Math.max(0,attackCooldown-dt);if(!online)day+=dt*.018;updateWeather(dt);updateDamageVignette(dt,t);if(player.userData.torchLight){const lit=hasTorch&&torchEquipped;player.userData.carriedTorch.visible=lit;const flicker=Math.sin(t*17)*.055+Math.sin(t*11)*.025;player.userData.torchLight.intensity=lit?(player.userData.torchLightBase||30)*(1+flicker):0;if(player.userData.torchBeam)player.userData.torchBeam.intensity=lit?(player.userData.torchBeamBase||0)*(1+flicker*.7):0;player.userData.torchFlame.rotation.z=Math.sin(t*13)*.08;player.userData.torchFlame.scale.set(1+Math.sin(t*19)*.08,1+Math.sin(t*15)*.11,1);}if(selectedBuild){buildUpdateTimer+=dt;if(buildUpdateTimer>.10){buildUpdateTimer=0;updateBuildPreview();}}netTimer+=dt;if(online&&ws?.readyState===1&&netTimer>.12){ws.send(JSON.stringify({type:'move',x:player.position.x,y:player.position.z,floorY:getWalkSurfaceY(player.position.x,player.position.z,player.position.y),angle:player.rotation.y,resting,hp,jumpHeight:Math.max(0,player.position.y-getWalkSurfaceY(player.position.x,player.position.z,player.position.y)),moving:!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.abs(touchMove.x)>.08||Math.abs(touchMove.y)>.08),running:!!keys.ShiftLeft,pose:player.userData.pose||'stand',handItem:activeHandItem,voiceLevel:player.userData.voiceLevel||0}));netTimer=0;}aimUpdateTimer+=dt;statsUpdateTimer+=dt;if(aimUpdateTimer>.10){aimUpdateTimer=0;cachedAimTarget=getAimedTarget();}if(statsUpdateTimer>.10){statsUpdateTimer=0;setStats();}const aimed=cachedAimTarget;let promptText='';if(aimed?.type==='chest')promptText='[E] Открыть сундук';else if(aimed?.type==='door')promptText=aimed.data.open?'[E] Закрыть дверь':'[E] Открыть дверь';else if(aimed?.type==='furniture'){if(aimed.data.interactOnly)promptText='[E] '+(aimed.data.action==='storage'?'Открыть: ':aimed.data.action==='read'?'Осмотреть: ':aimed.data.action==='fireplace'?'Использовать: ':'Взаимодействовать: ')+(aimed.data.label||'мебель');else if(aimed.data.kind==='sofa'){const free=sofaSeatCandidates(aimed.data).filter(seat=>!sofaSeatIsOccupied(seat)).length;promptText=free?`[E] Лечь на диван · свободно мест: ${free}/2`:'Диван занят · 0/2';}else promptText='[E] '+(aimed.data.kind==='bed'?'Лечь':'Сесть');}else if(aimed?.type==='resource')promptText='[E] Собрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды'}[aimed.data.userData.type]||'ресурс');else if(aimed?.type==='tree')promptText=hasAxe?'[E] Собрать · ЛКМ — рубить топором':'Нужен топор';else if(aimed?.type==='boulder')promptText=hasPickaxe?'ЛКМ — добывать киркой':'Нужна кирка';else if(aimed?.type==='animal')promptText='ЛКМ — атаковать';else if(aimed?.type==='drop')promptText='[E] Подобрать '+({wood:'дерево',stone:'камень',fiber:'волокно',berries:'ягоды',meat:'мясо',hide:'шкуру'}[aimed.data.itemType]||'предмет');else if(aimed?.type==='building')promptText=aimed.data.kind==='door'?'[E] Открыть / закрыть дверь · [K] разобрать':'[K] Разрушить постройку';$('prompt').textContent=promptText;$('prompt').style.opacity=promptText?'1':'0';}
  for(const entry of remotePlayers.values()){
   const m=entry.mesh,alpha=1-Math.exp(-14*dt);
   const tx=entry.targetX,tz=entry.targetZ;
@@ -2866,7 +3060,7 @@ if(playing&&!gamePaused){if(!online&&hp<=0)showDeathScreen();const beforeMoveX=p
  }
  for(const c of creatures){if(c.dead)continue;const gait=Math.sin(t*(c.fogBorn?11.5:c.passive?5.2:7.5)+(c.id.length||1));const moving=Math.abs(c.speed||0)>.1;if(c.legs)c.legs.forEach((leg,i)=>{leg.rotation.x=(i%2?1:-1)*gait*(c.passive?.42:.32);});if(c.mesh.userData.animArms)c.mesh.userData.animArms.forEach((arm,i)=>arm.rotation.x=c.fogBorn?-.18+gait*.7*(i%2?1:-1):-.35+gait*.28*(i%2?1:-1));if(c.mesh.userData.animLegs)c.mesh.userData.animLegs.forEach((leg,i)=>leg.rotation.x=c.fogBorn?gait*.78*(i%2?1:-1):.18+gait*.34*(i%2?1:-1));if(c.mesh.userData.tail){c.mesh.userData.tail.rotation.z=Math.sin(t*(c.passive?3.4:2.2)+(c.id.length||1))*(c.passive?.22:.16);if(c.passive)c.mesh.userData.tail.rotation.x=Math.sin(t*2.1)*.12;}if(c.mesh.userData.head)c.mesh.userData.head.rotation.x=Math.sin(t*1.6+(c.id.length||1))*.07;if(c.fogBorn&&c.mesh.userData.redEyes)c.mesh.userData.redEyes.emissiveIntensity=5.2+Math.sin(t*8.5+(c.id.length||1))*1.6;if(c.fogBorn&&c.mesh.userData.jaw)c.mesh.userData.jaw.rotation.x=.08+Math.max(0,Math.sin(t*7.5))* .28;if(c.mesh.userData.ears)c.mesh.userData.ears.forEach((ear,i)=>{ear.rotation.z=(i?1:-1)*(.08+Math.sin(t*2.7+i)*.07);});if(c.mesh.userData.body)c.mesh.userData.body.scale.y=(c.passive?1.1:.78)+Math.sin(t*2.4)*.018;}
  for(const c of creatures){if(online&&c.targetX!==undefined){
-  const a=1-Math.exp(-8*dt),dx=c.targetX-c.x,dz=c.targetZ-c.z;c.x+=dx*a;c.z+=dz*a;c.mesh.position.set(c.x,heightAt(c.x,c.z),c.z);
+  const a=1-Math.exp(-8*dt),dx=c.targetX-c.x,dz=c.targetZ-c.z;c.x+=dx*a;c.z+=dz*a;c.mesh.position.set(c.x,c.isCaveEnemy?c.floorY:heightAt(c.x,c.z),c.z);
   const desired=Number.isFinite(c.targetAngle)?c.targetAngle:(Math.hypot(dx,dz)>.004?Math.atan2(dx,dz):c.mesh.rotation.y);let da=((desired-c.mesh.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;c.mesh.rotation.y+=da*Math.min(1,dt*12);
  }}
  cameraUpdate();
@@ -2883,9 +3077,23 @@ function ngSyncDrops(list){const keep=new Set();for(const d of list||[]){keep.ad
 function ngDropItem(type,amount=1){const n=Math.max(1,Math.min(20,Math.floor(Number(amount)||1)));if(!inventory[type]||inventory[type]<n)return toast('Недостаточно предметов');ngSend({type:'dropItem',itemType:type,amount:n,x:player.position.x-Math.sin(yaw)*1.35,z:player.position.z-Math.cos(yaw)*1.35});if(!online){inventory[type]-=n;const d={id:'local-drop-'+Date.now(),itemType:type,amount:n,x:player.position.x-Math.sin(yaw)*1.35,z:player.position.z-Math.cos(yaw)*1.35};ngMakeDrop(d);syncInventory();}toast('Предметы выброшены на землю');}
 function ngOpenDropPanel(){const box=$('ngDropList');box.textContent='';const names={wood:'🪵 Дерево',stone:'🪨 Камень',fiber:'🌿 Волокно',berries:'🍓 Ягоды',meat:'🥩 Мясо',hide:'🦌 Шкура'};for(const k of Object.keys(names)){const row=document.createElement('div');row.className='ngDropRow';const label=document.createElement('span');label.textContent=names[k]+' · '+(inventory[k]||0);const actions=document.createElement('span');for(const n of [1,5]){const b=document.createElement('button');b.textContent='−'+n;b.disabled=(inventory[k]||0)<n;b.onclick=()=>ngDropItem(k,n);actions.appendChild(b);}row.append(label,actions);box.appendChild(row);} $('ngDropPanel').style.display='block';}
 $('ngDropToggle').onclick=ngOpenDropPanel;$('ngDropClose').onclick=()=>$('ngDropPanel').style.display='none';
-function ngDestroyAimed(){const target=getAimedTarget();if(target?.type!=='building')return toast('Наведи прицел на свою постройку');const id=target.data.netId;if(online)ngSend({type:'destroyPiece',pieceId:id});else{const obj=builtPieces.get(id);if(obj){island.remove(obj);builtPieces.delete(id);inventory.wood=(inventory.wood||0)+1;syncInventory();toast('Постройка разобрана · часть материалов возвращена');}}}
+function ngDestroyAimed(){const target=getAimedTarget();if(target?.type!=='building')return toast('Наведи прицел на свою постройку');const id=target.data.netId;if(online)ngSend({type:'destroyPiece',pieceId:id});else{const obj=builtPieces.get(id);if(obj){island.remove(obj);builtPieces.delete(id);refreshBuildOcclusion();inventory.wood=(inventory.wood||0)+1;syncInventory();toast('Постройка разобрана · трава и ресурсы возвращены');}}}
 $('ngDestroyToggle').onclick=ngDestroyAimed;$('ngDestroyToggle').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(playing)ngDestroyAimed();},{passive:false});
-function ngEat(type){const amount=inventory[type]||0;if(!amount)return toast(type==='berries'?'Нет ягод':'Нет мяса');ngSend({type:'eatFood',itemType:type});if(!online){inventory[type]--;hunger=Math.min(100,hunger+(type==='meat'?34:18));ngMissionEvent('eat',1);syncInventory();setStats();} }
+function ngUpdateFoodPanel(){
+ const berries=Math.max(0,Number(inventory.berries)||0),meat=Math.max(0,Number(inventory.meat)||0);
+ const b=$('ngEatBerries'),m=$('ngEatMeat');
+ if(b){b.disabled=berries<1;$('ngEatBerriesCount').textContent=berries+' в рюкзаке · +18 сытости';}
+ if(m){m.disabled=meat<1;$('ngEatMeatCount').textContent=meat+' в рюкзаке · +34 сытости';}
+ const hint=$('ngFoodHint');if(hint)hint.textContent=(berries+meat)>0?'Выбери продукты из рюкзака.':'Еды нет. Собери ягоды или добудь мясо.';
+}
+function ngToggleFoodPanel(force){const panel=$('ngFoodPanel');if(!panel)return;const open=force===undefined?getComputedStyle(panel).display==='none':!!force;if(open){ngUpdateFoodPanel();panel.style.display='block';}else panel.style.display='none';}
+function ngEat(type){const amount=inventory[type]||0;if(!amount){toast(type==='berries'?'Нет ягод':'Нет мяса');ngUpdateFoodPanel();return false;}ngSend({type:'eatFood',itemType:type});if(!online){inventory[type]--;hunger=Math.min(100,hunger+(type==='meat'?34:18));ngMissionEvent('eat',1);syncInventory();setStats();}ngToggleFoodPanel(false);toast(type==='meat'?'Съедено мясо · +34 сытости':'Съедены ягоды · +18 сытости');return true;}
+$('eatBtn')?.addEventListener('click',()=>ngToggleFoodPanel());
+$('touchEat')?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(playing)ngToggleFoodPanel();},{passive:false});
+$('ngEatBerries')?.addEventListener('click',()=>ngEat('berries'));
+$('ngEatMeat')?.addEventListener('click',()=>ngEat('meat'));
+$('ngFoodClose')?.addEventListener('click',()=>ngToggleFoodPanel(false));
+ngUpdateFoodPanel();
 function ngAddBagActions(){const panel=$('bagPanel');if(!panel||document.getElementById('ngBagActions'))return;const box=document.createElement('div');box.id='ngBagActions';box.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px';for(const [type,label] of [['berries','🍓 Съесть ягоды'],['meat','🥩 Съесть мясо']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>ngEat(type);box.appendChild(b);}const drop=document.createElement('button');drop.textContent='📦 Выбросить предметы';drop.style.gridColumn='1 / -1';drop.onclick=ngOpenDropPanel;box.appendChild(drop);panel.appendChild(box);}
 ngAddBagActions();
 
@@ -2913,8 +3121,8 @@ window.addEventListener('keydown',e=>{if(!playing)return;if(e.code==='Enter'&&![
 function ngEmoteSprite(emoji){const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.font='88px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(emoji,64,66);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));s.scale.set(.85,.85,1);s.position.set(0,3.55,0);s.renderOrder=80;return s;}
 function ngShowEmote(target,emoji){if(!target?.userData)return;if(target.userData.emoteSprite){target.remove(target.userData.emoteSprite);target.userData.emoteSprite.material.map?.dispose();target.userData.emoteSprite.material.dispose();}const sprite=ngEmoteSprite(emoji);target.add(sprite);target.userData.emoteSprite=sprite;target.userData.emoteEnd=performance.now()+2600;}
 const ngEmoteMap={wave:'👋',happy:'😄',sad:'😢',angry:'😠',heart:'❤️',help:'🆘',dance:'💃',thumb:'👍'};
-function ngSendEmote(key){const emoji=ngEmoteMap[key];if(!emoji)return;ngShowEmote(player,emoji);ngSend({type:'emote',emote:key});$('ngEmotePanel').style.display='none';}
-$('ngEmoteToggle').onclick=()=>{$('ngEmotePanel').style.display=$('ngEmotePanel').style.display==='block'?'none':'block';};$('ngEmoteClose').onclick=()=>$('ngEmotePanel').style.display='none';document.querySelectorAll('[data-emote]').forEach(b=>b.onclick=()=>ngSendEmote(b.dataset.emote));
+function ngSendEmote(key){const emoji=ngEmoteMap[key];if(!emoji)return;ngShowEmote(player,emoji);ngSend({type:'emote',emote:key});$('ngEmotePanel').style.display='none';if(playing&&!gamePaused)renderer.domElement.requestPointerLock?.();}
+$('ngEmoteToggle').onclick=()=>{const open=$('ngEmotePanel').style.display!=='block';$('ngEmotePanel').style.display=open?'block':'none';if(open)document.exitPointerLock?.();else if(playing&&!gamePaused)renderer.domElement.requestPointerLock?.();};$('ngEmoteClose').onclick=()=>{$('ngEmotePanel').style.display='none';if(playing&&!gamePaused)renderer.domElement.requestPointerLock?.();};document.querySelectorAll('[data-emote]').forEach(b=>b.onclick=()=>ngSendEmote(b.dataset.emote));
 
 // WebRTC proximity voice. User gesture is required before requesting microphone access.
 const ngRtcPeers=new Map();let ngMicStream=null,ngLocalAnalyser=null,ngLocalAnalyserData=null,ngVoiceEnabled=false;
@@ -2929,7 +3137,7 @@ $('ngVoiceToggle').onclick=ngToggleVoice;
 
 // Per-control mobile layout editor. Positions are stored in localStorage and applied per device.
 const ngMovable=['movePad','mobileActions','mobileZoom','ngHotbar','ngSocial'];
-const ngLayoutIds=[...ngMovable,...['touchUse','touchAttack','touchJump','touchRun','touchBuild','touchCraft','touchBag','touchBook','touchCamera','touchItem','touchSave','touchZoomIn','touchZoomOut','ngChatToggle','ngVoiceToggle','ngEmoteToggle','ngMissionToggle','ngDropToggle','ngDestroyToggle','ngMobileEditToggle']];
+const ngLayoutIds=[...ngMovable,...['touchUse','touchAttack','touchJump','touchRun','touchEat','touchBuild','touchCraft','touchBag','touchBook','touchCamera','touchItem','touchSave','touchZoomIn','touchZoomOut','ngChatToggle','ngVoiceToggle','ngEmoteToggle','ngMissionToggle','ngDropToggle','ngDestroyToggle','ngMobileEditToggle']];
 function ngApplyLayoutEntry(el,v){if(!el||!v)return;if(v.left||v.top||v.right||v.bottom)el.style.position=v.position||'fixed';el.style.left=v.left||'';el.style.top=v.top||'';el.style.right=v.right||'';el.style.bottom=v.bottom||'';el.style.transform=v.transform||'';}
 function ngLoadMobileLayout(){try{const layout=JSON.parse(localStorage.getItem('kromka-mobile-layout-v2')||'{}');for(const id of ngLayoutIds)ngApplyLayoutEntry($(id),layout[id]);}catch(_){}}
 function ngSaveMobileLayout(){const layout={};for(const id of ngLayoutIds){const el=$(id);if(el)layout[id]={position:el.style.position,left:el.style.left,top:el.style.top,right:el.style.right,bottom:el.style.bottom,transform:el.style.transform};}localStorage.setItem('kromka-mobile-layout-v2',JSON.stringify(layout));}
@@ -2944,6 +3152,7 @@ const ngHandItemInfo={
  none:{owned:()=>true,label:'ПУСТАЯ РУКА',recipe:null},
  torch:{owned:()=>hasTorch,label:'Факел',recipe:'craftTorch'},
  axe:{owned:()=>hasAxe,label:'Топор',recipe:'craftAxe'},
+ pickaxe:{owned:()=>hasPickaxe,label:'Кирка',recipe:'craftPickaxe'},
  spear:{owned:()=>hasSpear,label:'Копьё',recipe:'craftSpear'},
  knife:{owned:()=>hasKnife,label:'Нож',recipe:'craftKnife'}
 };
@@ -2953,7 +3162,7 @@ function ngUpdateHotbar(){
   b.classList.toggle('active',active);b.classList.toggle('locked',!owned);
   b.dataset.owned=owned?'1':'0';b.setAttribute('aria-pressed',active?'true':'false');
   b.title=owned?(item==='none'?'Убрать предмет из руки':(active?info.label+' уже в руке':'Взять '+info.label+' в руку')):(info.label+' ещё не создан. Нажми, чтобы открыть рецепт.');
-  const small=b.querySelector('small');if(small){const hotkey=({none:'0',torch:'1',axe:'2',spear:'3',knife:'4'})[item]||'';small.textContent=(owned?(active?'В РУКЕ':'ЕСТЬ'):'СОЗДАТЬ')+' · '+hotkey;}
+  const small=b.querySelector('small');if(small){const hotkey=({none:'0',torch:'1',axe:'2',pickaxe:'3',spear:'4',knife:'5'})[item]||'';small.textContent=(owned?(active?'В РУКЕ':'ЕСТЬ'):'СОЗДАТЬ')+' · '+hotkey;}
  });
 }
 function ngActivateHotbarItem(item){
@@ -2976,10 +3185,12 @@ $('ngHotbar').addEventListener('click',e=>{
 },true);
 const ngOldSelectHandItem=selectHandItem;selectHandItem=function(item,quiet=false){const result=ngOldSelectHandItem(item,quiet);ngUpdateHotbar();return result;};
 ngUpdateHotbar();
-function ngIsTypingTarget(target){return !!target&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName));}
+function ngIsTypingTarget(target){return !!target&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||!!target.closest?.('[contenteditable="true"]'));}
+// Capture-phase guard: no global gameplay hotkey runs while the player is typing.
+document.addEventListener('keydown',e=>{if(!ngIsTypingTarget(e.target))return;if(e.target===$('ngChatInput')&&e.code==='Escape'){e.preventDefault();$('ngChatPanel').style.display='none';$('ngChatInput').blur();}},{capture:true});
 function ngToggleDisplayPanel(id){const el=$(id);if(!el)return;const open=getComputedStyle(el).display!=='none';el.style.display=open?'none':'block';return !open;}
 function ngCycleOwnedHandItem(direction){
- const all=['none','torch','axe','spear','knife'];
+ const all=['none','torch','axe','pickaxe','spear','knife'];
  const available=all.filter(item=>item==='none'||(ngHandItemInfo[item]?.owned?.()));
  if(!available.length)return;
  let index=available.indexOf(activeHandItem);if(index<0)index=0;
@@ -2987,6 +3198,7 @@ function ngCycleOwnedHandItem(direction){
  selectHandItem(available[index]);ngUpdateHotbar();
 }
 const ngKeyboardShortcuts={
+ KeyY:()=>ngToggleFoodPanel(),
  KeyN:()=>ngToggleVoice(),
  KeyF:()=>ngToggleDisplayPanel('ngEmotePanel'),
  KeyJ:()=>ngToggleDisplayPanel('ngMissionPanel'),
@@ -3003,7 +3215,7 @@ const ngKeyboardShortcuts={
 window.addEventListener('keydown',e=>{
  if(!playing||gamePaused||ngIsTypingTarget(document.activeElement)||e.repeat)return;
  // Number row and numpad 0–4 select the five visible hotbar slots.
- const handMap={Digit0:'none',Digit1:'torch',Digit2:'axe',Digit3:'spear',Digit4:'knife',Numpad0:'none',Numpad1:'torch',Numpad2:'axe',Numpad3:'spear',Numpad4:'knife'};
+ const handMap={Digit0:'none',Digit1:'torch',Digit2:'axe',Digit3:'pickaxe',Digit4:'spear',Digit5:'knife',Numpad0:'none',Numpad1:'torch',Numpad2:'axe',Numpad3:'pickaxe',Numpad4:'spear',Numpad5:'knife'};
  if(handMap[e.code]){e.preventDefault();ngActivateHotbarItem(handMap[e.code]);return;}
  // Numpad 1–8 are direct emote shortcuts when NumLock is active; Numpad 0 remains empty hand.
  const emoteMap={Numpad5:'wave',Numpad6:'happy',Numpad7:'sad',Numpad8:'angry',Numpad9:'heart'};
@@ -3079,7 +3291,7 @@ updateHeldItemButton();animate();addEventListener('resize',()=>{camera.aspect=in
  if(mobileActions){
   const more=document.createElement('button');more.id='touchMore';more.type='button';more.innerHTML='⋯<small>ЕЩЁ</small>';
   more.setAttribute('aria-expanded','false');
-  const firstSecondary=mobileActions.children[4];
+  const firstSecondary=mobileActions.children[5];
   if(firstSecondary)mobileActions.insertBefore(more,firstSecondary);else mobileActions.appendChild(more);
   more.addEventListener('click',()=>{
    const open=mobileActions.classList.toggle('expanded');
@@ -3090,3 +3302,11 @@ updateHeldItemButton();animate();addEventListener('resize',()=>{camera.aspect=in
 </script>
 
 </body></html>
+<style id="kromka-3.0-layout">
+#onlineBadge{position:fixed!important;top:270px!important;left:16px!important;right:auto!important;transform:none!important;z-index:17!important;white-space:nowrap;pointer-events:none}
+#controls{position:fixed!important;right:14px!important;left:auto!important;top:auto!important;bottom:14px!important;text-align:right!important;max-width:min(360px,32vw);z-index:8}
+#ngEmotePanel{z-index:85!important}
+@media(max-width:700px),(pointer:coarse){#onlineBadge{top:188px!important;left:8px!important;right:auto!important;max-width:38vw;font-size:8px!important;padding:4px 7px!important}#controls{right:7px!important;bottom:7px!important;max-width:46vw;font-size:8px!important;padding:6px!important}#ngEmotePanel{top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(300px,88vw)!important;max-height:65dvh;overflow:auto}#ngHotbar{max-width:calc(100vw - 84px)!important;overflow-x:auto;justify-content:flex-start}}
+</style>
+
+<style id='kromka-3.0-hud-details'>#controls{line-height:1.5;text-shadow:0 1px 5px #000;backdrop-filter:blur(8px)}#controls b{color:#bfe9d0}#onlineBadge{box-shadow:0 6px 22px #0006}</style>

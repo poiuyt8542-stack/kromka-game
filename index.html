@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>КРОМКА — Затерянный остров 2.3 Performance Edition</title>
+<title>КРОМКА — Затерянный остров 2.4 Realistic Lighting Edition</title>
 <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
 <link rel="icon" href="data:,">
 <style>
@@ -456,7 +456,8 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccbc8);scene.f
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
 const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;const isLowEnd=isMobile||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
 let isHighGraphics=graphicsQuality==='high'||graphicsQuality==='maximum',isMaxGraphics=graphicsQuality==='maximum',highDetail=!isLowEnd||isHighGraphics;
-const renderScale=()=>isMaxGraphics?Math.min(devicePixelRatio||1,isMobile?1.4:2):isHighGraphics?Math.min(devicePixelRatio||1,isMobile?1.15:1.5):Math.min(devicePixelRatio,isMobile?(navigator.deviceMemory&&navigator.deviceMemory<=2?.42:.50):isLowEnd?.72:1.1);
+let adaptiveResolutionScale=1,adaptiveSampleTime=0,adaptiveSampleTotal=0,adaptiveSampleCount=0,adaptiveCheckAt=0;
+const renderScale=()=>{const base=isMaxGraphics?Math.min(devicePixelRatio||1,isMobile?1.4:2):isHighGraphics?Math.min(devicePixelRatio||1,isMobile?1.15:1.5):Math.min(devicePixelRatio||1,isMobile?(navigator.deviceMemory&&navigator.deviceMemory<=2?.42:.50):isLowEnd?.72:1.1);return Math.max(isMobile?.55:.62,base*adaptiveResolutionScale);};
 const renderer=new THREE.WebGLRenderer({antialias:isMaxGraphics?true:!isLowEnd,powerPreference:isMaxGraphics?'high-performance':'low-power',stencil:false,depth:true});renderer.setPixelRatio(renderScale());renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=isHighGraphics||!isLowEnd;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=highDetail?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=highDetail?1.22:1;renderer.useLegacyLights=false;renderer.info.autoReset=true;const maxAnisotropy=renderer.capabilities.getMaxAnisotropy();$('game').appendChild(renderer.domElement);
 // First-person torch illumination must live in the scene, not under the camera.
 // Three.js gathers lights by traversing the scene graph; a light parented to a
@@ -496,7 +497,31 @@ const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:roug
 function applyTextureQuality(root){if(!root?.traverse)return;const anisotropy=isHighGraphics?maxAnisotropy:1;root.traverse(o=>{if(!o.isMesh||!o.material)return;for(const m of (Array.isArray(o.material)?o.material:[o.material]))for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap'])if(m[key])m[key].anisotropy=anisotropy;});}
 const sand=mat(0xc6b58a),grass=mat(0x547d4a),darkGrass=mat(0x365d3d),bark=mat(0x60432e),leaf=mat(0x285b3b),leaf2=mat(0x39734a),rockMat=mat(0x737d78),woodMat=mat(0x9b7047),stoneMat=mat(0x929d99),fiberMat=mat(0x9aaf65),berryMat=mat(0xb94f4b);
 qualityMaterialBuckets.bark.add(bark);qualityMaterialBuckets.foliage.add(leaf);qualityMaterialBuckets.foliage.add(leaf2);qualityMaterialBuckets.stone.add(rockMat);
-let waterMaterial=highDetail?new THREE.MeshPhysicalMaterial({color:0x267c88,roughness:isMaxGraphics?.12:.19,metalness:.08,clearcoat:.95,clearcoatRoughness:.08,transparent:true,opacity:.93}):new THREE.MeshStandardMaterial({color:0x267c88,roughness:.32,metalness:.02,transparent:true,opacity:.88});let waterSegments=isMaxGraphics?(isMobile?32:96):isHighGraphics?(isMobile?18:64):(isMobile?5:isLowEnd?10:48);const water=new THREE.Mesh(new THREE.PlaneGeometry(220,220,waterSegments,waterSegments),waterMaterial);water.rotation.x=-Math.PI/2;water.position.y=-.8;water.receiveShadow=true;scene.add(water);let waterPos=water.geometry.attributes.position,waterBase=Float32Array.from(waterPos.array);
+function createKromkaWaterMaterial(profile){
+ const max=profile==='maximum';
+ const material=new THREE.MeshPhysicalMaterial({
+  color:0x397d86,roughness:max?.075:.12,metalness:.015,clearcoat:1,
+  clearcoatRoughness:.055,transparent:true,opacity:.96,depthWrite:false,
+  envMapIntensity:max?1.35:1.05,side:THREE.DoubleSide
+ });
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.uKromkaWaterTime={value:0};
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uKromkaWaterTime;');
+  const anchor='#include <opaque_fragment>';
+  const effect=`
+   float kromkaViewFacing=clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.0,1.0);
+   float kromkaFresnel=pow(1.0-kromkaViewFacing,3.4);
+   float kromkaRipple=sin(vViewPosition.x*1.65+uKromkaWaterTime*.62)*cos(vViewPosition.y*1.28-uKromkaWaterTime*.41);
+   vec3 kromkaReflection=mix(vec3(0.035,0.105,0.135),vec3(0.30,0.52,0.56),smoothstep(-0.6,0.55,kromkaRipple));
+   outgoingLight=mix(outgoingLight,kromkaReflection,clamp(kromkaFresnel*.46+0.025,0.0,0.48));
+   ${anchor}`;
+  if(shader.fragmentShader.includes(anchor))shader.fragmentShader=shader.fragmentShader.replace(anchor,effect);
+  material.userData.__kromkaWaterShader=shader;
+ };
+ material.customProgramCacheKey=()=> 'kromka-water-fresnel-v1-'+profile;
+ return material;
+}
+let waterMaterial=createKromkaWaterMaterial(graphicsQuality);let waterSegments=isMaxGraphics?(isMobile?40:160):isHighGraphics?(isMobile?24:112):(isMobile?5:isLowEnd?10:48);const water=new THREE.Mesh(new THREE.PlaneGeometry(220,220,waterSegments,waterSegments),waterMaterial);water.rotation.x=-Math.PI/2;water.position.y=-.8;water.receiveShadow=true;scene.add(water);let waterPos=water.geometry.attributes.position,waterBase=Float32Array.from(waterPos.array);
 const island=new THREE.Group();scene.add(island);
 function heightAt(x,z){
  const r=Math.hypot(x,z),base=Math.max(-.12,Math.min(3.0,(1-r/82)*3.2));
@@ -507,7 +532,7 @@ function heightAt(x,z){
  return base+Math.sin(x*.18)*.25+Math.cos(z*.16)*.21+
  hill(35,-34,3.8,12)+hill(-45,28,2.6,9)+hill(43,32,3.2,11)+hill(5,-52,2.2,8)+escarpment+brokenRidge;
 }
-const terrainSegments=isMaxGraphics?(isMobile?72:160):isHighGraphics?(isMobile?48:120):(isMobile?32:isLowEnd?46:96);const geo=new THREE.PlaneGeometry(176,176,terrainSegments,terrainSegments);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}
+const terrainSegments=isMaxGraphics?(isMobile?80:224):isHighGraphics?(isMobile?56:160):(isMobile?32:isLowEnd?46:96);const geo=new THREE.PlaneGeometry(176,176,terrainSegments,terrainSegments);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z));}
 // Carve a real opening at the cave mouth into the terrain mesh (not a painted decal).
 const CAVE_ENTRANCE={x:-28,z:-24,r:3.35,id:'main'};
 // A second, clearly marked surface exit makes the maze traversable in both directions.
@@ -2817,7 +2842,9 @@ function updateLocalFogScreams(dt){
 }
 
 const clock=new THREE.Clock();let netTimer=0,waterUpdateTimer=0,aimUpdateTimer=0,statsUpdateTimer=0,buildUpdateTimer=0,cachedAimTarget=null,frameAccumulator=0;
-function animate(){requestAnimationFrame(animate);frameAccumulator+=Math.min(clock.getDelta(),.12);const frameStep=isMobile?1/30:0;if(frameStep&&frameAccumulator<frameStep)return;const dt=Math.min(frameAccumulator,.05);frameAccumulator=0;const t=clock.elapsedTime;
+function updateAdaptiveResolution(frameDelta){if(isMobile)return;adaptiveSampleTime+=frameDelta;adaptiveSampleTotal+=frameDelta;adaptiveSampleCount++;if(adaptiveSampleTime<1.35)return;const average=adaptiveSampleTotal/Math.max(1,adaptiveSampleCount);let changed=false;if(average>.025&&adaptiveResolutionScale>.62){adaptiveResolutionScale=Math.max(.62,adaptiveResolutionScale-.07);changed=true;}else if(average<.017&&adaptiveResolutionScale<1){adaptiveResolutionScale=Math.min(1,adaptiveResolutionScale+.025);changed=true;}adaptiveSampleTime=0;adaptiveSampleTotal=0;adaptiveSampleCount=0;if(changed){renderer.setPixelRatio(renderScale());renderer.setSize(innerWidth,innerHeight,false);}}
+function animate(){requestAnimationFrame(animate);const rawFrameDelta=Math.min(clock.getDelta(),.12);updateAdaptiveResolution(rawFrameDelta);frameAccumulator+=rawFrameDelta;const frameStep=isMobile?1/30:0;if(frameStep&&frameAccumulator<frameStep)return;const dt=Math.min(frameAccumulator,.05);frameAccumulator=0;const t=clock.elapsedTime;
+const waterShader=waterMaterial.userData.__kromkaWaterShader;if(waterShader?.uniforms?.uKromkaWaterTime)waterShader.uniforms.uKromkaWaterTime.value=t;
 if(highDetail){waterUpdateTimer+=dt;if(waterUpdateTimer>=.08){waterUpdateTimer=0;for(let i=0;i<waterPos.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2];waterPos.array[i*3+1]=waterBase[i*3+1]+Math.sin(x*.11+t*.7)*.055+Math.cos(z*.14+t*.55)*.045;}waterPos.needsUpdate=true;}}
 if(!isMobile){clouds.children.forEach(c=>{c.position.x+=dt*.16;if(c.position.x>90)c.position.x=-90;});motes.material.opacity=.35+Math.sin(t*1.4)*.12;foam.material.opacity=.14+Math.sin(t*.8)*.05;}
 if(playing&&!gamePaused){if(!online&&hp<=0)showDeathScreen();const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;move(dt);const walked=Math.hypot(player.position.x-beforeMoveX,player.position.z-beforeMoveZ);const moveInput=!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.abs(touchMove.x)>.12||Math.abs(touchMove.y)>.12);const actualSpeed=walked/Math.max(.001,dt);if(grounded&&moveInput&&actualSpeed>1.05){footstepTimer-=dt;if(footstepTimer<=0){const runningNow=!!keys.ShiftLeft&&stamina>.5;playFootstep(runningNow,player.position.x,player.position.z);footstepTimer=runningNow?.43:.62;}}else footstepTimer=0;updateAmbientAudio(dt);updateWildlifeAudio(dt);if(!online){for(const r of resources){if(!r.userData.active&&r.userData.respawnAt&&Date.now()>=r.userData.respawnAt){r.userData.active=true;r.userData.respawnAt=0;r.visible=true;}}}
@@ -3067,6 +3094,28 @@ function buildRealismTextures(){
  for(const set of [qualityMaterialBuckets.wood,qualityMaterialBuckets.bark,qualityMaterialBuckets.foliage,qualityMaterialBuckets.stone])for(const m of set){m.userData.__realismBaseMap=m.map||null;m.userData.__realismBaseBump=m.bumpMap||null;m.userData.__realismBaseRoughness=m.roughness??.8;}
  return realismTextures;
 }
+let forestHdriTexture=null,forestHdriPromise=null;
+function loadForestHDRI(){
+ if(forestHdriTexture)return Promise.resolve(forestHdriTexture);
+ if(forestHdriPromise)return forestHdriPromise;
+ forestHdriPromise=(async()=>{
+  try{
+   const {RGBELoader}=await import('three/addons/loaders/RGBELoader.js');
+   const texture=await new RGBELoader().loadAsync('/textures/forest-slope-2k.hdr');
+   texture.mapping=THREE.EquirectangularReflectionMapping;
+   texture.needsUpdate=true;
+   forestHdriTexture=texture;
+   if(realismActive){scene.environment=texture;scene.environmentIntensity=isMaxGraphics?1.28:1.02;}
+   console.info('[Кромка] Реальная forest HDRI загружена (Poly Haven CC0).');
+   return texture;
+  }catch(error){
+   console.warn('[Кромка] HDRI недоступна, используется процедурное освещение:',error);
+   forestHdriPromise=null;
+   return null;
+  }
+ })();
+ return forestHdriPromise;
+}
 function makeProceduralEnvironment(){
  if(realismEnvironment)return realismEnvironment;
  const faces=[];
@@ -3249,7 +3298,7 @@ async function loadRealisticForestAssets(){
     loadGltfAsset('pine-tree'),loadGltfAsset('oak-tree'),loadGltfAsset('mossy-boulder')
    ]);
    const group=new THREE.Group();group.name='cc0-realistic-forest-assets';group.visible=realismActive;island.add(group);realForestAssetsGroup=group;
-   const treeHigh=isMobile?7:25,treeMax=isMobile?13:58,rockHigh=isMobile?4:13,rockMax=isMobile?8:26;
+   const treeHigh=isMobile?8:36,treeMax=isMobile?15:72,rockHigh=isMobile?5:18,rockMax=isMobile?10:36;
    const treePool=staticTreeRecords.map((r,i)=>({...r,__recordIndex:i})).filter(r=>Math.hypot(r.x-15,r.z-18)>13&&!inTowerAccessCorridor(r.x,r.z,1));
    const selectedTrees=chooseEvenlySpaced(treePool,Math.min(treeMax,treePool.length));
    const highTrees=Math.min(treeHigh,selectedTrees.length);
@@ -3303,7 +3352,7 @@ async function loadRealForestGroundPbr(){
    for(const tex of [color,normal,roughness]){tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(26,26);tex.anisotropy=Math.min(8,maxAnisotropy);tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;}
    color.colorSpace=THREE.SRGBColorSpace;normal.colorSpace=THREE.NoColorSpace;roughness.colorSpace=THREE.NoColorSpace;
    realGroundPbr={color,normal,roughness};
-   if(graphicsQuality==='maximum')applyRealGroundPbr();
+   if(graphicsQuality==='high'||graphicsQuality==='maximum')applyRealGroundPbr();
    console.info('[Кромка] PBR-текстуры лесной подстилки загружены (Poly Haven CC0).');
    return realGroundPbr;
   }catch(error){console.warn('[Кромка] PBR-текстуры земли не загрузились; используется процедурный материал:',error);realGroundPbrPromise=null;return null;}
@@ -3318,13 +3367,13 @@ function applyRealGroundPbr(){
 function applyRealismWorldQuality(q){
  const enable=q==='high'||q==='maximum';const max=q==='maximum';
  realismActive=enable;
- if(enable){loadRealisticForestAssets();if(max&&!isMobile)loadRealForestGroundPbr();}
+ if(enable){loadRealisticForestAssets();if(!isMobile)loadRealForestGroundPbr();if(!isMobile&&(!isLowEnd||max))loadForestHDRI();}
  if(realForestAssetsGroup)updateRealForestAssetProfile(q);
- if(realGroundPbr&&max&&!isMobile)applyRealGroundPbr();
+ if(realGroundPbr&&enable&&!isMobile)applyRealGroundPbr();
  if(enable&&(!realismLayerBuilt||realismLayerBuiltForMax!==isMaxGraphics))ngRebuildRealismDetailLayer();if(realismDetailGroup)realismDetailGroup.visible=enable;qualityCloudGroup.visible=enable;
  qualitySky.visible=enable;qualityStars.visible=enable;
  qualitySky.position.copy(camera.position);qualityStars.position.copy(camera.position);
- scene.environment=enable?makeProceduralEnvironment():null;scene.environmentIntensity=enable?(max?.88:.48):1;
+ scene.environment=enable?(forestHdriTexture||makeProceduralEnvironment()):null;scene.environmentIntensity=enable?(forestHdriTexture?(max?1.28:1.02):(max?1.0:.62)):1;
  applyRealismMaterialMaps(enable);applyPbrToScene(enable);
  for(const b of forestCrownBatches)b.geometry=enable?forestCrownHighGeometry:forestCrownLowGeometry;
  const leafPerCrown=max?(isMobile?2:3):2; // geometry layer density is allocated once; profile controls its visibility and lighting.
@@ -3332,7 +3381,7 @@ function applyRealismWorldQuality(q){
  if(realismGrassMaterial){realismGrassMaterial.roughness=max?.9:.98;realismGrassMaterial.color.set(max?0x91ac62:0x72994e);}
  if(realismLeafMaterial)realismLeafMaterial.roughness=max?.76:.86;
  if(enable){
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=max?1.17:1.10;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=max?1.12:1.06;
   scene.fog.density=.0085*(max?.86:.92);
  }else{renderer.toneMapping=!isLowEnd?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=!isLowEnd?1.22:1;}
  console.info('[Кромка] Визуальный стиль мира:',q,enable?'процедурные материалы и природные детали включены':'стандартный стиль');
@@ -3343,6 +3392,7 @@ function realismWrapFactory(factory){return function(...args){const obj=factory.
 function applyGraphicsQualityLive(q){
  if(!['current','high','maximum'].includes(q))return false;
  graphicsQuality=q;
+ adaptiveResolutionScale=1;adaptiveSampleTime=0;adaptiveSampleTotal=0;adaptiveSampleCount=0;
  isHighGraphics=q==='high'||q==='maximum';
  isMaxGraphics=q==='maximum';
  highDetail=!isLowEnd||isHighGraphics;
@@ -3376,7 +3426,7 @@ function applyGraphicsQualityLive(q){
  applyTextureQuality(scene);
  // Rebuild only the water mesh's detail/material; the player, creatures, house,
  // cave, inventory, structures, and multiplayer state remain untouched.
- const wantedSegments=isMaxGraphics?(isMobile?32:96):isHighGraphics?(isMobile?18:64):(isMobile?5:isLowEnd?10:48);
+ const wantedSegments=isMaxGraphics?(isMobile?40:160):isHighGraphics?(isMobile?24:112):(isMobile?5:isLowEnd?10:48);
  if(waterSegments!==wantedSegments){
   const oldGeometry=water.geometry;
   const nextGeometry=new THREE.PlaneGeometry(220,220,wantedSegments,wantedSegments);
@@ -3385,7 +3435,7 @@ function applyGraphicsQualityLive(q){
   oldGeometry.dispose();
  }
  const oldWaterMaterial=waterMaterial;
- waterMaterial=highDetail?new THREE.MeshPhysicalMaterial({color:0x267c88,roughness:isMaxGraphics?.12:.19,metalness:.08,clearcoat:.95,clearcoatRoughness:.08,transparent:true,opacity:.93}):new THREE.MeshStandardMaterial({color:0x267c88,roughness:.32,metalness:.02,transparent:true,opacity:.88});
+ waterMaterial=createKromkaWaterMaterial(q);
  water.material=waterMaterial;oldWaterMaterial.dispose();water.receiveShadow=highDetail;
  localStorage.setItem('kromka-graphics-quality',q);
  console.info('[Кромка] Профиль графики применён без перезапуска:',q);

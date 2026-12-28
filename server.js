@@ -21,7 +21,8 @@ const server=http.createServer((req,res)=>{
   '/models/mossy-boulder.glb':'https://mint.gg/free-3d-models/download/mossy-boulder.glb',
   '/textures/forest-ground-diff-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_diff_4k.jpg',
   '/textures/forest-ground-normal-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_nor_gl_4k.jpg',
-  '/textures/forest-ground-rough-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_rough_4k.jpg'
+  '/textures/forest-ground-rough-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_rough_4k.jpg',
+  '/textures/forest-slope-2k.hdr':'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/forest_slope_2k.hdr'
  };
  if(externalAssetSources[requestPath]){
   const key=requestPath,remoteUrl=externalAssetSources[key];
@@ -37,9 +38,10 @@ const server=http.createServer((req,res)=>{
      if(bytes.length<16||bytes.length>20*1024*1024)throw new Error('unexpected asset size '+bytes.length);
      if(key.endsWith('.glb')&&bytes.subarray(0,4).toString('ascii')!=='glTF')throw new Error('response is not a GLB file');
      if(key.endsWith('.jpg')&&!(bytes[0]===0xff&&bytes[1]===0xd8))throw new Error('response is not a JPEG file');
+     if(key.endsWith('.hdr')&&!bytes.subarray(0,10).toString('ascii').startsWith('#?RADIANCE'))throw new Error('response is not a Radiance HDR file');
      cache.set(key,bytes);
     }
-    const type=key.endsWith('.glb')?'model/gltf-binary':'image/jpeg';
+    const type=key.endsWith('.glb')?'model/gltf-binary':key.endsWith('.hdr')?'image/vnd.radiance':'image/jpeg';
     res.writeHead(200,{'Content-Type':type,'Content-Length':bytes.length,'Cache-Control':'public, max-age=604800','Access-Control-Allow-Origin':'*'});
     res.end(bytes);
    }catch(error){

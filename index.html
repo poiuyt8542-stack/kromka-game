@@ -1460,7 +1460,7 @@ function addResource(id,type,x,z,active=true,respawnAt=0){
   for(let j=0;j<5;j++){
    const a=j*Math.PI*2/5,px=Math.cos(a)*.19,pz=Math.sin(a)*.19;
    const stem=make(new THREE.CylinderGeometry(.018,.027,.47,5),branches,px,.27,pz);stem.rotation.z=Math.cos(a)*.48;stem.rotation.x=Math.sin(a)*.48;
-   const leaf=make(new THREE.SphereGeometry(.19,7,6),j%2?leaf:leaf2,px*1.45,.42+variation(j)*.12,pz*1.45);leaf.scale.set(1.18,.42,.78);leaf.rotation.y=a;
+   const leafMesh=make(new THREE.SphereGeometry(.19,7,6),j%2?leaf:leaf2,px*1.45,.42+variation(j)*.12,pz*1.45);leafMesh.scale.set(1.18,.42,.78);leafMesh.rotation.y=a;
   }
   for(let j=0;j<7;j++){
    const a=j*2.399963,rad=.13+(j%3)*.07;

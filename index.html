@@ -1649,7 +1649,7 @@ async function loadHousePBR(){
  };
  try{
   await Promise.all([
-   applySet('wood-planks',[labWood,labPlank,labTrim,insideWood,insideDark],[1.15,2.4],.52),
+   applySet('wood-planks',[labWood,labPlank,labTrim,labRoof,insideWood,insideDark],[1.15,2.4],.52),
    applySet('stone-wall',[labStone,houseStone,labBrick],[1.6,1.6],.62),
    applySet('wood-floor',[houseFloorMat],[4,2.4],.42)
   ]);
@@ -1907,11 +1907,11 @@ for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];if(Math.abs(o.x-HOUS
 function placeShelter(x,z,notify=true){
  clearBuildingSite(x,z,7.8,9.2);
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);
- const wood=mat(0x765033),plank=mat(0x9a7048),trim=mat(0x493326),roofMat=mat(0x34483b),dark=mat(0x29231c);
+ const wood=labWood,plank=labPlank,trim=labTrim,roofMat=labRoof,dark=insideDark;
  const glass=new THREE.MeshPhysicalMaterial({color:0x9be8ed,transparent:true,opacity:.28,roughness:.08,metalness:.08,clearcoat:1,side:THREE.DoubleSide});
  function part(w,h,d,m,px,py,pz){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
  // spacious 12 x 10 timber cabin: raised stone footings, layered plank floor and perimeter beams
- for(let xx=-5;xx<=5;xx+=2.5)for(let zz=-4;zz<=4;zz+=2.5){const foot=new THREE.Mesh(new THREE.BoxGeometry(.55,.38,.55),mat(0x73766d));foot.position.set(xx,.19,zz);foot.castShadow=true;g.add(foot);}
+ for(let xx=-5;xx<=5;xx+=2.5)for(let zz=-4;zz<=4;zz+=2.5){const foot=new THREE.Mesh(new THREE.BoxGeometry(.55,.38,.55),houseStone);foot.position.set(xx,.19,zz);foot.castShadow=true;g.add(foot);}
  part(11.8,.22,9.8,trim,0,.42,0);
  for(let i=0;i<24;i++)part(.47,.09,9.55,plank,-5.4+i*.47,.58,0);
  // framed rear wall with horizontal timber courses

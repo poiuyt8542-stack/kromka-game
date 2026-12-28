@@ -160,6 +160,9 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
 @media(max-height:620px) and (orientation:landscape){#menu .card.menuShell{max-height:96vh}.menuContent{padding:16px 22px}.menuInfoGrid{margin:10px 0}.menuLead{margin:10px 0}.menuQualityOption{min-height:90px}}
 
 </style>
+<script type="importmap">
+{"imports":{"three":"/vendor/three.module.js"}}
+</script>
 </head>
 <body>
 <div id="game"></div>
@@ -929,7 +932,81 @@ for(let i=0;i<(isMaxGraphics?(isMobile?64:170):isHighGraphics?(isMobile?48:130):
   placed.push({x,z});tree(x,z,.78+rand()*.86);
  }
 }
-buildStaticTreeInstances();
+const forestFallbackGroup=buildStaticTreeInstances();
+
+async function loadRealForestModels(){
+ try{
+  // GLB files are served by the existing same-origin allow-list proxy in server.js.
+  // The models contain their PBR textures, so no external texture requests are needed.
+  const {GLTFLoader}=await import('/vendor/three/examples/jsm/loaders/GLTFLoader.js');
+  const loader=new GLTFLoader();
+  const loadModel=url=>new Promise((resolve,reject)=>loader.load(url,resolve,undefined,reject));
+  const [pineAsset,oakAsset]=await Promise.all([
+   loadModel('/models/pine-tree.glb'),
+   loadModel('/models/oak-tree.glb')
+  ]);
+  function prepareModel(asset,label){
+   asset.scene.updateMatrixWorld(true);
+   const meshes=[];
+   asset.scene.traverse(object=>{if(object.isMesh&&object.geometry)meshes.push(object);});
+   if(meshes.length!==1)throw new Error(label+' model expected one mesh, received '+meshes.length);
+   const source=meshes[0],geometry=source.geometry.clone();
+   geometry.applyMatrix4(source.matrixWorld);
+   geometry.computeBoundingBox();
+   const bounds=geometry.boundingBox;
+   const dimensions=new THREE.Vector3();bounds.getSize(dimensions);
+   if(!Number.isFinite(dimensions.y)||dimensions.y<.1)throw new Error(label+' model has invalid dimensions');
+   // Normalize the imported asset to a centered X/Z origin with its feet at Y=0.
+   geometry.translate(-(bounds.min.x+bounds.max.x)*.5,-bounds.min.y,-(bounds.min.z+bounds.max.z)*.5);
+   geometry.computeBoundingSphere();
+   return {geometry,material:source.material,height:dimensions.y,triangles:geometry.index?geometry.index.count/3:geometry.attributes.position.count/3};
+  }
+  const pine=prepareModel(pineAsset,'Pine'),oak=prepareModel(oakAsset,'Oak');
+  const dummy=new THREE.Object3D(),group=new THREE.Group();
+  group.name='real-forest-glb-instanced-v1';
+  function makeSpeciesBatch(species,model,targetHeight){
+   const entries=staticTreeRecords.filter(record=>record.species===species);
+   if(!entries.length)return;
+   const batch=new THREE.InstancedMesh(model.geometry,model.material,entries.length);
+   batch.name='real-'+species+'-trees';
+   batch.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+   for(let i=0;i<entries.length;i++){
+    const record=entries[i];
+    // A deterministic per-tree variation changes yaw and scale without changing world generation.
+    const seed=Math.abs(Math.sin(record.x*91.7+record.z*37.1+(species==='pine'?13:71))*43758.5453)%1;
+    const scaleVariation=.91+seed*.18;
+    dummy.position.set(record.x,record.baseY,record.z);
+    dummy.rotation.set(0,seed*Math.PI*2,0);
+    dummy.scale.setScalar(targetHeight*record.scale*scaleVariation/model.height);
+    dummy.updateMatrix();
+    batch.setMatrixAt(i,dummy.matrix);
+  }
+  batch.instanceMatrix.needsUpdate=true;
+  batch.castShadow=highDetail&&!isMobile;
+  batch.receiveShadow=highDetail;
+  batch.frustumCulled=true;
+  batch.computeBoundingSphere();
+  group.add(batch);
+  }
+  makeSpeciesBatch('pine',pine,7.6);
+  makeSpeciesBatch('oak',oak,6.35);
+  if(!group.children.length)throw new Error('No real tree instances were created');
+  island.add(group);
+  if(forestFallbackGroup)forestFallbackGroup.visible=false;
+  console.info('[Кромка] Real GLB forest loaded:',{
+   trees:staticTreeRecords.length,
+   pineTriangles:pine.triangles,
+   oakTriangles:oak.triangles,
+   models:'PBR GLB · embedded textures',
+   fallback:'procedural forest hidden'
+  });
+  window.__KROMKA_FOREST_STATUS={status:'real-models',trees:staticTreeRecords.length,pineTriangles:pine.triangles,oakTriangles:oak.triangles};
+ }catch(error){
+  console.warn('[Кромка] Real forest models unavailable; procedural forest fallback remains visible.',error);
+  window.__KROMKA_FOREST_STATUS={status:'procedural-fallback',reason:String(error?.message||error)};
+ }
+}
+loadRealForestModels();
 
 function rock(x,z,s=1){if(Math.abs(x-15)<7&&Math.abs(z-18)<9)return;if(towerSites.some(p=>Math.hypot(x-p.x,z-p.z)<8)||inTowerAccessCorridor(x,z,1))return;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7*s,0),rockMat);m.position.set(x,heightAt(x,z)+.35*s,z);m.scale.set(1.2,.8,.9);m.castShadow=true;m.receiveShadow=true;island.add(m);obstacles.push({x,z,r:.65*s});}
 for(let i=0;i<(isMaxGraphics?(isMobile?20:56):isHighGraphics?(isMobile?16:42):(isMobile?12:(isLowEnd?22:32)));i++){const a=rand()*Math.PI*2,r=6+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)rock(x,z,.5+rand()*.9);}

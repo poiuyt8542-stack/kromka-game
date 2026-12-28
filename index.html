@@ -306,6 +306,167 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
   #ngHotbar { bottom: 5px; }
 }
 
+
+
+/* KROMKA HUD: reference-driven survival layout */
+:root{--hud-bg:rgba(8,16,18,.72);--hud-edge:rgba(216,233,222,.24);--hud-text:#edf4ec;--hud-muted:#adbaae;--hud-accent:#9ee3ae}
+#brand{position:fixed;z-index:12;left:16px;top:14px;min-width:0;width:132px;padding:7px 10px 8px;border-radius:10px;background:var(--hud-bg);border:1px solid var(--hud-edge);backdrop-filter:blur(14px);box-shadow:0 8px 24px #0005;pointer-events:auto}
+.hudBrandMain{display:flex;align-items:center;gap:6px}
+.hudBrandLeaf{display:inline-flex;width:17px;height:17px;align-items:center;justify-content:center;color:#a8e6a5;font-size:14px}
+#brand b{font-size:15px;letter-spacing:.08em;color:#f2f5ec;text-shadow:none}
+#brand>small{display:block;margin-top:3px;font-size:7px;letter-spacing:.12em;color:#9cafa0}
+#brand>small:nth-of-type(n+2){display:none}
+#brand #menuBtn{margin-left:auto;width:25px;height:23px;padding:0;border:1px solid #c5dcc844;border-radius:6px;background:#ffffff0b;color:#dcebdd;font-size:12px;line-height:1}
+#onlineBadge{position:fixed!important;z-index:12;top:17px!important;left:158px!important;right:auto!important;transform:none!important;padding:7px 10px!important;border-radius:9px!important;background:var(--hud-bg)!important;border:1px solid var(--hud-edge)!important;backdrop-filter:blur(12px);font:700 9px system-ui!important;letter-spacing:.07em;white-space:nowrap}
+#hudCompass{position:fixed;z-index:10;top:14px;left:50%;transform:translateX(-50%);width:min(440px,38vw);height:43px;padding:5px 14px 4px;border:1px solid var(--hud-edge);border-radius:10px;background:var(--hud-bg);backdrop-filter:blur(13px);box-shadow:0 8px 24px #0004;overflow:hidden;pointer-events:none}
+#hudCompassPointer{display:none}
+.hudCompassPointer{position:absolute;left:50%;top:-1px;transform:translateX(-50%);color:#dcefdc;font-size:10px;line-height:10px;text-shadow:0 1px 5px #000}
+#hudCompassTrack{height:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:0}
+.hudCompassTick{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;color:#c3d0c5;font-size:8px;font-variant-numeric:tabular-nums}
+.hudCompassTick:before{content:"";position:absolute;top:9px;left:50%;width:1px;height:7px;background:#dce9df77}
+.hudCompassTick.major:before{height:12px;background:#e4eee3}
+.hudCompassTick b{font-size:9px;color:#f1f5eb;letter-spacing:.04em}
+#hudTimeCard{position:fixed;z-index:12;top:14px;right:16px;min-width:128px;padding:7px 10px;border:1px solid var(--hud-edge);border-radius:10px;background:var(--hud-bg);backdrop-filter:blur(13px);box-shadow:0 8px 24px #0004;text-align:right;pointer-events:none}
+#hudClockValue{font-size:9px;color:#d9e5d9;letter-spacing:.07em}
+#hudClockValue b{margin-left:8px;color:#f5f7ec;font-size:12px;font-variant-numeric:tabular-nums}
+#timeHud{position:static!important;display:block;margin-top:2px;padding:0!important;transform:none!important;border:0!important;background:transparent!important;color:#b8c9b8!important;font:700 8px system-ui!important;letter-spacing:.1em!important;text-align:right}
+#stats{position:fixed;z-index:11;top:70px;left:16px;width:162px;padding:9px 10px;border-radius:10px;background:var(--hud-bg);border:1px solid var(--hud-edge);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0004}
+#stats .stat{margin:5px 0}
+#stats .statline{font-size:9px;margin-bottom:4px;color:#dce6dc}
+#stats .statline span:first-child{display:flex;align-items:center;gap:5px;letter-spacing:.035em}
+#stats .statline i{width:13px;font-style:normal;color:#e6bb89;font-size:12px;text-align:center}
+#stats .track{height:5px;background:#ffffff24}
+#inventory{position:fixed;z-index:11;top:70px;right:16px;bottom:auto;width:190px;min-width:0;padding:9px;border-radius:10px;background:var(--hud-bg);border:1px solid var(--hud-edge);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0004}
+.hudInventoryHead{display:flex;align-items:center;justify-content:space-between;padding:0 2px 7px;border-bottom:1px solid #ffffff1b}
+.hudInventoryHead b{font-size:9px;letter-spacing:.09em;color:#e7eee5}
+.hudInventoryHead span{font-size:8px;color:#9faf9f}
+#inventory .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
+#inventory .item{position:relative;min-height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin:0;padding:4px 3px 5px;border:1px solid #ffffff1d;border-radius:7px;background:#ffffff08;color:#c5d2c6;font-size:0}
+#inventory .itemIcon{font-size:20px;line-height:22px}
+#inventory .item small{font-size:7px;color:#aebdaf;line-height:1.1}
+#inventory .item strong{position:absolute;right:4px;bottom:3px;min-width:14px;padding:1px 3px;border-radius:4px;background:#07100f;color:#f3f6ec;font-size:9px;line-height:1.2;text-align:center;font-weight:800}
+#topActions{display:none!important}
+#objective{position:fixed;z-index:10;left:16px;bottom:17px;width:210px;max-width:210px;padding:9px 11px;border-radius:9px;background:var(--hud-bg);border:1px solid var(--hud-edge);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0004;font-size:9px;line-height:1.45;color:#d9e2d8}
+#objective strong{display:flex;align-items:center;gap:6px;color:#dcebd9;font-size:9px;letter-spacing:.08em;margin-bottom:4px}
+#objective strong:before{content:"◇";font-size:15px;color:#a7dda1}
+#controls{position:fixed;z-index:10;right:16px;top:50%;bottom:auto;transform:translateY(-50%);width:158px;max-height:58vh;overflow:auto;padding:9px 10px;border-radius:10px;background:var(--hud-bg);border:1px solid var(--hud-edge);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0004;color:#dce7dd;text-align:left;font-size:8px;line-height:1.4;scrollbar-width:thin;scrollbar-color:#a7b6a755 transparent}
+.hudHintTitle{padding:0 1px 7px;margin-bottom:5px;border-bottom:1px solid #ffffff1c;color:#eff4ec;font-size:9px;font-weight:800;letter-spacing:.12em}
+.hudHintList{display:grid;gap:4px}
+.hudHint{display:flex;align-items:center;gap:8px;min-height:16px}
+.hudHint kbd{flex:0 0 auto;min-width:31px;padding:2px 4px;border:1px solid #e0eadb44;border-radius:4px;background:#ffffff0d;color:#f0f4e9;text-align:center;font:700 7px system-ui;box-shadow:0 1px 0 #0008}
+.hudHint span{color:#b9c7ba;font-size:8px}
+.hudMoreHints{margin-top:6px;padding-top:6px;border-top:1px solid #ffffff1b}
+.hudMoreHints summary{cursor:pointer;list-style:none;color:#cfe0ce;font-size:7px;font-weight:800;letter-spacing:.1em}
+.hudMoreHints summary::-webkit-details-marker{display:none}
+.hudMoreHints summary:after{content:"＋";float:right;color:#a6d8a0}
+.hudMoreHints[open] summary:after{content:"−"}
+.hudMoreHints .hudHint{margin-top:5px}
+#ngHotbar{position:fixed;z-index:15;left:50%;bottom:15px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;width:min(600px,58vw);max-width:calc(100vw - 450px);padding:5px;border:1px solid var(--hud-edge);border-radius:10px;background:rgba(7,15,16,.65);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0005}
+#ngHotbar button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;min-width:0;height:54px;padding:4px 2px;border:1px solid #e4eadf24;border-radius:7px;background:#ffffff08;color:#ecf3e8;font-size:19px}
+#ngHotbar button.active{border:1px solid #d9efcf;background:#c6e8b62e;box-shadow:inset 0 0 0 1px #d9efcf33}
+#ngHotbar .slotNo{position:absolute;top:3px;left:5px;font-size:7px;color:#b9c7b9}
+#ngHotbar .slotIcon{font-size:19px;line-height:23px}
+#ngHotbar button small{display:block;max-width:100%;font-size:7px;line-height:1.1;color:#b8c6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ngHotbar .hudStackSlot{cursor:default}
+#ngHotbar .hudStackSlot strong{position:absolute;right:4px;bottom:4px;padding:1px 3px;border-radius:4px;background:#07100f;color:#f4f5ec;font-size:8px}
+#ngSocial{display:none!important}
+#mapLabel{display:none!important}
+#prompt{z-index:18}
+#crosshair{z-index:8}
+#toast{z-index:25}
+#ngChatPanel,#ngEmotePanel,#ngMissionPanel,#ngDropPanel,.manualPanel,#craftPanel,#buildPanel{z-index:40}
+@media(max-width:1050px) and (pointer:fine){
+ #hudCompass{width:min(370px,34vw)}
+ #controls{width:143px;right:10px}
+ #inventory{width:168px;right:10px}
+ #stats{left:10px}
+ #brand{left:10px}
+ #onlineBadge{left:150px!important}
+ #hudTimeCard{right:10px}
+ #objective{left:10px}
+ #ngHotbar{max-width:calc(100vw - 360px);width:56vw}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ #brand{left:7px;top:6px;width:112px;padding:5px 7px}
+ #brand b{font-size:12px}
+ #brand>small{font-size:6px}
+ #brand #menuBtn{width:22px;height:21px}
+ #onlineBadge{top:7px!important;left:128px!important;padding:5px 7px!important;font-size:7px!important}
+ #hudCompass{top:6px;width:min(300px,34vw);height:34px;padding:3px 8px}
+ .hudCompassTick{font-size:6px;padding-bottom:1px}
+ .hudCompassTick b{font-size:7px}
+ .hudCompassTick:before{top:8px;height:5px}
+ .hudCompassTick.major:before{height:8px}
+ .hudCompassPointer{font-size:8px}
+ #hudTimeCard{top:6px;right:7px;min-width:105px;padding:5px 7px}
+ #hudClockValue{font-size:7px}
+ #hudClockValue b{font-size:10px;margin-left:5px}
+ #timeHud{font-size:7px!important}
+ #stats{left:7px;top:48px;width:126px;padding:6px 7px}
+ #stats .stat{margin:3px 0}
+ #stats .statline{font-size:7px;margin-bottom:2px}
+ #stats .track{height:4px}
+ #inventory{right:7px;top:48px;width:136px;padding:6px}
+ .hudInventoryHead{padding-bottom:4px}
+ .hudInventoryHead b{font-size:7px}
+ #inventory .items{gap:3px;margin-top:4px}
+ #inventory .item{min-height:38px;border-radius:5px}
+ #inventory .itemIcon{font-size:15px;line-height:16px}
+ #inventory .item small{font-size:6px}
+ #inventory .item strong{font-size:7px}
+ #objective{left:7px;bottom:128px;width:130px;max-width:130px;padding:6px 7px;font-size:7px}
+ #objective strong{font-size:7px;margin-bottom:2px}
+ #controls{display:none!important}
+ #ngHotbar{bottom:6px;width:min(420px,48vw);max-width:calc(100vw - 300px);gap:3px;padding:3px}
+ #ngHotbar button{height:40px;border-radius:5px;font-size:14px}
+ #ngHotbar .slotIcon{font-size:15px;line-height:17px}
+ #ngHotbar .slotNo{top:2px;left:3px;font-size:6px}
+ #ngHotbar button small{font-size:6px}
+ #ngHotbar .hudStackSlot strong{font-size:7px;right:2px;bottom:2px}
+ #mobileControls{z-index:20}
+ #lookArea{left:130px;right:140px;top:74px;height:calc(100% - 152px);width:auto}
+ #movePad{left:max(8px,env(safe-area-inset-left));bottom:max(7px,env(safe-area-inset-bottom));width:102px;height:102px;background:#07171866}
+ #moveNub{width:40px;height:40px}
+ #mobileActions{right:max(7px,env(safe-area-inset-right));bottom:max(7px,env(safe-area-inset-bottom));grid-template-columns:repeat(3,40px);gap:4px}
+ #mobileActions button{width:40px;height:40px;border-radius:50%;font-size:15px;padding:0;background:#0b2422d9}
+ #mobileActions button small{font-size:5.5px}
+ #mobileZoom{right:8px;top:38%;gap:4px}
+ #mobileZoom button{width:30px;height:30px;font-size:17px}
+ #ngSocial{display:flex!important;position:fixed;top:44px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);max-width:45vw;flex-wrap:nowrap;gap:3px;overflow-x:auto;scrollbar-width:none;z-index:14}
+ #ngSocial button{flex:0 0 auto;padding:4px 5px;font-size:6px;border-radius:6px}
+ #ngVoiceStatus{top:81px;font-size:7px}
+ #buildExit{bottom:57px;min-width:130px;padding:8px 10px;font-size:8px}
+}
+@media (pointer:coarse) and (orientation:portrait){
+ #brand{left:7px;top:7px;width:130px}
+ #onlineBadge{left:145px!important;top:8px!important}
+ #hudCompass{display:none}
+ #hudTimeCard{right:7px;top:7px}
+ #stats{left:7px;top:65px;width:138px}
+ #inventory{right:7px;top:65px;width:142px}
+ #controls{display:none!important}
+ #objective{display:none}
+ #ngHotbar{bottom:8px;width:calc(100vw - 20px);max-width:none;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+ #ngHotbar button{height:45px}
+ #ngSocial{display:flex!important;top:50px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);max-width:94vw;overflow-x:auto;flex-wrap:nowrap;gap:3px}
+ #ngSocial button{padding:5px 6px;font-size:7px;flex:0 0 auto}
+ #mobileActions{right:7px;bottom:75px;grid-template-columns:repeat(3,42px);gap:4px}
+ #mobileActions button{width:42px;height:42px}
+ #movePad{left:8px;bottom:75px;width:105px;height:105px}
+ #moveNub{width:42px;height:42px}
+}
+@media(max-height:420px) and (pointer:coarse) and (orientation:landscape){
+ #objective{bottom:118px}
+ #stats{top:43px}
+ #inventory{top:43px}
+ #ngHotbar{bottom:4px}
+ #mobileActions{bottom:4px;grid-template-columns:repeat(3,37px);gap:3px}
+ #mobileActions button{width:37px;height:37px}
+ #movePad{width:92px;height:92px;bottom:4px}
+ #moveNub{width:36px;height:36px}
+ #ngSocial{top:39px}
+}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"/vendor/three.module.js"}}
@@ -314,22 +475,56 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
 <body>
 <div id="game"></div>
 <div id="mobileRotate"><div class="rotateCard"><span>↻</span>Поверни телефон горизонтально<br><small style="display:block;margin-top:12px;color:#a9c2b6;font-weight:400">Так обзор и управление будут удобнее</small></div></div>
-<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.3 PERFORMANCE EDITION</small><small id="forestStatus" title="Статус загрузки 3D-моделей деревьев">ДЕРЕВЬЯ · ЗАГРУЗКА PBR-МОДЕЛЕЙ</small><small id="worldStatus" title="Состояние PBR-материалов земли, дома и камней">МИР · PBR-МАТЕРИАЛЫ ЗАГРУЖАЮТСЯ</small><small id="creatureStatus" title="Состояние моделей животных и существ">СУЩЕСТВА · ЗАГРУЗКА МОДЕЛЕЙ</small></div>
+<div id="brand" class="panel"><div class="hudBrandMain"><span class="hudBrandLeaf">✦</span><b>КРОМКА</b><button id="menuBtn" type="button" aria-label="Открыть меню">☰</button></div><small>ЗАТЕРЯННЫЙ ОСТРОВ</small><small id="forestStatus" title="Статус загрузки 3D-моделей деревьев">ДЕРЕВЬЯ · ЗАГРУЗКА PBR-МОДЕЛЕЙ</small><small id="worldStatus" title="Состояние PBR-материалов земли, дома и камней">МИР · PBR-МАТЕРИАЛЫ ЗАГРУЖАЮТСЯ</small><small id="creatureStatus" title="Состояние моделей животных и существ">СУЩЕСТВА · ЗАГРУЗКА МОДЕЛЕЙ</small></div>
 <div id="stats" class="panel">
- <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ · 250</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
- <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
- <div class="stat"><div class="statline"><span>СЫТОСТЬ</span><span id="foodText">100</span></div><div class="track"><div id="food" class="fill" style="background:#9be6b8"></div></div></div>
+ <div class="stat"><div class="statline"><span><i>♥</i> ЗДОРОВЬЕ</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
+ <div class="stat"><div class="statline"><span><i>⚡</i> ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
+ <div class="stat"><div class="statline"><span><i>🍗</i> СЫТОСТЬ</span><span id="foodText">100</span></div><div class="track"><div id="food" class="fill" style="background:#9be6b8"></div></div></div>
 </div>
-<div id="inventory" class="panel"><b>РЕСУРСЫ · ОБЩИЙ МИР</b><div class="items">
- <div class="item">🪵 Дерево <span id="wood">0</span></div><div class="item">🪨 Камень <span id="stone">0</span></div>
- <div class="item">🌿 Волокно <span id="fiber">0</span></div><div class="item">🍓 Ягоды <span id="berries">0</span></div>
- <div class="item">🥩 Мясо <span id="meat">0</span></div><div class="item">🦌 Шкура <span id="hide">0</span></div>
+<div id="inventory" class="panel"><div class="hudInventoryHead"><b>ИНВЕНТАРЬ</b><span>[ I ]</span></div><div class="items">
+ <div class="item"><span class="itemIcon">🪵</span><small>Дерево</small><strong id="wood">0</strong></div>
+ <div class="item"><span class="itemIcon">🪨</span><small>Камень</small><strong id="stone">0</strong></div>
+ <div class="item"><span class="itemIcon">🌿</span><small>Волокно</small><strong id="fiber">0</strong></div>
+ <div class="item"><span class="itemIcon">🍓</span><small>Ягоды</small><strong id="berries">0</strong></div>
+ <div class="item"><span class="itemIcon">🥩</span><small>Мясо</small><strong id="meat">0</strong></div>
+ <div class="item"><span class="itemIcon">🦌</span><small>Шкура</small><strong id="hide">0</strong></div>
 </div></div>
-<div id="topActions"><button id="menuBtn">☰ МЕНЮ [ESC]</button><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ [P]</button><button id="buildBtn">СТРОИТЬ [G]</button><button id="craftBtn">КРАФТ [C]</button><button id="bagBtn">🎒 РЮКЗАК [I]</button><button id="bookBtn">📖 СПРАВОЧНИК [H]</button></div>
+<div id="topActions"><button id="cameraBtn">ВИД: 3 ЛИЦО [V]</button><button id="saveBtn">СОХРАНИТЬ [P]</button><button id="buildBtn">СТРОИТЬ [G]</button><button id="craftBtn">КРАФТ [C]</button><button id="bagBtn">🎒 РЮКЗАК [I]</button><button id="bookBtn">📖 СПРАВОЧНИК [H]</button></div>
 <div id="objective" class="panel"><strong>ПЕРВАЯ ЗАДАЧА</strong><span id="task">Собери ресурсы, создай нож и отбейся от лесных ищeeк.</span></div>
-<div id="controls" class="panel">WASD — движение · SHIFT — бег · SPACE — прыжок<br>E — действие · ЛКМ — атака · V — камера · T — факел<br>G — стройка · X — выход · C — крафт · I — рюкзак · H — справочник<br>ENTER — чат · N — голос · F — эмоции · J — миссии<br>O — выбросить · K — разобрать · P — сохранить · 0–4 — предметы · [ / ] — смена предмета<br>+ / − — масштаб · U — настройка мобильных кнопок · ESC — меню</div>
+<div id="controls" class="panel">
+ <div class="hudHintTitle">УПРАВЛЕНИЕ</div>
+ <div class="hudHintList">
+  <div class="hudHint"><kbd>W A S D</kbd><span>Движение</span></div>
+  <div class="hudHint"><kbd>SHIFT</kbd><span>Бег</span></div>
+  <div class="hudHint"><kbd>SPACE</kbd><span>Прыжок</span></div>
+  <div class="hudHint"><kbd>E</kbd><span>Действие</span></div>
+  <div class="hudHint"><kbd>ЛКМ</kbd><span>Атака</span></div>
+  <div class="hudHint"><kbd>G</kbd><span>Строительство</span></div>
+  <div class="hudHint"><kbd>C</kbd><span>Крафт</span></div>
+  <div class="hudHint"><kbd>I</kbd><span>Инвентарь</span></div>
+  <div class="hudHint"><kbd>H</kbd><span>Справочник</span></div>
+  <div class="hudHint"><kbd>V</kbd><span>Камера</span></div>
+  <details class="hudMoreHints"><summary>ОСТАЛЬНЫЕ КЛАВИШИ</summary>
+   <div class="hudHint"><kbd>T</kbd><span>Факел</span></div>
+   <div class="hudHint"><kbd>X</kbd><span>Выйти из стройки</span></div>
+   <div class="hudHint"><kbd>ENTER</kbd><span>Чат</span></div>
+   <div class="hudHint"><kbd>N</kbd><span>Голосовой чат</span></div>
+   <div class="hudHint"><kbd>F</kbd><span>Эмоции</span></div>
+   <div class="hudHint"><kbd>J</kbd><span>Миссии</span></div>
+   <div class="hudHint"><kbd>O</kbd><span>Выбросить</span></div>
+   <div class="hudHint"><kbd>K</kbd><span>Разобрать</span></div>
+   <div class="hudHint"><kbd>P</kbd><span>Сохранить</span></div>
+   <div class="hudHint"><kbd>0–4</kbd><span>Предметы</span></div>
+   <div class="hudHint"><kbd>[ / ]</kbd><span>Сменить предмет</span></div>
+   <div class="hudHint"><kbd>+ / −</kbd><span>Масштаб камеры</span></div>
+   <div class="hudHint"><kbd>U</kbd><span>Настройка кнопок</span></div>
+   <div class="hudHint"><kbd>ESC</kbd><span>Меню / назад</span></div>
+  </details>
+ </div>
+</div>
 <div id="prompt" class="panel"></div><div id="crosshair"></div><div id="toast" class="panel"></div><div id="mapLabel">ОСТРОВ · СЕКТОР 01</div>
-<div id="timeHud" style="position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:4;padding:7px 13px;border:1px solid #ffffff25;border-radius:12px;background:#10211dcc;color:#eef5e9;font:700 11px system-ui;letter-spacing:.8px;pointer-events:none">ДЕНЬ · ЯСНО</div>
+<div id="hudTimeCard" class="panel"><div id="hudClockValue">ДЕНЬ 1 <b>06:00</b></div><div id="timeHud">ДЕНЬ · ЯСНО</div></div>
+<div id="hudCompass" class="panel" aria-label="Компас"><div class="hudCompassPointer">▼</div><div id="hudCompassTrack"></div></div>
 <div id="damageVignette" style="position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .08s;background:radial-gradient(ellipse at center,transparent 42%,rgba(150,8,12,.12) 67%,rgba(190,0,8,.68) 100%)"></div>
 <div id="mobileControls" aria-label="Мобильное управление">
  <div id="lookArea"></div>
@@ -354,8 +549,16 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
  <button id="ngChatToggle">💬 ЧАТ [ENTER]</button><button id="ngVoiceToggle">🎙 ГОЛОС: ВЫКЛ [N]</button><button id="ngEmoteToggle">😊 ЭМОЦИИ [F]</button><button id="ngMissionToggle">📜 МИССИИ [J]</button><button id="ngDropToggle">📦 ВЫБРОСИТЬ [O]</button><button id="ngDestroyToggle">🪓 РАЗРУШИТЬ [K]</button>
 </div>
 <div id="ngVoiceStatus"></div>
-<div id="ngHotbar" aria-label="Панель предметов">
- <button data-hand="none" class="active">✋<small>0</small></button><button data-hand="torch">🔥<small>1</small></button><button data-hand="axe">🪓<small>2</small></button><button data-hand="spear">🔱<small>3</small></button><button data-hand="knife">🗡<small>4</small></button>
+<div id="ngHotbar" aria-label="Быстрый доступ">
+ <button data-hand="none" class="active"><span class="slotNo">0</span><span class="slotIcon">✋</span><small>Рука</small></button>
+ <button data-hand="torch"><span class="slotNo">1</span><span class="slotIcon">🔥</span><small>Факел</small></button>
+ <button data-hand="axe"><span class="slotNo">2</span><span class="slotIcon">🪓</span><small>Топор</small></button>
+ <button data-hand="spear"><span class="slotNo">3</span><span class="slotIcon">🔱</span><small>Копьё</small></button>
+ <button data-hand="knife"><span class="slotNo">4</span><span class="slotIcon">🗡</span><small>Нож</small></button>
+ <button class="hudStackSlot" data-stack="wood"><span class="slotNo">5</span><span class="slotIcon">🪵</span><small>Дерево</small><strong id="hudStackWood">0</strong></button>
+ <button class="hudStackSlot" data-stack="stone"><span class="slotNo">6</span><span class="slotIcon">🪨</span><small>Камень</small><strong id="hudStackStone">0</strong></button>
+ <button class="hudStackSlot" data-stack="fiber"><span class="slotNo">7</span><span class="slotIcon">🌿</span><small>Волокно</small><strong id="hudStackFiber">0</strong></button>
+ <button class="hudStackSlot" data-stack="berries"><span class="slotNo">8</span><span class="slotIcon">🍓</span><small>Ягоды</small><strong id="hudStackBerries">0</strong></button>
 </div>
 <div id="ngChatPanel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><b style="color:#a6f2c8">ОБЩИЙ ЧАТ</b><button id="ngChatClose">✕</button></div><div id="ngChatLog"></div><form id="ngChatForm"><input id="ngChatInput" maxlength="180" autocomplete="off" placeholder="Сообщение…"><button type="submit">ОТПРАВИТЬ</button></form></div>
 <div id="ngEmotePanel"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#a6f2c8">ЭМОЦИИ</b><button id="ngEmoteClose">✕</button></div><div id="ngEmoteGrid"><button data-emote="wave">👋</button><button data-emote="happy">😄</button><button data-emote="sad">😢</button><button data-emote="angry">😠</button><button data-emote="heart">❤️</button><button data-emote="help">🆘</button><button data-emote="dance">💃</button><button data-emote="thumb">👍</button></div></div>
@@ -1984,7 +2187,7 @@ function addResource(id,type,x,z,active=true,respawnAt=0){
  group.visible=active!==false;island.add(group);resources.push(group);resourceMeshes.set(id,group);return group;
 }
 let rid=0;for(let i=0;i<95;i++){const a=rand()*Math.PI*2,r=5+rand()*76,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>78)continue;const t=['wood','stone','fiber','berries'][i%4];addResource('local-'+rid++,t,x,z);}
-function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const itemCounts={Axe:hasAxe?1:0,Knife:hasKnife?1:0,Spear:hasSpear?1:0,Torch:hasTorch?1:0,Armor:hasArmor?1:0,Pack:hasPack?1:0,Helmet:hasHelmet?1:0};for(const [name,count] of Object.entries(itemCounts)){const node=$('bag'+name);if(node)node.textContent=count;}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasSpear)eq.push('🔱 Копьё');if(hasTorch)eq.push(torchEquipped?'🔥 Факел в руке':'🔥 Факел в рюкзаке');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();if(typeof ngUpdateHotbar==='function')ngUpdateHotbar();}
+function syncInventory(){for(const k of Object.keys(inventory)){$(k).textContent=inventory[k];const bag=$('bag'+k[0].toUpperCase()+k.slice(1));if(bag)bag.textContent=inventory[k];}const itemCounts={Axe:hasAxe?1:0,Knife:hasKnife?1:0,Spear:hasSpear?1:0,Torch:hasTorch?1:0,Armor:hasArmor?1:0,Pack:hasPack?1:0,Helmet:hasHelmet?1:0};for(const [name,count] of Object.entries(itemCounts)){const node=$('bag'+name);if(node)node.textContent=count;}const eq=[];if(hasKnife)eq.push('🗡 Каменный нож');if(hasAxe)eq.push('🪓 Усиленный топор');if(hasSpear)eq.push('🔱 Копьё');if(hasTorch)eq.push(torchEquipped?'🔥 Факел в руке':'🔥 Факел в рюкзаке');if(hasArmor)eq.push('🛡 Кожаная броня');if(hasPack)eq.push('🎒 Усиленный рюкзак');if(hasHelmet)eq.push('⛑ Кожаный шлем');$('equipmentList').textContent=eq.length?eq.join(' · '):'Пока нет созданного снаряжения.';updateGearUI();if(typeof ngUpdateHotbar==='function')ngUpdateHotbar();if(typeof hudUpdateStacks==='function')hudUpdateStacks();}
 function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1800);}
 function showDeathScreen(){
  if(isDead)return;isDead=true;hp=0;resting=false;moveVelocityX=moveVelocityZ=0;player.userData.pose='stand';
@@ -3536,7 +3739,51 @@ function updateLocalFogScreams(dt){
 }
 
 const clock=new THREE.Clock();let netTimer=0,waterUpdateTimer=0,aimUpdateTimer=0,statsUpdateTimer=0,buildUpdateTimer=0,cachedAimTarget=null,frameAccumulator=0,localAutosaveTimer=0;
-function animate(){requestAnimationFrame(animate);frameAccumulator+=Math.min(clock.getDelta(),.12);const frameStep=isMobile?1/30:0;if(frameStep&&frameAccumulator<frameStep)return;const dt=Math.min(frameAccumulator,.05);frameAccumulator=0;const t=clock.elapsedTime;
+
+const hudCompassNodes=[];
+const hudCompassTrack=document.getElementById('hudCompassTrack');
+if(hudCompassTrack){
+ hudCompassTrack.textContent='';
+ for(let offset=-90;offset<=90;offset+=15){
+  const node=document.createElement('div');node.className='hudCompassTick'+(offset%45===0?' major':'');
+  const label=document.createElement(offset%45===0?'b':'span');
+  label.textContent=offset%45===0?'N':'';
+  node.appendChild(label);hudCompassTrack.appendChild(node);hudCompassNodes.push({node,label,offset});
+ }
+}
+let hudLastRefresh=0;
+function hudCardinal(deg){
+ const labels=['N','NE','E','SE','S','SW','W','NW'];
+ return labels[Math.round((((deg%360)+360)%360)/45)%8];
+}
+function hudUpdateStacks(){
+ const map={wood:'hudStackWood',stone:'hudStackStone',fiber:'hudStackFiber',berries:'hudStackBerries'};
+ for(const [key,id] of Object.entries(map)){const el=document.getElementById(id);if(el)el.textContent=String(inventory[key]||0);}
+}
+function hudRefresh(t=0){
+ if(t-hudLastRefresh<.12)return;hudLastRefresh=t;
+ const heading=(((-yaw*180/Math.PI)%360)+360)%360;
+ for(const item of hudCompassNodes){
+  const deg=((heading+item.offset)%360+360)%360;
+  const major=item.offset%45===0;
+  item.label.textContent=major?(item.offset===0?hudCardinal(deg):String(Math.round(deg)).padStart(3,'0')):String(Math.round(deg)).padStart(3,'0');
+  item.node.classList.toggle('major',major);
+  if(item.offset===0)item.label.textContent=hudCardinal(deg)+' '+String(Math.round(deg)).padStart(3,'0');
+ }
+ const clock=document.getElementById('hudClockValue');
+ if(clock){
+  const cycle=2*Math.PI,angle=((Number(day)||0)%cycle+cycle)%cycle;
+  const minutes=Math.floor(angle/cycle*24*60);
+  const hh=String(Math.floor(minutes/60)%24).padStart(2,'0');
+  const mm=String(minutes%60).padStart(2,'0');
+  const dayLength=cycle/.018;
+  const dayNumber=Math.max(1,Math.floor((Number(weatherClock)||0)/dayLength)+1);
+  clock.innerHTML='ДЕНЬ '+dayNumber+' <b>'+hh+':'+mm+'</b>';
+ }
+ hudUpdateStacks();
+}
+
+function animate(){requestAnimationFrame(animate);frameAccumulator+=Math.min(clock.getDelta(),.12);const frameStep=isMobile?1/30:0;if(frameStep&&frameAccumulator<frameStep)return;const dt=Math.min(frameAccumulator,.05);frameAccumulator=0;const t=clock.elapsedTime;hudRefresh(t);
 if(highDetail){waterUpdateTimer+=dt;if(waterUpdateTimer>=.08){waterUpdateTimer=0;for(let i=0;i<waterPos.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2];waterPos.array[i*3+1]=waterBase[i*3+1]+Math.sin(x*.11+t*.7)*.055+Math.cos(z*.14+t*.55)*.045;}waterPos.needsUpdate=true;}}
 if(!isMobile){clouds.children.forEach(c=>{c.position.x+=dt*.16;if(c.position.x>90)c.position.x=-90;});motes.material.opacity=.35+Math.sin(t*1.4)*.12;foam.material.opacity=.14+Math.sin(t*.8)*.05;}
 if(playing&&!gamePaused){localAutosaveTimer+=dt;if(localAutosaveTimer>=20){localAutosaveTimer=0;persistLocalSave();}if(!online&&hp<=0)showDeathScreen();const beforeMoveX=player.position.x,beforeMoveZ=player.position.z;move(dt);const walked=Math.hypot(player.position.x-beforeMoveX,player.position.z-beforeMoveZ);const moveInput=!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.abs(touchMove.x)>.12||Math.abs(touchMove.y)>.12);const actualSpeed=walked/Math.max(.001,dt);if(grounded&&moveInput&&actualSpeed>1.05){footstepTimer-=dt;if(footstepTimer<=0){const runningNow=!!keys.ShiftLeft&&stamina>.5;playFootstep(runningNow,player.position.x,player.position.z);footstepTimer=runningNow?.43:.62;}}else footstepTimer=0;updateAmbientAudio(dt);updateWildlifeAudio(dt);if(!online){for(const r of resources){if(!r.userData.active&&r.userData.respawnAt&&Date.now()>=r.userData.respawnAt){r.userData.active=true;r.userData.respawnAt=0;r.visible=true;}}}
@@ -3638,11 +3885,11 @@ $('ngVoiceToggle').onclick=ngToggleVoice;
 const ngMovable=['movePad','mobileActions','mobileZoom','ngHotbar','ngSocial'];
 const ngLayoutIds=[...ngMovable,...['touchUse','touchAttack','touchJump','touchRun','touchBuild','touchCraft','touchBag','touchBook','touchCamera','touchItem','touchSave','touchZoomIn','touchZoomOut','ngChatToggle','ngVoiceToggle','ngEmoteToggle','ngMissionToggle','ngDropToggle','ngDestroyToggle','ngMobileEditToggle']];
 function ngApplyLayoutEntry(el,v){if(!el||!v)return;if(v.left||v.top||v.right||v.bottom)el.style.position=v.position||'fixed';el.style.left=v.left||'';el.style.top=v.top||'';el.style.right=v.right||'';el.style.bottom=v.bottom||'';el.style.transform=v.transform||'';}
-function ngLoadMobileLayout(){try{const layout=JSON.parse(localStorage.getItem('kromka-mobile-layout-v3')||'{}');for(const id of ngLayoutIds)ngApplyLayoutEntry($(id),layout[id]);}catch(_){}}
-function ngSaveMobileLayout(){const layout={};for(const id of ngLayoutIds){const el=$(id);if(el)layout[id]={position:el.style.position,left:el.style.left,top:el.style.top,right:el.style.right,bottom:el.style.bottom,transform:el.style.transform};}localStorage.setItem('kromka-mobile-layout-v3',JSON.stringify(layout));}
+function ngLoadMobileLayout(){try{const layout=JSON.parse(localStorage.getItem('kromka-mobile-layout-v4')||'{}');for(const id of ngLayoutIds)ngApplyLayoutEntry($(id),layout[id]);}catch(_){}}
+function ngSaveMobileLayout(){const layout={};for(const id of ngLayoutIds){const el=$(id);if(el)layout[id]={position:el.style.position,left:el.style.left,top:el.style.top,right:el.style.right,bottom:el.style.bottom,transform:el.style.transform};}localStorage.setItem('kromka-mobile-layout-v4',JSON.stringify(layout));}
 function ngDragElement(el,e){const rect=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,startLeft=rect.left,startTop=rect.top;e.preventDefault();e.stopPropagation();el.style.position='fixed';el.setPointerCapture?.(e.pointerId);const move=ev=>{const left=Math.max(0,Math.min(innerWidth-rect.width,startLeft+ev.clientX-sx)),top=Math.max(0,Math.min(innerHeight-rect.height,startTop+ev.clientY-sy));el.style.left=left+'px';el.style.top=top+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none';};const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);ngSaveMobileLayout();};el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
 let ngEditingLayout=false;function ngSetEditingLayout(value){ngEditingLayout=value;document.body.classList.toggle('ng-layout-edit',value);$('ngMobileEditor').style.display=value?'block':'none';$('ngMobileEditToggle').textContent=value?'✓ ГОТОВО [U]':'⚙ УПРАВЛЕНИЕ [U]';for(const id of ngMovable){const el=$(id);if(!el)continue;el.onpointerdown=value?(e=>{if(e.target.closest('button'))return;ngDragElement(el,e);}):null;}for(const id of ngLayoutIds.filter(id=>!ngMovable.includes(id))){const el=$(id);if(!el)continue;el.onpointerdown=value?(e=>{ngDragElement(el,e);}):null;}}
-$('ngMobileEditToggle').onclick=()=>ngSetEditingLayout(!ngEditingLayout);$('ngEditControls').onclick=()=>ngSetEditingLayout(true);$('ngEditorDone').onclick=()=>ngSetEditingLayout(false);$('ngResetControls').onclick=()=>{localStorage.removeItem('kromka-mobile-layout-v3');for(const id of ngLayoutIds){const e=$(id);if(e){e.style.position='';e.style.left='';e.style.top='';e.style.right='';e.style.bottom='';e.style.transform='';}}ngSetEditingLayout(false);};
+$('ngMobileEditToggle').onclick=()=>ngSetEditingLayout(!ngEditingLayout);$('ngEditControls').onclick=()=>ngSetEditingLayout(true);$('ngEditorDone').onclick=()=>ngSetEditingLayout(false);$('ngResetControls').onclick=()=>{localStorage.removeItem('kromka-mobile-layout-v4');for(const id of ngLayoutIds){const e=$(id);if(e){e.style.position='';e.style.left='';e.style.top='';e.style.right='';e.style.bottom='';e.style.transform='';}}ngSetEditingLayout(false);};
 for(const id of ngLayoutIds.filter(id=>!ngMovable.includes(id))){const el=$(id);el?.addEventListener('pointerdown',e=>{if(ngEditingLayout){ngDragElement(el,e);}},true);}
 ngLoadMobileLayout();
 

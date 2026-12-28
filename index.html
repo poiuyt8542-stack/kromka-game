@@ -159,6 +159,153 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
 @media(max-width:720px){#menu{padding:8px}#menu .card.menuShell{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);max-height:96vh;border-radius:16px}.menuRail{padding:10px 12px;display:block;border-right:0;border-bottom:1px solid #d2f0e21c}.menuLogo{display:none}.menuNav{display:flex;gap:5px;overflow-x:auto}.menuNav button{flex:1;text-align:center;white-space:nowrap;padding:10px 8px;font-size:9px}.menuRailFoot{display:none}.menuContent{padding:18px 16px 22px}.menuInfoGrid{gap:6px}.menuInfoCard{padding:9px}.menuInfoCard small{font-size:8px}.menuQualityGrid{grid-template-columns:1fr}.menuQualityOption{min-height:0;display:grid;grid-template-columns:auto 1fr;align-items:center}.menuQualityOption small{grid-column:2}.menuControlGrid{grid-template-columns:1fr 1fr}.menuBtns button{flex:1;min-width:135px}}
 @media(max-height:620px) and (orientation:landscape){#menu .card.menuShell{max-height:96vh}.menuContent{padding:16px 22px}.menuInfoGrid{margin:10px 0}.menuLead{margin:10px 0}.menuQualityOption{min-height:90px}}
 
+
+
+/* KROMKA MOBILE HUD REWORK — reference layout, clear gameplay viewport */
+@media (min-width: 701px) and (pointer: fine) {
+  #stats { top: 148px; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  /* Compact header zones: identity/health left, primary navigation centre, resources right. */
+  #brand {
+    z-index: 10; left: 7px; top: 6px; width: 132px; min-width: 0;
+    padding: 6px 8px; border-radius: 10px;
+  }
+  #brand b { font-size: 13px; letter-spacing: .19em; }
+  #brand small { margin-top: 2px; font-size: 7px; letter-spacing: .09em; }
+  #brand small:nth-of-type(n+2) { display: none; }
+  #stats {
+    z-index: 10; left: 7px; top: 49px; width: 132px;
+    padding: 6px 8px; border-radius: 10px;
+  }
+  #stats .stat { margin: 3px 0; }
+  #stats .statline { margin-bottom: 3px; font-size: 8px; }
+  #stats .track { height: 4px; }
+
+  #topActions {
+    z-index: 12; top: 7px; left: 148px; right: 140px;
+    width: auto; max-width: none; transform: none;
+    display: flex; flex-wrap: nowrap; justify-content: center;
+    gap: 4px; overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  #topActions::-webkit-scrollbar { display: none; }
+  #topActions button {
+    flex: 0 0 auto; padding: 6px 7px; font-size: 8px;
+    line-height: 1.1; border-radius: 8px; white-space: nowrap;
+  }
+
+  #inventory {
+    z-index: 10; display: block; top: 7px; right: 7px;
+    bottom: auto; min-width: 126px; width: 126px;
+    padding: 6px 7px; border-radius: 10px;
+  }
+  #inventory b { font-size: 7px; letter-spacing: .08em; }
+  #inventory .items { grid-template-columns: 1fr 1fr; gap: 3px 6px; margin-top: 4px; }
+  #inventory .item { font-size: 7px; white-space: nowrap; }
+
+  #onlineBadge {
+    top: 39px !important; left: 50% !important;
+    padding: 4px 8px !important; font-size: 8px !important;
+  }
+  #timeHud {
+    top: 62px !important; padding: 4px 8px !important;
+    font-size: 8px !important; border-radius: 8px !important;
+  }
+
+  /* The task text and desktop key legend are intentionally removed on touch screens. */
+  #objective, #controls, #mapLabel, #ngMobileEditToggle { display: none !important; }
+
+  /* Look input occupies the open centre, while action controls stay at the edge. */
+  #lookArea { left: 145px; right: 145px; top: 90px; width: auto; height: calc(100% - 170px); }
+  #movePad {
+    z-index: 20; left: max(10px, env(safe-area-inset-left));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: 108px; height: 108px; border-width: 1.5px;
+    background: rgba(7, 23, 24, .48);
+  }
+  #moveNub { width: 42px; height: 42px; }
+
+  #mobileActions {
+    z-index: 22; right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    grid-template-columns: repeat(3, 46px); gap: 5px;
+  }
+  #mobileActions button {
+    width: 46px; height: 46px; padding: 0;
+    border-radius: 50%; font-size: 17px;
+    background: rgba(8, 31, 31, .82);
+    border: 1px solid rgba(185, 235, 212, .48);
+    box-shadow: 0 3px 10px rgba(0,0,0,.42);
+  }
+  #mobileActions button small { font-size: 6px; line-height: 1; }
+
+  #mobileZoom {
+    z-index: 23; top: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 200px);
+    gap: 5px;
+  }
+  #mobileZoom button { width: 32px; height: 32px; border-radius: 10px; font-size: 18px; }
+
+  /* Social actions and item selection use two slim bottom rails instead of covering the centre. */
+  #ngSocial {
+    z-index: 16; top: auto; left: 50%; bottom: 57px;
+    width: min(420px, calc(100vw - 285px)); max-width: none;
+    transform: translateX(-50%);
+    flex-wrap: nowrap; justify-content: center; gap: 4px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  #ngSocial::-webkit-scrollbar { display: none; }
+  #ngSocial button {
+    flex: 0 0 auto; padding: 5px 6px; font-size: 7px;
+    line-height: 1.1; white-space: nowrap; border-radius: 8px;
+  }
+  #ngHotbar {
+    z-index: 17; left: 50%; bottom: max(7px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); gap: 4px; max-width: min(280px, 38vw);
+    overflow-x: auto; overflow-y: hidden; justify-content: center;
+    scrollbar-width: none;
+  }
+  #ngHotbar::-webkit-scrollbar { display: none; }
+  #ngHotbar button { min-width: 38px; width: 38px; height: 39px; padding: 3px; font-size: 14px; }
+  #ngHotbar button small { font-size: 6px; }
+
+  #ngVoiceStatus { top: 86px; font-size: 8px; }
+  #prompt { bottom: 112px; max-width: min(270px, 44vw); font-size: 10px; }
+  #toast { top: 104px; max-width: 70vw; }
+  #threat { top: 91px; }
+  #buildExit {
+    z-index: 26; bottom: 56px;
+    left: 50%; transform: translateX(-50%);
+    min-width: 155px; padding: 9px 12px; font-size: 9px;
+  }
+
+  /* Dialogs remain above gameplay and retain their own scroll area. */
+  #craftPanel, #buildPanel, .manualPanel, #ngChatPanel,
+  #ngEmotePanel, #ngMissionPanel, #ngMobileEditor, #ngDropPanel {
+    z-index: 40;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 420px) {
+  #brand { top: 4px; left: 5px; padding: 4px 6px; }
+  #stats { top: 39px; left: 5px; width: 120px; padding: 4px 6px; }
+  #stats .stat { margin: 2px 0; }
+  #topActions { top: 4px; left: 132px; right: 130px; gap: 3px; }
+  #topActions button { padding: 5px 5px; font-size: 7px; }
+  #inventory { top: 4px; right: 5px; width: 118px; min-width: 118px; padding: 4px 5px; }
+  #onlineBadge { top: 32px !important; }
+  #timeHud { top: 53px !important; }
+  #mobileActions { grid-template-columns: repeat(3, 42px); gap: 4px; right: 7px; bottom: 7px; }
+  #mobileActions button { width: 42px; height: 42px; }
+  #movePad { width: 96px; height: 96px; left: 8px; bottom: 7px; }
+  #moveNub { width: 38px; height: 38px; }
+  #mobileZoom { bottom: 183px; right: 9px; }
+  #ngSocial { bottom: 51px; width: min(390px, calc(100vw - 255px)); }
+  #ngHotbar { bottom: 5px; }
+}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"/vendor/three.module.js"}}
@@ -3491,11 +3638,11 @@ $('ngVoiceToggle').onclick=ngToggleVoice;
 const ngMovable=['movePad','mobileActions','mobileZoom','ngHotbar','ngSocial'];
 const ngLayoutIds=[...ngMovable,...['touchUse','touchAttack','touchJump','touchRun','touchBuild','touchCraft','touchBag','touchBook','touchCamera','touchItem','touchSave','touchZoomIn','touchZoomOut','ngChatToggle','ngVoiceToggle','ngEmoteToggle','ngMissionToggle','ngDropToggle','ngDestroyToggle','ngMobileEditToggle']];
 function ngApplyLayoutEntry(el,v){if(!el||!v)return;if(v.left||v.top||v.right||v.bottom)el.style.position=v.position||'fixed';el.style.left=v.left||'';el.style.top=v.top||'';el.style.right=v.right||'';el.style.bottom=v.bottom||'';el.style.transform=v.transform||'';}
-function ngLoadMobileLayout(){try{const layout=JSON.parse(localStorage.getItem('kromka-mobile-layout-v2')||'{}');for(const id of ngLayoutIds)ngApplyLayoutEntry($(id),layout[id]);}catch(_){}}
-function ngSaveMobileLayout(){const layout={};for(const id of ngLayoutIds){const el=$(id);if(el)layout[id]={position:el.style.position,left:el.style.left,top:el.style.top,right:el.style.right,bottom:el.style.bottom,transform:el.style.transform};}localStorage.setItem('kromka-mobile-layout-v2',JSON.stringify(layout));}
+function ngLoadMobileLayout(){try{const layout=JSON.parse(localStorage.getItem('kromka-mobile-layout-v3')||'{}');for(const id of ngLayoutIds)ngApplyLayoutEntry($(id),layout[id]);}catch(_){}}
+function ngSaveMobileLayout(){const layout={};for(const id of ngLayoutIds){const el=$(id);if(el)layout[id]={position:el.style.position,left:el.style.left,top:el.style.top,right:el.style.right,bottom:el.style.bottom,transform:el.style.transform};}localStorage.setItem('kromka-mobile-layout-v3',JSON.stringify(layout));}
 function ngDragElement(el,e){const rect=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,startLeft=rect.left,startTop=rect.top;e.preventDefault();e.stopPropagation();el.style.position='fixed';el.setPointerCapture?.(e.pointerId);const move=ev=>{const left=Math.max(0,Math.min(innerWidth-rect.width,startLeft+ev.clientX-sx)),top=Math.max(0,Math.min(innerHeight-rect.height,startTop+ev.clientY-sy));el.style.left=left+'px';el.style.top=top+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none';};const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);ngSaveMobileLayout();};el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
 let ngEditingLayout=false;function ngSetEditingLayout(value){ngEditingLayout=value;document.body.classList.toggle('ng-layout-edit',value);$('ngMobileEditor').style.display=value?'block':'none';$('ngMobileEditToggle').textContent=value?'✓ ГОТОВО [U]':'⚙ УПРАВЛЕНИЕ [U]';for(const id of ngMovable){const el=$(id);if(!el)continue;el.onpointerdown=value?(e=>{if(e.target.closest('button'))return;ngDragElement(el,e);}):null;}for(const id of ngLayoutIds.filter(id=>!ngMovable.includes(id))){const el=$(id);if(!el)continue;el.onpointerdown=value?(e=>{ngDragElement(el,e);}):null;}}
-$('ngMobileEditToggle').onclick=()=>ngSetEditingLayout(!ngEditingLayout);$('ngEditControls').onclick=()=>ngSetEditingLayout(true);$('ngEditorDone').onclick=()=>ngSetEditingLayout(false);$('ngResetControls').onclick=()=>{localStorage.removeItem('kromka-mobile-layout-v2');for(const id of ngLayoutIds){const e=$(id);if(e){e.style.position='';e.style.left='';e.style.top='';e.style.right='';e.style.bottom='';e.style.transform='';}}ngSetEditingLayout(false);};
+$('ngMobileEditToggle').onclick=()=>ngSetEditingLayout(!ngEditingLayout);$('ngEditControls').onclick=()=>ngSetEditingLayout(true);$('ngEditorDone').onclick=()=>ngSetEditingLayout(false);$('ngResetControls').onclick=()=>{localStorage.removeItem('kromka-mobile-layout-v3');for(const id of ngLayoutIds){const e=$(id);if(e){e.style.position='';e.style.left='';e.style.top='';e.style.right='';e.style.bottom='';e.style.transform='';}}ngSetEditingLayout(false);};
 for(const id of ngLayoutIds.filter(id=>!ngMovable.includes(id))){const el=$(id);el?.addEventListener('pointerdown',e=>{if(ngEditingLayout){ngDragElement(el,e);}},true);}
 ngLoadMobileLayout();
 

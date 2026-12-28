@@ -1,11 +1,39 @@
-ASSET MANIFEST — KROMKA REALISTIC FOREST STAGE
+ASSET MANIFEST — KROMKA ENVIRONMENT & CREATURE REALISM STAGE
 
-Mint CC0 1.0:
-- pine-tree.glb — 19,446 triangles; 1 mesh; 1 material; 3 embedded textures; 2.8 MB; 1.13 x 1.89 x 1.14 m.
-- oak-tree.glb — 18,644 triangles; 1 mesh; 1 material; 3 embedded textures; 3.5 MB; 1.87 x 1.43 x 1.87 m.
-- mossy-boulder.glb — 19,720 triangles; 1 mesh; 1 material; 3 embedded textures; 3.3 MB; 1.90 x 1.55 x 1.89 m.
+All models and surface textures below are CC0 1.0 / public-domain assets.
+The game loads binary models and texture maps through the same-origin allow-list proxy in server.js.
+Procedural/local materials remain available as fallbacks if an upstream asset cannot be reached.
 
-Poly Haven CC0:
-- Forest Ground 01: diffuse, normal (OpenGL), roughness JPEG PBR maps (4K source).
+MINT — CC0 1.0 GLB:
+- pine-tree.glb — 19,446 triangles; 1 mesh; 1 material; 3 embedded textures; 2.8 MB.
+- oak-tree.glb — 18,644 triangles; 1 mesh; 1 material; 3 embedded textures; 3.5 MB.
+- mossy-boulder.glb — 19,720 triangles; 1 mesh; 1 material; 3 embedded textures; 3.3 MB.
+- wolf.glb — 19,494 triangles; 1 mesh; 1 material; 3 embedded textures; 3.1 MB.
+- scary-monster-creature.glb — 19,214 triangles; 1 mesh; 1 material; 3 embedded textures; 1.8 MB.
 
-The model binaries and texture maps are pulled lazily by the Railway server at runtime and are not embedded in this ZIP. The existing procedural environment remains the offline fallback.
+TEVY — CC0 1.0 GLB:
+- roe-deer v1/lod0.glb — 12,400 triangles; 1.2 MB; 3 LODs; idle, graze, trot and walk animations.
+
+POLY HAVEN — CC0 1.0 PBR JPG MAPS:
+Forest Ground 01:
+- diffuse, normal (OpenGL), roughness — 4K source, loaded at 4K.
+Wood Planks:
+- diffuse, normal (OpenGL), roughness — 2K.
+Stone Wall:
+- diffuse, normal (OpenGL), roughness — 2K.
+Wood Floor:
+- diffuse, normal (OpenGL), roughness — 2K.
+
+RUNTIME ROUTES:
+- /models/pine-tree.glb
+- /models/oak-tree.glb
+- /models/mossy-boulder.glb
+- /models/roe-deer.glb
+- /models/wolf.glb
+- /models/fog-monster.glb
+- /textures/forest-ground-{diff,normal,rough}-4k.jpg
+- /textures/wood-planks-{diff,normal,rough}-2k.jpg
+- /textures/stone-wall-{diff,normal,rough}-2k.jpg
+- /textures/wood-floor-{diff,normal,rough}-2k.jpg
+
+The imported deer has built-in skeletal animation clips. The current wolf and scary-monster assets are static textured models; gameplay movement, targeting, health, attacks and audio remain driven by the existing game logic. Procedural creature meshes remain available if loading fails.

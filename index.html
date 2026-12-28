@@ -167,7 +167,7 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
 <body>
 <div id="game"></div>
 <div id="mobileRotate"><div class="rotateCard"><span>↻</span>Поверни телефон горизонтально<br><small style="display:block;margin-top:12px;color:#a9c2b6;font-weight:400">Так обзор и управление будут удобнее</small></div></div>
-<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.3 PERFORMANCE EDITION</small></div>
+<div id="brand" class="panel"><b>КРОМКА</b><small>ЗАТЕРЯННЫЙ ОСТРОВ · 2.3 PERFORMANCE EDITION</small><small id="forestStatus" title="Статус загрузки 3D-моделей деревьев">ДЕРЕВЬЯ · ЗАГРУЗКА PBR-МОДЕЛЕЙ</small></div>
 <div id="stats" class="panel">
  <div class="stat"><div class="statline"><span>ЗДОРОВЬЕ · 250</span><span id="hpText">100</span></div><div class="track"><div id="hp" class="fill" style="background:#ed8274"></div></div></div>
  <div class="stat"><div class="statline"><span>ЭНЕРГИЯ</span><span id="stText">100</span></div><div class="track"><div id="st" class="fill" style="background:#f0d17e"></div></div></div>
@@ -1001,9 +1001,11 @@ async function loadRealForestModels(){
    fallback:'procedural forest hidden'
   });
   window.__KROMKA_FOREST_STATUS={status:'real-models',trees:staticTreeRecords.length,pineTriangles:pine.triangles,oakTriangles:oak.triangles};
+  const statusBadge=document.getElementById('forestStatus');if(statusBadge){statusBadge.textContent='ДЕРЕВЬЯ · PBR GLB ЗАГРУЖЕНЫ';statusBadge.title='Загружены реальные текстурированные модели сосны и дуба';}
  }catch(error){
   console.warn('[Кромка] Real forest models unavailable; procedural forest fallback remains visible.',error);
   window.__KROMKA_FOREST_STATUS={status:'procedural-fallback',reason:String(error?.message||error)};
+  const statusBadge=document.getElementById('forestStatus');if(statusBadge){statusBadge.textContent='ДЕРЕВЬЯ · РЕЗЕРВНЫЙ РЕЖИМ';statusBadge.title=String(error?.message||error);}
  }
 }
 loadRealForestModels();

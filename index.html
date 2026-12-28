@@ -1624,6 +1624,45 @@ for(const [x,y,z] of [[-1.0,3.38,-1.2],[3.2,3.38,-2.1],[-3.6,6.58,.2],[3.1,6.58,
 }
 // Flush all repeated house pieces to a handful of draw calls.
 for(const [material,matrices] of houseBatchMap){const batch=new THREE.InstancedMesh(houseBoxGeometry,material,matrices.length);for(let i=0;i<matrices.length;i++)batch.setMatrixAt(i,matrices[i]);batch.instanceMatrix.setUsage(THREE.StaticDrawUsage);batch.instanceMatrix.needsUpdate=true;batch.castShadow=highDetail;batch.receiveShadow=highDetail;lab.add(batch);}
+async function loadHousePBR(){
+ const loader=new THREE.TextureLoader();
+ const load=url=>new Promise((resolve,reject)=>loader.load(url,resolve,undefined,reject));
+ const prepare=(texture,color=false,repeat=[2,2])=>{
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(repeat[0],repeat[1]);
+  texture.anisotropy=Math.min(8,maxAnisotropy||1);texture.generateMipmaps=true;
+  texture.minFilter=THREE.LinearMipmapLinearFilter;
+  if(color)texture.colorSpace=THREE.SRGBColorSpace;else texture.colorSpace=THREE.NoColorSpace;
+  return texture;
+ };
+ const applySet=async(prefix,materials,repeat,normalStrength)=>{
+  const [map,normal,roughness]=await Promise.all([
+   load('/textures/'+prefix+'-diff-2k.jpg'),
+   load('/textures/'+prefix+'-normal-2k.jpg'),
+   load('/textures/'+prefix+'-rough-2k.jpg')
+  ]);
+  const shared=[prepare(map,true,repeat),prepare(normal,false,repeat),prepare(roughness,false,repeat)];
+  for(const material of materials){
+   material.map=shared[0];material.normalMap=shared[1];material.roughnessMap=shared[2];
+   material.normalScale.set(normalStrength,normalStrength);material.roughness=.92;material.metalness=0;
+   material.needsUpdate=true;
+  }
+ };
+ try{
+  await Promise.all([
+   applySet('wood-planks',[labWood,labPlank,labTrim,insideWood,insideDark],[1.15,2.4],.52),
+   applySet('stone-wall',[labStone,houseStone,labBrick],[1.6,1.6],.62),
+   applySet('wood-floor',[houseFloorMat],[4,2.4],.42)
+  ]);
+  window.__KROMKA_HOUSE_STATUS='pbr-loaded';
+  const badge=document.getElementById('worldStatus');if(badge)badge.textContent='МИР · PBR ЗЕМЛЯ / ДОМ / КАМНИ';
+  console.info('[Кромка] House and interior PBR materials loaded');
+ }catch(error){
+  window.__KROMKA_HOUSE_STATUS='procedural-material-fallback';
+  const badge=document.getElementById('worldStatus');if(badge)badge.textContent='МИР · PBR ЗЕМЛЯ / РЕЗЕРВНЫЙ ДОМ';
+  console.warn('[Кромка] House PBR maps unavailable; existing house materials remain.',error);
+ }
+}
+loadHousePBR();
 
 // Static furniture anchors include both floors. floorY is the actual walkable surface.
 const houseFurniture=[
@@ -2816,6 +2855,72 @@ function cameraUpdate(){
 let hasKnife=false,hasAxe=false,hasSpear=false,attackPower=18,attackRange=3.2,craftOpen=false;
 const creatures=[];
 const creatureMat=mat(0x39463d,.85), creatureEye=mat(0xff624e,.3), hideMat=mat(0x78634c);
+const creatureTemplates={deer:null,wolf:null,monster:null};
+function applyKromkaCreatureModel(creature,kind){
+ const template=creatureTemplates[kind];
+ if(!template||!creature||creature.visualModelKind===kind)return false;
+ try{
+  const model=template.clone(template.scene);
+  model.updateMatrixWorld(true);
+  const sourceBox=new THREE.Box3().setFromObject(model);
+  const sourceSize=new THREE.Vector3(),sourceCenter=new THREE.Vector3();
+  sourceBox.getSize(sourceSize);sourceBox.getCenter(sourceCenter);
+  if(!Number.isFinite(sourceSize.y)||sourceSize.y<.12)throw new Error(kind+' GLB has invalid bounds');
+  const targetHeight=kind==='deer'?1.72:kind==='wolf'?1.30:2.72;
+  const scale=targetHeight/sourceSize.y;
+  model.scale.setScalar(scale);
+  model.position.set(-sourceCenter.x*scale,-sourceBox.min.y*scale,-sourceCenter.z*scale);
+  const wrapper=new THREE.Group();
+  wrapper.name='real-creature-'+kind;
+  wrapper.position.set(creature.x,heightAt(creature.x,creature.z),creature.z);
+  wrapper.add(model);
+  let eyeLight=null;
+  if(kind==='monster'){
+   const eyeMaterial=new THREE.MeshStandardMaterial({color:0xff1520,emissive:0xff0010,emissiveIntensity:7,roughness:.16});
+   for(const side of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.058,12,10),eyeMaterial);
+    eye.position.set(side*.15,targetHeight*.84,targetHeight*.12);
+    wrapper.add(eye);
+   }
+   if(!isLowEnd){eyeLight=new THREE.PointLight(0xff0614,.9,4.5,2);eyeLight.position.set(0,targetHeight*.84,targetHeight*.16);wrapper.add(eyeLight);}
+  }
+  const previous=creature.mesh;
+  if(previous?.parent)previous.parent.remove(previous);
+  island.add(wrapper);
+  creature.mesh=wrapper;
+  creature.visualModelKind=kind;
+  creature.visualModel= model;
+  creature.eyeLight=eyeLight;
+  creature.modelMixer=null;
+  creature.modelActions={};
+  if(template.animations?.length){
+   const mixer=new THREE.AnimationMixer(model);
+   for(const clip of template.animations){
+    const name=String(clip.name||'').toLowerCase();
+    const key=/idle|stand|graze/.test(name)?'idle':/trot|run/.test(name)?'run':/walk/.test(name)?'walk':null;
+    if(key&&!creature.modelActions[key])creature.modelActions[key]=mixer.clipAction(clip);
+   }
+   creature.modelMixer=mixer;
+   const initial=creature.modelActions.idle||creature.modelActions.walk||creature.modelActions.run;
+   if(initial){initial.play();creature.activeModelAction=initial;}
+  }
+  console.info('[Кромка] Creature replaced with GLB:',kind,{height:targetHeight,animations:template.animations?.map(a=>a.name)||[]});
+  return true;
+ }catch(error){
+  console.warn('[Кромка] Creature GLB replacement failed; procedural model retained:',kind,error);
+  return false;
+ }
+}
+function setKromkaCreatureMotion(creature,state){
+ const actions=creature?.modelActions;if(!actions)return;
+ const key=state==='run'?(actions.run?'run':actions.walk?'walk':'idle'):state==='walk'?(actions.walk?'walk':actions.idle?'idle':'run'):'idle';
+ const next=actions[key]||actions.idle||actions.walk||actions.run;
+ if(!next||next===creature.activeModelAction)return;
+ if(creature.activeModelAction)creature.activeModelAction.fadeOut(.20);
+ next.reset().fadeIn(.20).play();
+ creature.activeModelAction=next;
+ if(state==='run')next.timeScale=1.35;else next.timeScale=1;
+}
 function makeStalker(x,z){
  const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);const animArms=[],animLegs=[];
  const hide=mat(0x29352f,.95),ridge=mat(0x526052,.9),bone=mat(0xb4aa8d,.75);
@@ -2948,6 +3053,49 @@ function makeDeer(x,z){
  island.add(g);creatures.push({id:'a'+(5+deerSpawnIndex++),name:'Олень',mesh:g,x,z,hp:30,maxHp:30,speed:2.4,attack:0,cooldown:0,dead:false,passive:true,alert:false,legs});
 }
 for(let i=0;i<4;i++){const a=rand()*Math.PI*2,r=9+rand()*17;makeDeer(Math.cos(a)*r,Math.sin(a)*r);}
+async function loadKromkaCreatureModels(){
+ const badge=document.getElementById('creatureStatus');
+ const setBadge=message=>{if(badge)badge.textContent=message;};
+ try{
+  const [loaderModule,skeletonModule]=await Promise.all([
+   import('/vendor/three/examples/jsm/loaders/GLTFLoader.js'),
+   import('/vendor/three/examples/jsm/utils/SkeletonUtils.js')
+  ]);
+  const loader=new loaderModule.GLTFLoader();
+  const clone=skeletonModule.clone;
+  if(typeof clone!=='function')throw new Error('SkeletonUtils.clone is unavailable');
+  const load=url=>new Promise((resolve,reject)=>loader.load(url,resolve,undefined,reject));
+  const definitions=[
+   ['deer','/models/roe-deer.glb'],
+   ['wolf','/models/wolf.glb'],
+   ['monster','/models/fog-monster.glb']
+  ];
+  const outcomes=await Promise.all(definitions.map(async([kind,url])=>{
+   try{
+    const asset=await load(url);
+    asset.scene.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(asset.scene);
+    const size=new THREE.Vector3();bounds.getSize(size);
+    if(!Number.isFinite(size.y)||size.y<.12)throw new Error('invalid model dimensions');
+    creatureTemplates[kind]={scene:asset.scene,animations:asset.animations||[],clone};
+    return {kind,ok:true,height:size.y,animations:(asset.animations||[]).length};
+   }catch(error){console.warn('[Кромка] Could not load '+kind+' GLB',error);return {kind,ok:false,error:String(error?.message||error)};}
+  }));
+  for(const creature of creatures){
+   const kind=creature.passive?'deer':creature.fogBorn?'monster':'wolf';
+   applyKromkaCreatureModel(creature,kind);
+  }
+  const loaded=outcomes.filter(result=>result.ok).map(result=>result.kind);
+  window.__KROMKA_CREATURE_STATUS={loaded,outcomes};
+  setBadge(loaded.length===3?'СУЩЕСТВА · 3 PBR GLB ЗАГРУЖЕНЫ':'СУЩЕСТВА · '+loaded.length+'/3 GLB ЗАГРУЖЕНО');
+  console.info('[Кромка] Creature asset report:',outcomes);
+ }catch(error){
+  window.__KROMKA_CREATURE_STATUS={loaded:[],error:String(error?.message||error)};
+  setBadge('СУЩЕСТВА · РЕЗЕРВНЫЕ МОДЕЛИ');
+  console.warn('[Кромка] Creature model loader unavailable; procedural creatures remain.',error);
+ }
+}
+loadKromkaCreatureModels();
 function updateCreatures(dt){
  if(isDead)return;
  let nearestHostile=null,hostileD=999;
@@ -2959,9 +3107,9 @@ function updateCreatures(dt){
   // Shared enemies are simulated only by the room server.
   return;
  }
- for(const c of creatures){if(c.dead)continue;const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz);
+ for(const c of creatures){if(c.dead)continue;if(!c.visualModelKind){const visualKind=c.passive?'deer':c.fogBorn?'monster':'wolf';if(creatureTemplates[visualKind])applyKromkaCreatureModel(c,visualKind);}const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz);
   if(!c.passive&&d<hostileD){hostileD=d;nearestHostile=c;}
-  if(c.passive){if(d<5){c.x-=dx/(d||1)*c.speed*dt;c.z-=dz/(d||1)*c.speed*dt;c.mesh.rotation.y=Math.atan2(-dx,-dz);} }
+  if(c.passive){if(d<5){c.x-=dx/(d||1)*c.speed*dt;c.z-=dz/(d||1)*c.speed*dt;c.mesh.rotation.y=Math.atan2(-dx,-dz);c.modelMotion='run';}else c.modelMotion='idle';}
   else{
    if(c.fogBorn&&d<=(c.alertRange||26)&&d>.12){const face=Math.atan2(dx,dz);let turn=((face-c.mesh.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;c.mesh.rotation.y+=turn*Math.min(1,dt*8);}
    const wasAlerted=!!c.alert;
@@ -2971,7 +3119,7 @@ function updateCreatures(dt){
     if(c.fogBorn)playFogScream(c,d);else playStalkerGrowl(c,d);
     c.alertScreamTimer=c.fogBorn?8+rand()*4:10+rand()*5;
    }
-   if(!c.alert)c.alertScreamTimer=0;
+   if(!c.alert)c.alertScreamTimer=0;c.modelMotion=c.alert?'run':'idle';
    if(c.alert&&d>1.8){
     let nx=c.x+dx/(d||1)*c.speed*dt,nz=c.z+dz/(d||1)*c.speed*dt;
     // Enemies cannot cross the protected radius of houses or watchtowers.

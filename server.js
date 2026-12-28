@@ -19,9 +19,18 @@ const server=http.createServer((req,res)=>{
   '/models/pine-tree.glb':'https://mint.gg/free-3d-models/download/pine-tree.glb',
   '/models/oak-tree.glb':'https://mint.gg/free-3d-models/download/oak-tree.glb',
   '/models/mossy-boulder.glb':'https://mint.gg/free-3d-models/download/mossy-boulder.glb',
+  '/models/roe-deer.glb':'https://tevy.dev/models/roe-deer/v1/lod0.glb',
+  '/models/wolf.glb':'https://mint.gg/free-3d-models/download/wolf.glb',
+  '/models/fog-monster.glb':'https://mint.gg/free-3d-models/download/scary-monster-creature.glb',
   '/textures/forest-ground-diff-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_diff_4k.jpg',
   '/textures/forest-ground-normal-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_nor_gl_4k.jpg',
-  '/textures/forest-ground-rough-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_rough_4k.jpg'
+  '/textures/forest-ground-rough-4k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_01/forrest_ground_01_rough_4k.jpg',
+  '/textures/wood-planks-diff-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_planks/wood_planks_diff_2k.jpg',
+  '/textures/wood-planks-normal-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_planks/wood_planks_nor_gl_2k.jpg',
+  '/textures/wood-planks-rough-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_planks/wood_planks_rough_2k.jpg',
+  '/textures/stone-wall-diff-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_diff_2k.jpg',
+  '/textures/stone-wall-normal-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_nor_gl_2k.jpg',
+  '/textures/stone-wall-rough-2k.jpg':'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_rough_2k.jpg'
  };
  if(externalAssetSources[requestPath]){
   const key=requestPath,remoteUrl=externalAssetSources[key];

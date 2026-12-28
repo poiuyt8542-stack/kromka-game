@@ -336,7 +336,7 @@ body.ng-layout-edit #lookArea{outline:1px dashed #6fc9ff66}
 #stats .statline span:first-child{display:flex;align-items:center;gap:5px;letter-spacing:.035em}
 #stats .statline i{width:13px;font-style:normal;color:#e6bb89;font-size:12px;text-align:center}
 #stats .track{height:5px;background:#ffffff24}
-#inventory{position:fixed;z-index:11;top:70px;right:16px;bottom:auto;width:190px;min-width:0;padding:9px;border-radius:10px;background:var(--hud-bg);border:1px solid var(--hud-edge);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0004}
+#inventory{display:block!important;position:fixed;z-index:11;top:70px;right:16px;bottom:auto;width:190px;min-width:0;padding:9px;border-radius:10px;background:var(--hud-bg);border:1px solid var(--hud-edge);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0004}
 .hudInventoryHead{display:flex;align-items:center;justify-content:space-between;padding:0 2px 7px;border-bottom:1px solid #ffffff1b}
 .hudInventoryHead b{font-size:9px;letter-spacing:.09em;color:#e7eee5}
 .hudInventoryHead span{font-size:8px;color:#9faf9f}
@@ -3907,7 +3907,7 @@ function ngUpdateHotbar(){
   b.classList.toggle('active',active);b.classList.toggle('locked',!owned);
   b.dataset.owned=owned?'1':'0';b.setAttribute('aria-pressed',active?'true':'false');
   b.title=owned?(item==='none'?'Убрать предмет из руки':(active?info.label+' уже в руке':'Взять '+info.label+' в руку')):(info.label+' ещё не создан. Нажми, чтобы открыть рецепт.');
-  const small=b.querySelector('small');if(small){const hotkey=({none:'0',torch:'1',axe:'2',spear:'3',knife:'4'})[item]||'';small.textContent=(owned?(active?'В РУКЕ':'ЕСТЬ'):'СОЗДАТЬ')+' · '+hotkey;}
+  const small=b.querySelector('small');if(small){const hotkey=({none:'0',torch:'1',axe:'2',spear:'3',knife:'4'})[item]||'';small.textContent=owned?(active?'В РУКЕ':info.label.toUpperCase()):'СОЗДАТЬ';}
  });
 }
 function ngActivateHotbarItem(item){

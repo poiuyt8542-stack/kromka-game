@@ -1,0 +1,24 @@
+[package]
+name = "kromka-engine"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "A game-specific 3D runtime for Kromka"
+
+[dependencies]
+bevy = "0.20.1"
+
+[features]
+default = []
+browser-webgl2 = ["bevy/web", "bevy/webgl2"]
+browser-webgpu = ["bevy/web", "bevy/webgpu"]
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

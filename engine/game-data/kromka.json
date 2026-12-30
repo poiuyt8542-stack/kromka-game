@@ -39,5 +39,10 @@
     "radius_max": 68.0,
     "scale_min": 0.45,
     "scale_max": 1.60
+  },
+  "player": {
+    "walk_speed": 5.5,
+    "sprint_speed": 8.5,
+    "edge_margin": 5.0
   }
 }

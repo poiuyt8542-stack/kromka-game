@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "window": {
+    "title": "Kromka Engine 0.2 — Island Runtime",
+    "width": 1440,
+    "height": 900
+  },
+  "world": {
+    "seed": 1042,
+    "island_half_extent": 112.0,
+    "terrain_segments": 144,
+    "shore_radius": 96.0,
+    "inland_radius": 66.0,
+    "base_height": -2.15,
+    "hill_height": 5.8,
+    "water_level": -1.55
+  },
+  "rendering": {
+    "profile": "balanced",
+    "ambient_brightness": 135.0,
+    "sun_illuminance": 18000.0,
+    "shadows": true,
+    "water_opacity": 0.88,
+    "water_roughness": 0.2,
+    "fog_color": [0.62, 0.70, 0.73],
+    "fog_start": 28.0,
+    "fog_end": 130.0
+  },
+  "vegetation": {
+    "trees": 92,
+    "radius_min": 14.0,
+    "radius_max": 52.0,
+    "scale_min": 0.72,
+    "scale_max": 1.44
+  },
+  "rocks": {
+    "count": 34,
+    "radius_min": 20.0,
+    "radius_max": 68.0,
+    "scale_min": 0.45,
+    "scale_max": 1.60
+  }
+}

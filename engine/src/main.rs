@@ -4,6 +4,7 @@ mod creatures;
 mod interaction;
 mod player;
 mod rendering;
+mod save;
 mod world;
 
 use bevy::prelude::*;
@@ -52,6 +53,8 @@ fn main() {
                 interaction::update_inventory_hud,
                 creatures::spawn_deer_when_ready,
                 creatures::move_wildlife,
+                save::save_game,
+                save::load_game,
             ),
         )
         .run();

@@ -2,7 +2,7 @@ use bevy::prelude::*;
 
 use crate::{config::EngineConfig, player::PlayerCharacter, world::height_at};
 
-#[derive(Resource, Default, Clone, Copy)]
+#[derive(Resource, Default, Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ResourceInventory {
     pub wood: u32,
     pub stone: u32,
@@ -107,7 +107,7 @@ pub fn spawn_inventory_hud(mut commands: Commands) {
         Text::new(
             "KROMKA ENGINE\n\
              WASD — движение | Q/E — поворот | Shift — бег | Space — прыжок\n\
-             F — собрать ресурс рядом\n\
+             F — собрать ресурс рядом | F5 — сохранить | F9 — загрузить\n\
              Дерево: 0   Камень: 0   Волокно: 0   Ягоды: 0",
         ),
         TextFont {

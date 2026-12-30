@@ -18,6 +18,7 @@ Implement the smallest isolated change that satisfies the requested game feature
 | Player model, movement, jump/gravity, camera | src/player.rs, assets/models/player.glb |
 | Tree/rock collision | src/world.rs (WorldObstacle), src/player.rs |
 | Resource pickups and inventory HUD | src/interaction.rs |
+| Native save/load slot | src/save.rs, src/main.rs |
 | Deer animation and wildlife AI | src/creatures.rs, assets/models/roe-deer.glb |
 | Wolf patrol/chase AI | src/creatures.rs, assets/models/wolf.glb |
 | Player tuning | game-data/kromka.json |
@@ -49,6 +50,7 @@ The JSON structure is described by game-data/kromka.schema.json. Runtime validat
 - rendering.rs owns lighting and water.
 - world.rs owns island geometry, terrain sampling, environment placement and simple obstacle components.
 - New systems belong in separate files and should expose a small Plugin or startup/update systems.
+- `save.rs` owns the versioned native save-slot format; keep browser storage as a separate backend rather than calling the native filesystem from WebAssembly.
 - Keep game rules separate from visual code. Resource nodes should have gameplay components; rendering is only their visual representation.
 - Avoid hard-coding tunable values across several modules. Add a config field when a value should be adjustable during iteration.
 
@@ -56,7 +58,7 @@ The JSON structure is described by game-data/kromka.schema.json. Runtime validat
 
 - Player collision uses circles for tree trunks and rocks; it is not a full rigid-body or capsule solver.
 - Jump/gravity follow the procedural height field. No stair solver, slope sliding, fall damage or ragdoll yet.
-- F collects one nearby test pickup. Inventory is local to this runtime and is not saved or networked.
+- F collects one nearby test pickup. Inventory is local to this runtime and is saved with player transform in the native desktop slot `saves/slot1.json` (F5/F9); browser persistence and multiplayer replication are not implemented.
 - Deer uses a named Walk/Trot glTF animation clip when one is present. Wolf is currently static geometry/model with movement AI, not skeletal animation.
 - Deer roam and flee when the player approaches. Wolf patrols and follows the player inside its alert radius. Combat and attacks are not implemented.
 - The new controller is not connected to the current authoritative multiplayer server.

@@ -16,8 +16,9 @@ A configurable game runtime dedicated to the survival game Kromka. It is split i
 - Deer GLB animation playback: the runtime searches the named glTF clips and chooses Walk, then Trot, then Idle/Graze as a fallback.
 - Deer roaming/escape behavior and wolf patrol/chase behavior.
 - Small on-screen inventory counter.
+- Native save slot: F5 writes player position/orientation and inventory to saves/slot1.json; F9 restores it.
 
-This is an experimental single-player systems prototype, not yet a complete replacement for the current Kromka game. Collision is simplified; there is no full rigid-body solver, combat, construction, saves or multiplayer migration yet.
+This is an experimental single-player vertical-slice prototype, not yet a complete replacement for the current Kromka game. Collision is simplified; combat, construction, advanced survival systems and multiplayer migration are not implemented yet. Native desktop save/load is available; browser persistence is not implemented.
 
 ## Download existing Kromka assets
 
@@ -50,6 +51,8 @@ The first build downloads and compiles Bevy and can take a while. A release buil
 - Left Shift — sprint.
 - Space — jump.
 - F — collect a nearby resource.
+- F5 — save the current game to saves/slot1.json (native desktop build).
+- F9 — load that save (native desktop build).
 
 The player capsule is a placeholder unless assets/models/player.glb exists. Obstacle collision currently uses circles around tree trunks and rocks and does not yet cover buildings, stairs or complex slopes.
 
@@ -63,7 +66,7 @@ Read AI_DEVELOPMENT.md before changing the engine. It maps each feature to its m
 
 ## Browser direction
 
-The browser target uses WebAssembly. WebGL2 is the compatibility path; WebGPU is optional and must be checked on supported browsers. The engine is not yet a deployable replacement for the live Railway game.
+The browser target uses WebAssembly. WebGL2 is the compatibility path; WebGPU is optional and must be checked on supported browsers. Native save files use the local filesystem and are disabled on WebAssembly until a browser storage backend is implemented. The engine is not yet a deployable replacement for the live Railway game.
 
 ## Important boundary
 

@@ -247,7 +247,7 @@ pub fn move_wildlife(
     time: Res<Time>,
     config: Res<EngineConfig>,
     players: Query<&Transform, With<PlayerCharacter>>,
-    mut wildlife: Query<(&mut Transform, &mut Wildlife)>,
+    mut wildlife: Query<(&mut Transform, &mut Wildlife), Without<PlayerCharacter>>,
 ) {
     let dt = time.delta_secs().min(0.05);
     let player_position = players.single().ok().map(|transform| {

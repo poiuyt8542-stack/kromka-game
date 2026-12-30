@@ -256,6 +256,19 @@ fn spawn_test_rocks(
 
         let size = lerp(config.rocks.scale_min, config.rocks.scale_max, random01(&mut seed));
         let scale = Vec3::new(size * 1.1, size * 0.7, size * 0.95);
+        let rotation = Quat::from_rotation_y(random01(&mut seed) * 3.14);
+
+        if has_rock_model {
+            commands.spawn((
+                WorldAssetRoot(asset_server.load("models/mossy-boulder.glb#Scene0")),
+                Transform::from_xyz(x, ground, z)
+                    .with_rotation(rotation)
+                    .with_scale(Vec3::splat(size)),
+                WorldObstacle { radius: size * 0.9 },
+            ));
+            continue;
+        }
+
         commands.spawn((
             Mesh3d(mesh.clone()),
             MeshMaterial3d(material.clone()),

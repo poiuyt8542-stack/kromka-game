@@ -46,8 +46,17 @@ pub fn spawn_player(
         info!("Kromka Engine: player.glb missing; using capsule placeholder.");
     }
 
+    let fog_color = config.rendering.fog_color;
     commands.spawn((
         Camera3d::default(),
+        DistanceFog {
+            color: Color::srgb(fog_color[0], fog_color[1], fog_color[2]),
+            falloff: FogFalloff::Linear {
+                start: config.rendering.fog_start,
+                end: config.rendering.fog_end,
+            },
+            ..default()
+        },
         Transform::from_xyz(0.0, ground + 4.0, 7.0)
             .looking_at(Vec3::new(0.0, ground + 0.8, 0.0), Vec3::Y),
         PlayerFollowCamera,

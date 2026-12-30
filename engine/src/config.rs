@@ -141,8 +141,9 @@ impl EngineConfig {
                 .map_err(|error| error.to_string())
                 .and_then(|raw| serde_json::from_str::<Self>(&raw).map_err(|error| error.to_string()))
             {
-                Ok(config) => match config.validate() {
+                Ok(mut config) => match config.validate() {
                     Ok(()) => {
+                        config.apply_quality_profile();
                         info!("Loaded game settings from {}", path.display());
                         return config;
                     }
@@ -156,7 +157,28 @@ impl EngineConfig {
         Self::default()
     }
 
+    pub fn apply_quality_profile(&mut self) {
+        match self.rendering.profile.as_str() {
+            "low" => {
+                self.rendering.shadows = false;
+                self.world.terrain_segments = self.world.terrain_segments.min(96);
+            }
+            "balanced" => {}
+            "high" => {
+                self.rendering.shadows = true;
+                self.world.terrain_segments = self.world.terrain_segments.max(192).min(512);
+            }
+            _ => {
+                warn!("Unknown quality profile '{}'; using balanced settings.", self.rendering.profile);
+                self.rendering.profile = "balanced".into();
+            }
+        }
+    }
+
     pub fn validate(&self) -> Result<(), String> {
+        if !["low", "balanced", "high"].contains(&self.rendering.profile.as_str()) {
+            return Err("rendering.profile must be low, balanced or high".into());
+        }
         if self.version != 1 {
             return Err(format!("unsupported config version {}", self.version));
         }
@@ -205,6 +227,24 @@ mod tests {
     #[test]
     fn defaults_are_valid() {
         EngineConfig::default().validate().unwrap();
+    }
+
+    #[test]
+    fn low_profile_disables_shadows_and_caps_terrain_detail() {
+        let mut config = EngineConfig::default();
+        config.rendering.profile = "low".into();
+        config.apply_quality_profile();
+        assert!(!config.rendering.shadows);
+        assert!(config.world.terrain_segments <= 96);
+    }
+
+    #[test]
+    fn high_profile_raises_terrain_detail_and_enables_shadows() {
+        let mut config = EngineConfig::default();
+        config.rendering.profile = "high".into();
+        config.apply_quality_profile();
+        assert!(config.rendering.shadows);
+        assert!(config.world.terrain_segments >= 192);
     }
 
     #[test]

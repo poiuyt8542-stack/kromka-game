@@ -11,6 +11,7 @@ pub struct EngineConfig {
     pub rendering: RenderingConfig,
     pub vegetation: VegetationConfig,
     pub rocks: RockConfig,
+    pub player: PlayerConfig,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -68,6 +69,14 @@ pub struct RockConfig {
     pub scale_max: f32,
 }
 
+#[derive(Clone, Debug, Deserialize)]
+#[serde(default)]
+pub struct PlayerConfig {
+    pub walk_speed: f32,
+    pub sprint_speed: f32,
+    pub edge_margin: f32,
+}
+
 impl Default for EngineConfig {
     fn default() -> Self {
         Self {
@@ -77,6 +86,7 @@ impl Default for EngineConfig {
             rendering: RenderingConfig::default(),
             vegetation: VegetationConfig::default(),
             rocks: RockConfig::default(),
+            player: PlayerConfig::default(),
         }
     }
 }
@@ -125,6 +135,11 @@ impl Default for RockConfig {
         Self { count: 34, radius_min: 20.0, radius_max: 68.0, scale_min: 0.45, scale_max: 1.60 }
     }
 }
+impl Default for PlayerConfig {
+    fn default() -> Self {
+        Self { walk_speed: 5.5, sprint_speed: 8.5, edge_margin: 5.0 }
+    }
+}
 
 impl EngineConfig {
     pub fn load() -> Self {
@@ -169,16 +184,13 @@ impl EngineConfig {
                 self.world.terrain_segments = self.world.terrain_segments.max(192).min(512);
             }
             _ => {
-                warn!("Unknown quality profile '{}'; using balanced settings.", self.rendering.profile);
+                eprintln!("[Kromka Engine] Unknown quality profile '{}'; using balanced settings.", self.rendering.profile);
                 self.rendering.profile = "balanced".into();
             }
         }
     }
 
     pub fn validate(&self) -> Result<(), String> {
-        if !["low", "balanced", "high"].contains(&self.rendering.profile.as_str()) {
-            return Err("rendering.profile must be low, balanced or high".into());
-        }
         if self.version != 1 {
             return Err(format!("unsupported config version {}", self.version));
         }
@@ -208,6 +220,12 @@ impl EngineConfig {
         }
         if self.rendering.fog_end <= self.rendering.fog_start {
             return Err("rendering.fog_end must be greater than rendering.fog_start".into());
+        }
+        if self.player.walk_speed <= 0.0
+            || self.player.sprint_speed < self.player.walk_speed
+            || self.player.edge_margin < 0.0
+        {
+            return Err("player speeds must be positive and sprint_speed >= walk_speed".into());
         }
         Ok(())
     }

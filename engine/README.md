@@ -17,10 +17,10 @@ A configurable game runtime dedicated to the survival game Kromka. It is split i
 - Deer roaming/escape behavior and wolf patrol/chase behavior.
 - On-screen inventory and survival HUD (health, hunger and thirst).
 - Berries restore hunger; collected water restores thirst; bandages restore health.
-- Crafting: C creates a bandage (3 fiber + 2 berries); V creates a campfire kit (5 wood + 3 stone).
+- Crafting: C creates a bandage (3 fiber + 2 berries); V creates a campfire kit (5 wood + 3 stone). Press B to place a crafted campfire a few meters in front of the player.
 - Native save slot: F5 writes player position/orientation and inventory to saves/slot1.json; F9 restores it.
 
-This is an experimental single-player vertical-slice prototype, not yet a complete replacement for the current Kromka game. Collision is simplified; combat, placing crafted structures, advanced survival systems and multiplayer migration are not implemented yet. Native desktop save/load is available; browser persistence is not implemented.
+This is an experimental single-player vertical-slice prototype, not yet a complete replacement for the current Kromka game. Collision is simplified; combat, placing crafted structures beyond campfires, advanced survival systems and multiplayer migration are not implemented yet. Native desktop save/load is available; browser persistence is not implemented.
 
 ## Download existing Kromka assets
 
@@ -56,7 +56,7 @@ The first build downloads and compiles Bevy and can take a while. A release buil
 - F5 — save the current game to saves/slot1.json (native desktop build).
 - F9 — load that save (native desktop build).
 - H — eat berries; J — drink water; M — use a bandage.
-- C — craft a bandage; V — craft a campfire kit.
+- C — craft a bandage; V — craft a campfire kit; B — place a campfire kit.
 
 The player capsule is a placeholder unless assets/models/player.glb exists. Obstacle collision currently uses circles around tree trunks and rocks and does not yet cover buildings, stairs or complex slopes.
 

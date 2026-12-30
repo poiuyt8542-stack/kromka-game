@@ -1,5 +1,6 @@
 mod camera;
 mod config;
+mod construction;
 mod creatures;
 mod interaction;
 mod player;
@@ -61,6 +62,8 @@ fn main() {
                 survival::update_survival_hud,
                 creatures::spawn_deer_when_ready,
                 creatures::move_wildlife,
+                construction::place_campfire,
+                construction::animate_campfires,
                 save::save_game,
                 save::load_game,
             ),

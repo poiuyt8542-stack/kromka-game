@@ -28,7 +28,7 @@ struct SurvivalHud;
 
 pub fn spawn_survival_hud(mut commands: Commands) {
     commands.spawn((
-        Text::new("ВЫЖИВАНИЕ\nЗдоровье: 100   Голод: 100   Жажда: 100\nH — есть ягоды | J — пить воду | M — аптечка\nC — создать аптечку | V — создать костёр"),
+        Text::new("ВЫЖИВАНИЕ\nЗдоровье: 100   Голод: 100   Жажда: 100\nH — есть ягоды | J — пить воду | M — аптечка\nC — создать аптечку | V — создать костёр | B — поставить костёр"),
         TextFont {
             font_size: FontSize::Px(16.0),
             ..default()

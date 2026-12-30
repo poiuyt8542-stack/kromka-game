@@ -76,14 +76,14 @@ pub fn player_movement(
     for (mut transform, mut player) in &mut players {
         let turn = 1.9 * dt;
         if keyboard.pressed(KeyCode::KeyQ) {
-            player.yaw += turn;
+            player.yaw -= turn;
         }
         if keyboard.pressed(KeyCode::KeyE) {
-            player.yaw -= turn;
+            player.yaw += turn;
         }
 
         let forward = Vec3::new(player.yaw.sin(), 0.0, -player.yaw.cos());
-        let right = Vec3::new(forward.z, 0.0, -forward.x);
+        let right = Vec3::new(-forward.z, 0.0, forward.x);
         let mut movement = Vec3::ZERO;
 
         if keyboard.pressed(KeyCode::KeyW) || keyboard.pressed(KeyCode::ArrowUp) {

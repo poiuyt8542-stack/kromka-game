@@ -39,6 +39,7 @@ pub struct WorldConfig {
 #[serde(default)]
 pub struct RenderingConfig {
     pub profile: String,
+    pub style: String,
     pub ambient_brightness: f32,
     pub sun_illuminance: f32,
     pub shadows: bool,
@@ -116,6 +117,7 @@ impl Default for RenderingConfig {
     fn default() -> Self {
         Self {
             profile: "balanced".into(),
+            style: "natural".into(),
             ambient_brightness: 135.0,
             sun_illuminance: 18_000.0,
             shadows: true,
@@ -220,6 +222,9 @@ impl EngineConfig {
         {
             return Err("water opacity and roughness must be within supported ranges".into());
         }
+        if !matches!(self.rendering.style.as_str(), "natural" | "sky") {
+            return Err("rendering.style must be either 'natural' or 'sky'".into());
+        }
         if self.rendering.fog_end <= self.rendering.fog_start {
             return Err("rendering.fog_end must be greater than rendering.fog_start".into());
         }
@@ -267,6 +272,20 @@ mod tests {
         config.apply_quality_profile();
         assert!(config.rendering.shadows);
         assert!(config.world.terrain_segments >= 192);
+    }
+
+    #[test]
+    fn accepts_sky_visual_style() {
+        let mut config = EngineConfig::default();
+        config.rendering.style = "sky".into();
+        config.validate().unwrap();
+    }
+
+    #[test]
+    fn rejects_unknown_visual_style() {
+        let mut config = EngineConfig::default();
+        config.rendering.style = "cinematic".into();
+        assert!(config.validate().is_err());
     }
 
     #[test]

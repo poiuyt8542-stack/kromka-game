@@ -21,6 +21,8 @@ Implement the smallest isolated change that satisfies the requested game feature
 | Native save/load slot | src/save.rs, src/main.rs |
 | Survival stats and crafting recipes | src/survival.rs, src/interaction.rs |
 | Placeable campfire kit | src/construction.rs |
+| Grid building pieces (foundation/wall/door/window/roof) | src/construction.rs |
+| Visual style preset and post-processing | src/config.rs, src/player.rs, src/environment.rs, src/world.rs |
 | Deer animation and wildlife AI | src/creatures.rs, assets/models/roe-deer.glb |
 | Wolf patrol/chase AI | src/creatures.rs, assets/models/wolf.glb |
 | Player tuning | game-data/kromka.json |
@@ -49,7 +51,8 @@ The JSON structure is described by game-data/kromka.schema.json. Runtime validat
 - player.rs owns movement, jump/gravity, basic obstacle collision and third-person camera.
 - interaction.rs owns local test pickups, respawn timers, inventory data and inventory HUD.
 - survival.rs owns health/hunger/thirst decay, consumables, crafting recipes and survival HUD.
-- construction.rs owns placement of crafted campfire kits and their point-light flicker.
+- construction.rs owns campfires, grid-snapped building parts, material costs and the construction HUD.
+- rendering.style selects natural or the Sky-inspired preset; camera post-processing and atmospheric backdrop are in player.rs/environment.rs, while terrain and water palettes are in world.rs/rendering.rs.
 - creatures.rs owns deer/wolf movement AI and deer animation graph setup.
 - rendering.rs owns static light setup and water; environment.rs updates day/night lighting, fog, weather particles and the environment HUD.
 - world.rs owns island geometry, terrain sampling, environment placement and simple obstacle components.
@@ -65,6 +68,8 @@ The JSON structure is described by game-data/kromka.schema.json. Runtime validat
 - F collects one nearby test pickup. H eats berries, J drinks water, M uses a bandage, C crafts a bandage, and V crafts a campfire kit and B places a crafted campfire. Placed campfires are currently session-only and are not saved. Inventory is local to this runtime and is saved with player transform in the native desktop slot `saves/slot1.json` (F5/F9); browser persistence and multiplayer replication are not implemented.
 - Deer uses a named Walk/Trot glTF animation clip when one is present. Wolf is currently static geometry/model with movement AI, not skeletal animation.
 - Deer roam and flee when the player approaches. Wolf patrols and follows the player inside its alert radius. Combat and attacks are not implemented.
+- The first construction pass supports foundations, solid walls, door openings, transparent window panes and two-piece roofs on a 4 m grid. Structures do not yet persist in saves and do not have full door interaction, stairs, furniture or room collision.
+- The Sky-inspired visual preset uses broad visual traits (pastel colors, bright sky, bloom and soft cloud banks), not copied game assets. Volumetric fog is reserved for the high native profile and is not enabled on WebAssembly.
 - Day/night and clear/rain/fog weather cycles are local runtime effects. Current time and weather are not yet included in save slots; rain uses lightweight mesh particles and has no audio yet.
 - The new controller is not connected to the current authoritative multiplayer server.
 

@@ -122,6 +122,13 @@
         "fog_end": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "natural",
+            "sky"
+          ]
         }
       }
     },

@@ -26,8 +26,13 @@ pub fn spawn_ocean(
 ) {
     let extent = config.world.island_half_extent * 1.7;
     let water_mesh = meshes.add(Plane3d::new(Vec3::Y, Vec2::splat(extent)));
+    let water_color = if config.rendering.style == "sky" {
+        Color::srgba(0.20, 0.48, 0.68, config.rendering.water_opacity)
+    } else {
+        Color::srgba(0.035, 0.16, 0.22, config.rendering.water_opacity)
+    };
     let water_material = materials.add(StandardMaterial {
-        base_color: Color::srgba(0.035, 0.16, 0.22, config.rendering.water_opacity),
+        base_color: water_color,
         perceptual_roughness: config.rendering.water_roughness,
         metallic: 0.08,
         alpha_mode: AlphaMode::Blend,

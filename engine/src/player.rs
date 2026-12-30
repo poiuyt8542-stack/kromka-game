@@ -1,4 +1,9 @@
-use bevy::prelude::*;
+use bevy::{
+    core_pipeline::tonemapping::Tonemapping,
+    light::VolumetricFog,
+    post_process::bloom::Bloom,
+    prelude::*,
+};
 
 use crate::{
     config::EngineConfig,
@@ -49,7 +54,7 @@ pub fn spawn_player(
     }
 
     let fog_color = config.rendering.fog_color;
-    commands.spawn((
+    let mut camera = commands.spawn((
         Camera3d::default(),
         DistanceFog {
             color: Color::srgb(fog_color[0], fog_color[1], fog_color[2]),
@@ -63,6 +68,18 @@ pub fn spawn_player(
             .looking_at(Vec3::new(0.0, ground + 0.8, 0.0), Vec3::Y),
         PlayerFollowCamera,
     ));
+
+    if config.rendering.style == "sky" {
+        camera.insert((Tonemapping::TonyMcMapface, Bloom::NATURAL));
+        #[cfg(not(target_arch = "wasm32"))]
+        if config.rendering.profile == "high" {
+            camera.insert(VolumetricFog {
+                ambient_intensity: 0.0,
+                step_count: 32,
+                ..default()
+            });
+        }
+    }
 
     info!("Kromka Engine: player controller with jumping and obstacle collision spawned.");
 }

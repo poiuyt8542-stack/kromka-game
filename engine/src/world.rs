@@ -16,7 +16,8 @@ pub fn build_island(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let terrain = meshes.add(build_terrain_mesh(&config.world));
+    let sky_style = config.rendering.style == "sky";
+    let terrain = meshes.add(build_terrain_mesh(&config.world, sky_style));
     let mut terrain_pbr = StandardMaterial {
         base_color: Color::WHITE,
         perceptual_roughness: 0.96,
@@ -24,13 +25,13 @@ pub fn build_island(
         ..default()
     };
 
-    if Path::new("assets/textures/forest-ground-diff-4k.jpg").is_file() {
+    if !sky_style && Path::new("assets/textures/forest-ground-diff-4k.jpg").is_file() {
         terrain_pbr.base_color_texture =
             Some(asset_server.load("textures/forest-ground-diff-4k.jpg"));
         info!("Kromka Engine: loaded forest ground base-color texture.");
     }
 
-    if Path::new("assets/textures/forest-ground-normal-4k.jpg").is_file() {
+    if !sky_style && Path::new("assets/textures/forest-ground-normal-4k.jpg").is_file() {
         terrain_pbr.normal_map_texture =
             Some(asset_server.load("textures/forest-ground-normal-4k.jpg"));
         info!("Kromka Engine: loaded forest ground normal map.");
@@ -68,7 +69,7 @@ pub fn build_island(
     );
 }
 
-fn build_terrain_mesh(world: &WorldConfig) -> Mesh {
+fn build_terrain_mesh(world: &WorldConfig, sky_style: bool) -> Mesh {
     let segments = world.terrain_segments;
     let row = segments + 1;
     let step = (world.island_half_extent * 2.0) / segments as f32;
@@ -93,7 +94,7 @@ fn build_terrain_mesh(world: &WorldConfig) -> Mesh {
             ).normalize_or_zero();
             normals.push([normal.x, normal.y, normal.z]);
             uvs.push([x / 7.0, z / 7.0]);
-            colors.push(terrain_color(height, x, z));
+            colors.push(terrain_color(height, x, z, sky_style));
         }
     }
 
@@ -132,9 +133,17 @@ pub fn height_at(x: f32, z: f32, world: &WorldConfig) -> f32 {
     world.base_height + island_mask * (world.hill_height + broad + detail)
 }
 
-fn terrain_color(height: f32, x: f32, z: f32) -> [f32; 4] {
+fn terrain_color(height: f32, x: f32, z: f32, sky_style: bool) -> [f32; 4] {
     let variation = ((x * 0.17).sin() * (z * 0.13).cos() * 0.035).abs();
-    if height < -0.75 {
+    if sky_style {
+        if height < -0.75 {
+            [0.76 + variation, 0.73 + variation, 0.62 + variation, 1.0]
+        } else if height < 4.4 {
+            [0.31 + variation, 0.47 + variation, 0.25 + variation, 1.0]
+        } else {
+            [0.48 + variation, 0.52 + variation, 0.56 + variation, 1.0]
+        }
+    } else if height < -0.75 {
         [0.70 + variation, 0.61 + variation, 0.43 + variation, 1.0]
     } else if height < 4.4 {
         [0.19 + variation, 0.31 + variation, 0.14 + variation, 1.0]
@@ -156,18 +165,19 @@ fn spawn_test_forest(
     let trunk_mesh = meshes.add(Cylinder::new(0.22, 2.8));
     let crown_a = meshes.add(Cone::new(1.8, 3.7));
     let crown_b = meshes.add(Cone::new(1.35, 3.0));
+    let sky_style = config.rendering.style == "sky";
     let trunk_mat = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.20, 0.105, 0.055),
+        base_color: if sky_style { Color::srgb(0.28, 0.17, 0.10) } else { Color::srgb(0.20, 0.105, 0.055) },
         perceptual_roughness: 0.94,
         ..default()
     });
     let pine_a = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.075, 0.19, 0.105),
+        base_color: if sky_style { Color::srgb(0.15, 0.32, 0.20) } else { Color::srgb(0.075, 0.19, 0.105) },
         perceptual_roughness: 0.98,
         ..default()
     });
     let pine_b = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.105, 0.245, 0.13),
+        base_color: if sky_style { Color::srgb(0.21, 0.41, 0.27) } else { Color::srgb(0.105, 0.245, 0.13) },
         perceptual_roughness: 0.98,
         ..default()
     });
@@ -240,7 +250,7 @@ fn spawn_test_rocks(
     let has_rock_model = Path::new("assets/models/mossy-boulder.glb").is_file();
     let mesh = meshes.add(Sphere::new(1.0));
     let material = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.29, 0.30, 0.28),
+        base_color: if config.rendering.style == "sky" { Color::srgb(0.43, 0.46, 0.49) } else { Color::srgb(0.29, 0.30, 0.28) },
         perceptual_roughness: 0.97,
         ..default()
     });

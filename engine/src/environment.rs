@@ -14,6 +14,9 @@ const CLEAR_AGAIN: f32 = 420.0;
 const RAIN_RADIUS: f32 = 21.0;
 const RAIN_HEIGHT: f32 = 23.0;
 
+#[derive(Component)]
+struct SkyCloud { origin: Vec3, phase: f32 }
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum WeatherKind {
     Clear,
@@ -97,6 +100,10 @@ pub fn spawn_weather_entities(
             },
         ));
     }
+
+    if config.rendering.style == "sky" {
+        spawn_sky_clouds(&mut commands, &mut meshes, &mut materials, config.rendering.profile == "low");
+    }
 }
 
 pub fn spawn_environment_hud(mut commands: Commands) {
@@ -128,8 +135,9 @@ pub fn update_environment(
     mut sun: Query<(&mut DirectionalLight, &mut Transform), With<SunLight>>,
     mut fogs: Query<&mut DistanceFog>,
     players: Query<&Transform, With<PlayerCharacter>>,
-    mut rain_particles: Query<(&mut Transform, &mut Visibility, &RainParticle)>,
+    mut rain_particles: Query<(&mut Transform, &mut Visibility, &RainParticle), (Without<SkyCloud>, Without<PlayerCharacter>)>,
     mut labels: Query<&mut Text, With<EnvironmentHud>>,
+    mut clouds: Query<(&mut Transform, &SkyCloud), Without<PlayerCharacter>>,
 ) {
     clock.elapsed += time.delta_secs().max(0.0);
     clock.hour = (8.0 + clock.elapsed / DAY_LENGTH_SECONDS * 24.0) % 24.0;
@@ -140,10 +148,13 @@ pub fn update_environment(
     let daylight = clock.daylight;
     let weather = clock.weather;
 
+    let sky_style = config.rendering.style == "sky";
     if let Ok((mut light, mut transform)) = sun.single_mut() {
-        light.illuminance = config.rendering.sun_illuminance * daylight.powf(0.82);
+        light.illuminance = config.rendering.sun_illuminance * daylight.powf(if sky_style { 0.68 } else { 0.82 });
         light.color = if daylight < 0.03 {
-            Color::srgb(0.34, 0.43, 0.68)
+            if sky_style { Color::srgb(0.44, 0.55, 0.82) } else { Color::srgb(0.34, 0.43, 0.68) }
+        } else if sky_style {
+            Color::srgb(1.0, 0.92, 0.78)
         } else {
             Color::srgb(1.0, 0.90 + daylight * 0.08, 0.72 + daylight * 0.26)
         };
@@ -152,18 +163,21 @@ pub fn update_environment(
             Quat::from_rotation_y(-0.42) * Quat::from_rotation_x(-solar_elevation);
     }
 
-    ambient.brightness = config.rendering.ambient_brightness * (0.075 + daylight * 0.925);
+    ambient.brightness = config.rendering.ambient_brightness
+        * if sky_style { 0.22 + daylight * 0.78 } else { 0.075 + daylight * 0.925 };
     ambient.color = if daylight < 0.03 {
-        Color::srgb(0.27, 0.34, 0.55)
+        if sky_style { Color::srgb(0.38, 0.45, 0.70) } else { Color::srgb(0.27, 0.34, 0.55) }
+    } else if sky_style {
+        Color::srgb(0.79, 0.85, 0.98)
     } else {
         Color::srgb(0.73, 0.79, 0.88)
     };
 
-    let mut sky = mix_rgb(
-        [0.012, 0.024, 0.065],
-        [0.56, 0.73, 0.84],
-        daylight,
-    );
+    let mut sky = if sky_style {
+        mix_rgb([0.075, 0.10, 0.24], [0.34, 0.69, 0.92], daylight)
+    } else {
+        mix_rgb([0.012, 0.024, 0.065], [0.56, 0.73, 0.84], daylight)
+    };
     if weather == WeatherKind::Rain {
         sky = scale_rgb(sky, 0.72);
     } else if weather == WeatherKind::Fog {
@@ -174,18 +188,19 @@ pub fn update_environment(
     let (fog_start, fog_end, fog_rgb) = match weather {
         WeatherKind::Clear => (
             config.rendering.fog_start,
-            config.rendering.fog_end,
-            mix_rgb([0.15, 0.20, 0.34], config.rendering.fog_color, daylight),
+            if sky_style { config.rendering.fog_end * 1.12 } else { config.rendering.fog_end },
+            if sky_style { mix_rgb([0.30, 0.39, 0.65], [0.70, 0.82, 0.93], daylight) }
+            else { mix_rgb([0.15, 0.20, 0.34], config.rendering.fog_color, daylight) },
         ),
         WeatherKind::Rain => (
             config.rendering.fog_start * 0.68,
             config.rendering.fog_end * 0.66,
-            [0.28, 0.35, 0.41],
+            if sky_style { [0.47, 0.58, 0.72] } else { [0.28, 0.35, 0.41] },
         ),
         WeatherKind::Fog => (
             config.rendering.fog_start * 0.28,
             config.rendering.fog_end * 0.30,
-            [0.53, 0.58, 0.59],
+            if sky_style { [0.67, 0.75, 0.82] } else { [0.53, 0.58, 0.59] },
         ),
     };
 
@@ -215,10 +230,62 @@ pub fn update_environment(
         *visibility = Visibility::Visible;
     }
 
+    let elapsed = clock.elapsed;
+    for (mut transform, cloud) in &mut clouds {
+        transform.translation.x = cloud.origin.x + (elapsed * 0.035 + cloud.phase).sin() * 1.4;
+        transform.translation.y = cloud.origin.y + (elapsed * 0.12 + cloud.phase).sin() * 0.22;
+    }
+
     if let Ok(mut label) = labels.single_mut() {
         let hours = clock.hour.floor() as u32;
         let minutes = ((clock.hour.fract() * 60.0).floor() as u32).min(59);
         label.0 = format!("{hours:02}:{minutes:02}  |  {}", weather.label());
+    }
+}
+
+
+fn spawn_sky_clouds(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+    low_quality: bool,
+) {
+    let mesh = meshes.add(Sphere::new(1.0));
+    let material = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.91, 0.95, 1.0),
+        emissive: Color::srgb(0.025, 0.04, 0.07).to_linear(),
+        perceptual_roughness: 1.0,
+        ..default()
+    });
+    let banks = [
+        Vec3::new(-55.0, 19.0, -104.0),
+        Vec3::new(0.0, 23.0, -112.0),
+        Vec3::new(56.0, 20.0, -103.0),
+        Vec3::new(-108.0, 18.0, -28.0),
+        Vec3::new(108.0, 20.0, 24.0),
+        Vec3::new(-52.0, 22.0, 106.0),
+        Vec3::new(48.0, 21.0, 108.0),
+    ];
+    let puffs = [
+        (Vec3::new(-4.2, 0.0, 0.0), Vec3::new(5.8, 2.7, 3.7)),
+        (Vec3::new(0.0, 1.2, -1.3), Vec3::new(6.7, 3.6, 4.2)),
+        (Vec3::new(4.8, 0.1, 0.8), Vec3::new(5.3, 2.6, 3.5)),
+        (Vec3::new(-1.2, -0.4, 3.2), Vec3::new(6.1, 2.4, 3.7)),
+        (Vec3::new(2.2, 1.7, -3.4), Vec3::new(4.7, 3.4, 3.1)),
+    ];
+
+    for (bank_index, center) in banks.into_iter().enumerate() {
+        for (puff_index, (offset, scale)) in puffs.iter().enumerate() {
+            if low_quality && puff_index > 2 { continue; }
+            let origin = center + *offset;
+            let variation = 1.0 + ((bank_index * 7 + puff_index * 3) % 5) as f32 * 0.035;
+            commands.spawn((
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(material.clone()),
+                Transform::from_translation(origin).with_scale(*scale * variation),
+                SkyCloud { origin, phase: (bank_index * 11 + puff_index * 5) as f32 * 0.31 },
+            ));
+        }
     }
 }
 

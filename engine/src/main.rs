@@ -28,6 +28,7 @@ fn main() {
         .insert_resource(config.clone())
         .insert_resource(ResourceInventory::default())
         .insert_resource(SurvivalStats::default())
+        .init_resource::<construction::BuildMode>()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
                 title: config.window.title.clone(),
@@ -49,6 +50,8 @@ fn main() {
                 environment::spawn_weather_entities,
                 environment::spawn_environment_hud,
                 creatures::spawn_creatures,
+                construction::prepare_build_assets,
+                construction::spawn_build_hud,
             ),
         )
         .add_systems(
@@ -66,6 +69,8 @@ fn main() {
                 creatures::spawn_deer_when_ready,
                 creatures::move_wildlife,
                 construction::place_campfire,
+                construction::update_build_mode_and_place,
+                construction::update_build_hud,
                 construction::animate_campfires,
                 environment::update_environment,
                 save::save_game,

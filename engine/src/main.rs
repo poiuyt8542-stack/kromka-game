@@ -46,7 +46,7 @@ fn build_island(
     commands.spawn((
         DirectionalLight {
             illuminance: 18_000.0,
-            shadows_enabled: true,
+            shadow_map_enabled: true,
             ..default()
         },
         Transform::from_rotation(

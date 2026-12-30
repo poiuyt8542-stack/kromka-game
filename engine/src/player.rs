@@ -4,6 +4,7 @@ use crate::{
     config::EngineConfig,
     world::height_at,
 };
+use std::path::Path;
 
 #[derive(Component)]
 pub struct PlayerCharacter {
@@ -16,6 +17,7 @@ pub struct PlayerFollowCamera;
 pub fn spawn_player(
     mut commands: Commands,
     config: Res<EngineConfig>,
+    asset_server: Res<AssetServer>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
@@ -28,12 +30,21 @@ pub fn spawn_player(
         ..default()
     });
 
-    commands.spawn((
-        Mesh3d(body_mesh),
-        MeshMaterial3d(body_material),
+    let mut player_root = commands.spawn((
         Transform::from_xyz(0.0, ground + 0.84, 0.0),
         PlayerCharacter { yaw: 0.0 },
     ));
+
+    if Path::new("assets/models/player.glb").is_file() {
+        player_root.insert(WorldAssetRoot(asset_server.load("models/player.glb#Scene0")));
+        info!("Kromka Engine: loaded assets/models/player.glb");
+    } else {
+        player_root.insert((
+            Mesh3d(body_mesh),
+            MeshMaterial3d(body_material),
+        ));
+        info!("Kromka Engine: player.glb missing; using capsule placeholder.");
+    }
 
     commands.spawn((
         Camera3d::default(),

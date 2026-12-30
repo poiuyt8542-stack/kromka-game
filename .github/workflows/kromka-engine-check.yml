@@ -12,6 +12,10 @@ on:
       - "engine/**"
       - ".github/workflows/kromka-engine-check.yml"
 
+concurrency:
+  group: kromka-engine-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   native-check:
     runs-on: windows-latest
@@ -20,6 +24,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/src
+            engine/target
+          key: ${{ runner.os }}-kromka-cargo-${{ hashFiles('engine/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-kromka-cargo-
       - name: Run unit tests
         working-directory: engine
         run: cargo test

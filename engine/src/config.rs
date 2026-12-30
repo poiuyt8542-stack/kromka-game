@@ -144,16 +144,16 @@ impl EngineConfig {
                 Ok(mut config) => match config.validate() {
                     Ok(()) => {
                         config.apply_quality_profile();
-                        info!("Loaded game settings from {}", path.display());
+                        println!("[Kromka Engine] Loaded game settings from {}", path.display());
                         return config;
                     }
-                    Err(error) => warn!("Invalid game settings ({}): {}. Using safe defaults.", path.display(), error),
+                    Err(error) => eprintln!("[Kromka Engine] Invalid game settings ({}): {}. Using safe defaults.", path.display(), error),
                 },
-                Err(error) => warn!("Could not read game settings ({}): {}. Using safe defaults.", path.display(), error),
+                Err(error) => eprintln!("[Kromka Engine] Could not read game settings ({}): {}. Using safe defaults.", path.display(), error),
             }
         }
 
-        info!("No game-data/kromka.json found; using built-in defaults.");
+        println!("[Kromka Engine] No game-data/kromka.json found; using built-in defaults.");
         Self::default()
     }
 

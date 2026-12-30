@@ -2,7 +2,11 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::fs;
 
-use crate::{interaction::ResourceInventory, player::PlayerCharacter};
+use crate::{
+    interaction::ResourceInventory,
+    player::PlayerCharacter,
+    survival::SurvivalStats,
+};
 
 const SAVE_VERSION: u32 = 1;
 const SAVE_PATH: &str = "saves/slot1.json";
@@ -14,22 +18,35 @@ struct SaveGame {
     player_position: [f32; 3],
     player_rotation: [f32; 4],
     inventory: ResourceInventory,
+    #[serde(default)]
+    survival: SurvivalStats,
 }
 
 impl SaveGame {
-    fn capture(transform: &Transform, inventory: ResourceInventory) -> Self {
+    fn capture(
+        transform: &Transform,
+        inventory: ResourceInventory,
+        survival: SurvivalStats,
+    ) -> Self {
         Self {
             version: SAVE_VERSION,
             player_position: transform.translation.to_array(),
             player_rotation: transform.rotation.to_array(),
             inventory,
+            survival,
         }
     }
 
-    fn apply(&self, transform: &mut Transform, inventory: &mut ResourceInventory) {
+    fn apply(
+        &self,
+        transform: &mut Transform,
+        inventory: &mut ResourceInventory,
+        survival: &mut SurvivalStats,
+    ) {
         transform.translation = Vec3::from_array(self.player_position);
         transform.rotation = Quat::from_array(self.player_rotation).normalize();
         *inventory = self.inventory;
+        *survival = self.survival;
     }
 }
 
@@ -38,6 +55,7 @@ pub fn save_game(
     keyboard: Res<ButtonInput<KeyCode>>,
     players: Query<&Transform, With<PlayerCharacter>>,
     inventory: Res<ResourceInventory>,
+    survival: Res<SurvivalStats>,
 ) {
     if !keyboard.just_pressed(KeyCode::F5) {
         return;
@@ -48,7 +66,7 @@ pub fn save_game(
         return;
     };
 
-    let data = SaveGame::capture(player, *inventory);
+    let data = SaveGame::capture(player, *inventory, *survival);
     let encoded = match serde_json::to_string_pretty(&data) {
         Ok(value) => value,
         Err(error) => {
@@ -70,6 +88,7 @@ pub fn load_game(
     keyboard: Res<ButtonInput<KeyCode>>,
     mut players: Query<&mut Transform, With<PlayerCharacter>>,
     mut inventory: ResMut<ResourceInventory>,
+    mut survival: ResMut<SurvivalStats>,
 ) {
     if !keyboard.just_pressed(KeyCode::F9) {
         return;
@@ -96,7 +115,7 @@ pub fn load_game(
         return;
     };
 
-    data.apply(&mut player, &mut inventory);
+    data.apply(&mut player, &mut inventory, &mut survival);
     info!("Kromka Engine: game loaded from {SAVE_PATH}.");
 }
 
@@ -154,6 +173,12 @@ mod tests {
                 stone: 4,
                 fiber: 2,
                 berries: 9,
+                ..Default::default()
+            },
+            survival: SurvivalStats {
+                health: 83.0,
+                hunger: 72.0,
+                thirst: 64.0,
             },
         }
     }

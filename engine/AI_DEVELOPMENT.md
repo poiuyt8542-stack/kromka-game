@@ -19,6 +19,7 @@ Implement the smallest isolated change that satisfies the requested game feature
 | Tree/rock collision | src/world.rs (WorldObstacle), src/player.rs |
 | Resource pickups and inventory HUD | src/interaction.rs |
 | Native save/load slot | src/save.rs, src/main.rs |
+| Survival stats and crafting recipes | src/survival.rs, src/interaction.rs |
 | Deer animation and wildlife AI | src/creatures.rs, assets/models/roe-deer.glb |
 | Wolf patrol/chase AI | src/creatures.rs, assets/models/wolf.glb |
 | Player tuning | game-data/kromka.json |
@@ -45,7 +46,8 @@ The JSON structure is described by game-data/kromka.schema.json. Runtime validat
 - config.rs loads, validates and applies quality profiles.
 - camera.rs owns editor inspection-camera helpers.
 - player.rs owns movement, jump/gravity, basic obstacle collision and third-person camera.
-- interaction.rs owns local test pickups, respawn timers, inventory data and HUD.
+- interaction.rs owns local test pickups, respawn timers, inventory data and inventory HUD.
+- survival.rs owns health/hunger/thirst decay, consumables, crafting recipes and survival HUD.
 - creatures.rs owns deer/wolf movement AI and deer animation graph setup.
 - rendering.rs owns lighting and water.
 - world.rs owns island geometry, terrain sampling, environment placement and simple obstacle components.
@@ -57,8 +59,8 @@ The JSON structure is described by game-data/kromka.schema.json. Runtime validat
 ## Current prototype limits
 
 - Player collision uses circles for tree trunks and rocks; it is not a full rigid-body or capsule solver.
-- Jump/gravity follow the procedural height field. No stair solver, slope sliding, fall damage or ragdoll yet.
-- F collects one nearby test pickup. Inventory is local to this runtime and is saved with player transform in the native desktop slot `saves/slot1.json` (F5/F9); browser persistence and multiplayer replication are not implemented.
+- Jump/gravity follow the procedural height field. No stair solver, slope sliding, fall damage or ragdoll yet. Health/hunger/thirst are prototype meters with simple decay, not a tuned complete survival model.
+- F collects one nearby test pickup. H eats berries, J drinks water, M uses a bandage, C crafts a bandage, and V crafts a campfire kit (not yet placeable). Inventory is local to this runtime and is saved with player transform in the native desktop slot `saves/slot1.json` (F5/F9); browser persistence and multiplayer replication are not implemented.
 - Deer uses a named Walk/Trot glTF animation clip when one is present. Wolf is currently static geometry/model with movement AI, not skeletal animation.
 - Deer roam and flee when the player approaches. Wolf patrols and follows the player inside its alert radius. Combat and attacks are not implemented.
 - The new controller is not connected to the current authoritative multiplayer server.

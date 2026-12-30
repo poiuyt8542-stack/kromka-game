@@ -5,11 +5,13 @@ mod interaction;
 mod player;
 mod rendering;
 mod save;
+mod survival;
 mod world;
 
 use bevy::prelude::*;
 use config::EngineConfig;
 use interaction::ResourceInventory;
+use survival::SurvivalStats;
 
 fn main() {
     let config = EngineConfig::load();
@@ -23,6 +25,7 @@ fn main() {
         })
         .insert_resource(config.clone())
         .insert_resource(ResourceInventory::default())
+        .insert_resource(SurvivalStats::default())
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
                 title: config.window.title.clone(),
@@ -40,6 +43,7 @@ fn main() {
                 player::spawn_player,
                 interaction::spawn_pickups,
                 interaction::spawn_inventory_hud,
+                survival::spawn_survival_hud,
                 creatures::spawn_creatures,
             ),
         )
@@ -51,6 +55,10 @@ fn main() {
                 interaction::collect_nearby,
                 interaction::update_pickup_respawns,
                 interaction::update_inventory_hud,
+                survival::update_survival,
+                survival::handle_survival_items,
+                survival::craft_items,
+                survival::update_survival_hud,
                 creatures::spawn_deer_when_ready,
                 creatures::move_wildlife,
                 save::save_game,

@@ -3,11 +3,15 @@ use bevy::prelude::*;
 use crate::{config::EngineConfig, player::PlayerCharacter, world::height_at};
 
 #[derive(Resource, Default, Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct ResourceInventory {
     pub wood: u32,
     pub stone: u32,
     pub fiber: u32,
     pub berries: u32,
+    pub water: u32,
+    pub bandages: u32,
+    pub campfires: u32,
 }
 
 #[derive(Component)]
@@ -19,6 +23,7 @@ enum PickupKind {
     Stone,
     Fiber,
     Berries,
+    Water,
 }
 
 #[derive(Component)]
@@ -40,6 +45,7 @@ pub fn spawn_pickups(
         meshes.add(Sphere::new(0.38)),
         meshes.add(Capsule3d::new(0.13, 0.48)),
         meshes.add(Sphere::new(0.25)),
+        meshes.add(Sphere::new(0.22)),
     ];
 
     let materials = [
@@ -63,9 +69,15 @@ pub fn spawn_pickups(
             perceptual_roughness: 0.55,
             ..default()
         }),
+        materials.add(StandardMaterial {
+            base_color: Color::srgb(0.18, 0.55, 0.82),
+            perceptual_roughness: 0.2,
+            metallic: 0.08,
+            ..default()
+        }),
     ];
 
-    let spots: [(PickupKind, f32, f32, u32); 8] = [
+    let spots: [(PickupKind, f32, f32, u32); 10] = [
         (PickupKind::Wood, -5.0, -5.0, 3),
         (PickupKind::Wood, 6.0, 5.0, 3),
         (PickupKind::Stone, 6.0, -6.0, 2),
@@ -74,6 +86,8 @@ pub fn spawn_pickups(
         (PickupKind::Fiber, 8.0, 3.0, 2),
         (PickupKind::Berries, 10.0, -4.0, 3),
         (PickupKind::Berries, -10.0, -6.0, 3),
+        (PickupKind::Water, 3.0, 11.0, 2),
+        (PickupKind::Water, -3.0, -11.0, 2),
     ];
 
     for (kind, x, z, amount) in spots {
@@ -82,6 +96,7 @@ pub fn spawn_pickups(
             PickupKind::Stone => 1,
             PickupKind::Fiber => 2,
             PickupKind::Berries => 3,
+            PickupKind::Water => 4,
         };
         let ground = height_at(x, z, &config.world);
 
@@ -99,7 +114,7 @@ pub fn spawn_pickups(
         ));
     }
 
-    info!("Kromka Engine: eight test resource pickups spawned.");
+    info!("Kromka Engine: ten test resource pickups spawned.");
 }
 
 pub fn spawn_inventory_hud(mut commands: Commands) {
@@ -107,8 +122,8 @@ pub fn spawn_inventory_hud(mut commands: Commands) {
         Text::new(
             "KROMKA ENGINE\n\
              WASD — движение | Q/E — поворот | Shift — бег | Space — прыжок\n\
-             F — собрать ресурс рядом | F5 — сохранить | F9 — загрузить\n\
-             Дерево: 0   Камень: 0   Волокно: 0   Ягоды: 0",
+             F — собрать ресурс рядом | F5 — сохранить | F9 — загрузить | F5 — сохранить | F9 — загрузить\n\
+             Дерево: 0   Камень: 0   Волокно: 0   Ягоды: 0   Вода: 0",
         ),
         TextFont {
             font_size: FontSize::Px(17.0),
@@ -159,6 +174,7 @@ pub fn collect_nearby(
             PickupKind::Stone => inventory.stone += pickup.amount,
             PickupKind::Fiber => inventory.fiber += pickup.amount,
             PickupKind::Berries => inventory.berries += pickup.amount,
+            PickupKind::Water => inventory.water += pickup.amount,
         }
 
         pickup.active = false;
@@ -198,10 +214,13 @@ pub fn update_inventory_hud(
         "KROMKA ENGINE\n\
          WASD — движение | Q/E — поворот | Shift — бег | Space — прыжок\n\
          F — собрать ресурс рядом\n\
-         Дерево: {}   Камень: {}   Волокно: {}   Ягоды: {}",
+         Дерево: {}   Камень: {}   Волокно: {}   Ягоды: {}   Вода: {} | Аптечки: {} | Костры: {}",
         inventory.wood,
         inventory.stone,
         inventory.fiber,
-        inventory.berries
+        inventory.berries,
+        inventory.water,
+        inventory.bandages,
+        inventory.campfires
     );
 }

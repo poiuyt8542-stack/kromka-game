@@ -12,13 +12,15 @@ A configurable game runtime dedicated to the survival game Kromka. It is split i
 - Optional GLB imports for trees, boulders and player model, with procedural fallbacks.
 - Optional ground base-color and normal textures.
 - Third-person player prototype with walk/sprint, jump, gravity, terrain following and simple collision against tree trunks and rocks.
-- Local test pickups for wood, stone, fiber and berries. Press F near an item; it disappears and respawns after 45 seconds.
+- Local test pickups for wood, stone, fiber berries and water. Press F near an item; it disappears and respawns after 45 seconds.
 - Deer GLB animation playback: the runtime searches the named glTF clips and chooses Walk, then Trot, then Idle/Graze as a fallback.
 - Deer roaming/escape behavior and wolf patrol/chase behavior.
-- Small on-screen inventory counter.
+- On-screen inventory and survival HUD (health, hunger and thirst).
+- Berries restore hunger; collected water restores thirst; bandages restore health.
+- Crafting: C creates a bandage (3 fiber + 2 berries); V creates a campfire kit (5 wood + 3 stone).
 - Native save slot: F5 writes player position/orientation and inventory to saves/slot1.json; F9 restores it.
 
-This is an experimental single-player vertical-slice prototype, not yet a complete replacement for the current Kromka game. Collision is simplified; combat, construction, advanced survival systems and multiplayer migration are not implemented yet. Native desktop save/load is available; browser persistence is not implemented.
+This is an experimental single-player vertical-slice prototype, not yet a complete replacement for the current Kromka game. Collision is simplified; combat, placing crafted structures, advanced survival systems and multiplayer migration are not implemented yet. Native desktop save/load is available; browser persistence is not implemented.
 
 ## Download existing Kromka assets
 
@@ -53,6 +55,8 @@ The first build downloads and compiles Bevy and can take a while. A release buil
 - F — collect a nearby resource.
 - F5 — save the current game to saves/slot1.json (native desktop build).
 - F9 — load that save (native desktop build).
+- H — eat berries; J — drink water; M — use a bandage.
+- C — craft a bandage; V — craft a campfire kit.
 
 The player capsule is a placeholder unless assets/models/player.glb exists. Obstacle collision currently uses circles around tree trunks and rocks and does not yet cover buildings, stairs or complex slopes.
 

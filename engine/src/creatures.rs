@@ -222,7 +222,9 @@ fn setup_deer_animation(
     children: Query<&Children>,
     mut players: Query<&mut AnimationPlayer>,
 ) {
-    let mut stack = vec![ready.entity];
+    // WorldInstanceReady stores the spawned root entity by reference.
+    // Copy it into the traversal stack so all descendants are Entity values.
+    let mut stack = vec![*ready.entity];
 
     while let Some(entity) = stack.pop() {
         if let Ok(child_entities) = children.get(entity) {

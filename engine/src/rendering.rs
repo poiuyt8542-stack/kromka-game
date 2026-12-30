@@ -5,7 +5,7 @@ pub fn spawn_sun(mut commands: Commands, config: Res<EngineConfig>) {
     commands.spawn((
         DirectionalLight {
             illuminance: config.rendering.sun_illuminance,
-            shadow_map_enabled: config.rendering.shadows,
+            shadow_maps_enabled: config.rendering.shadows,
             ..default()
         },
         Transform::from_rotation(

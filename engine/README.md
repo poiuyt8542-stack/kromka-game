@@ -6,25 +6,38 @@ A configurable game runtime dedicated to the survival game Kromka. The runtime i
 
 - Bevy 0.20.1 supplies the low-level renderer, asset, window and input foundation.
 - Separate modules for configuration, editor camera, player, rendering and world generation.
-- A validated external game settings file at game-data/kromka.json and its JSON Schema.
+- Validated external game settings at game-data/kromka.json and JSON Schema.
 - Low, balanced and high graphics profiles.
-- Procedural island terrain with sand, grass and rock vertex colors.
-- PBR materials, shadow-capable sunlight, distance fog and a first-pass ocean.
-- Optional GLB imports for pine, oak and mossy boulder with procedural fallbacks.
-- A basic third-person player movement prototype with walk/sprint and a follow camera.
+- Procedural island terrain, PBR lighting, shadow-capable sunlight, distance fog and a first-pass ocean.
+- Optional GLB imports for trees, boulders and player model, with procedural placeholders.
+- Optional ground base-color and normal textures.
+- Basic third-person player movement prototype with walk/sprint and a follow camera.
 - Unit tests for configuration defaults, validation and graphics profiles.
-- Windows CI tests and compile checks.
+- Windows CI unit tests and compile checks.
 
-The player capsule, trees and rocks can still appear as temporary geometry when their real models are absent. This milestone is a development foundation, not a complete playable replacement for the current Kromka.
+This is a development foundation, not yet a complete playable replacement for the current Kromka. The player capsule, trees and rocks remain procedural placeholders until their GLB files are present.
+
+## Download the existing Kromka assets
+
+On Windows, open PowerShell in the engine folder and run:
+
+    .\tools\download-assets.ps1
+
+The script downloads the environment models, deer, wolf, fog creature and PBR maps described in the root ASSET_MANIFEST.txt. Files are written to assets/models/ and assets/textures/. Existing files are skipped. To replace them, run:
+
+    .\tools\download-assets.ps1 -Force
+
+The script validates GLB and JPEG file headers before moving downloads into place. If one source is unavailable, it reports that asset and continues with the others. The deer, wolf and fog-monster models are collected for the upcoming creature system; only the pine, oak and boulder models are currently connected to world placement.
+
+The existing CC0 statements in ASSET_MANIFEST.txt should still be verified against the upstream source pages before commercial distribution.
 
 ## Run on Windows
 
 Install the stable Rust toolchain and Visual Studio C++ Build Tools (Desktop development with C++), then:
 
-    cd engine
     cargo run --release
 
-For iteration:
+Run this from the engine folder. For iteration, use:
 
     cargo run
 
@@ -46,17 +59,13 @@ Edit game-data/kromka.json and restart the runtime. Change the graphics profile 
 
 Read AI_DEVELOPMENT.md before changing the engine. It maps features to modules and defines the validation workflow. The aim is small, reviewable changes rather than repeatedly rewriting one large source file.
 
-## Models and textures
-
-Copy verified local GLB files into assets/models/ using the filenames documented in assets/README.md. The scene automatically loads pine, oak and boulder assets when those files are present; otherwise it keeps procedural placeholders. Model and texture imports must be tested in a real run before they are considered complete.
-
 ## Browser direction
 
 The browser target uses WebAssembly. WebGL2 is the compatibility path; WebGPU is optional and must be checked on supported browsers. The engine is not yet a deployable replacement for the live Railway game.
 
 ## Important boundary
 
-The current Three.js game remains in the repository root. Its existing Node/WebSocket server also remains unchanged. Develop and test the engine beside the live game, then migrate systems only after a working single-player and multiplayer vertical slice.
+The current Three.js game remains in the repository root. Its Node/WebSocket server also remains unchanged. Develop and test the engine beside the live game, then migrate systems only after a working single-player and multiplayer vertical slice.
 
 ## Licensing
 

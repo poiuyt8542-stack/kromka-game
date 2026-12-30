@@ -16,11 +16,13 @@ A configurable game runtime dedicated to the survival game Kromka. It is split i
 - Deer GLB animation playback: the runtime searches the named glTF clips and chooses Walk, then Trot, then Idle/Graze as a fallback.
 - Deer roaming/escape behavior and wolf patrol/chase behavior.
 - On-screen inventory and survival HUD (health, hunger and thirst).
+- Dynamic day/night cycle (10 real minutes per in-game day) with changing sun angle, light intensity, sky and ambient illumination.
+- Automatic weather cycle with clear weather, rain particles and denser fog; the HUD shows local in-game time and weather.
 - Berries restore hunger; collected water restores thirst; bandages restore health.
 - Crafting: C creates a bandage (3 fiber + 2 berries); V creates a campfire kit (5 wood + 3 stone). Press B to place a crafted campfire a few meters in front of the player.
 - Native save slot: F5 writes player position/orientation and inventory to saves/slot1.json; F9 restores it.
 
-This is an experimental single-player vertical-slice prototype, not yet a complete replacement for the current Kromka game. Collision is simplified; combat, placing crafted structures beyond campfires, advanced survival systems and multiplayer migration are not implemented yet. Native desktop save/load is available; browser persistence is not implemented.
+This is an experimental single-player vertical-slice prototype, not yet a complete replacement for the current Kromka game. Collision is simplified; combat, placing crafted structures beyond campfires, advanced survival systems, persistent weather/time saves and multiplayer migration are not implemented yet. Native desktop save/load is available; browser persistence is not implemented.
 
 ## Download existing Kromka assets
 

@@ -1,8 +1,12 @@
 use bevy::prelude::*;
 use crate::config::EngineConfig;
 
+#[derive(Component)]
+pub struct SunLight;
+
 pub fn spawn_sun(mut commands: Commands, config: Res<EngineConfig>) {
     commands.spawn((
+        SunLight,
         DirectionalLight {
             illuminance: config.rendering.sun_illuminance,
             shadow_maps_enabled: config.rendering.shadows,

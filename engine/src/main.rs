@@ -2,6 +2,7 @@ mod camera;
 mod config;
 mod construction;
 mod creatures;
+mod environment;
 mod interaction;
 mod player;
 mod rendering;
@@ -45,6 +46,8 @@ fn main() {
                 interaction::spawn_pickups,
                 interaction::spawn_inventory_hud,
                 survival::spawn_survival_hud,
+                environment::spawn_weather_entities,
+                environment::spawn_environment_hud,
                 creatures::spawn_creatures,
             ),
         )
@@ -64,6 +67,7 @@ fn main() {
                 creatures::move_wildlife,
                 construction::place_campfire,
                 construction::animate_campfires,
+                environment::update_environment,
                 save::save_game,
                 save::load_game,
             ),

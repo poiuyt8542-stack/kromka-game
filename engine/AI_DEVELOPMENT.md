@@ -24,7 +24,7 @@ Implement the smallest isolated change that satisfies the requested game feature
 | Deer animation and wildlife AI | src/creatures.rs, assets/models/roe-deer.glb |
 | Wolf patrol/chase AI | src/creatures.rs, assets/models/wolf.glb |
 | Player tuning | game-data/kromka.json |
-| Weather and time of day | add src/weather.rs |
+| Weather and time of day | src/environment.rs, src/rendering.rs |
 | Survival stats, crafting and recipes | extend src/interaction.rs or add src/survival.rs |
 | Building placement and snapping | add src/construction.rs |
 | Multiplayer client | add src/networking.rs |
@@ -51,7 +51,7 @@ The JSON structure is described by game-data/kromka.schema.json. Runtime validat
 - survival.rs owns health/hunger/thirst decay, consumables, crafting recipes and survival HUD.
 - construction.rs owns placement of crafted campfire kits and their point-light flicker.
 - creatures.rs owns deer/wolf movement AI and deer animation graph setup.
-- rendering.rs owns lighting and water.
+- rendering.rs owns static light setup and water; environment.rs updates day/night lighting, fog, weather particles and the environment HUD.
 - world.rs owns island geometry, terrain sampling, environment placement and simple obstacle components.
 - New systems belong in separate files and should expose a small Plugin or startup/update systems.
 - `save.rs` owns the versioned native save-slot format; keep browser storage as a separate backend rather than calling the native filesystem from WebAssembly.
@@ -65,6 +65,7 @@ The JSON structure is described by game-data/kromka.schema.json. Runtime validat
 - F collects one nearby test pickup. H eats berries, J drinks water, M uses a bandage, C crafts a bandage, and V crafts a campfire kit and B places a crafted campfire. Placed campfires are currently session-only and are not saved. Inventory is local to this runtime and is saved with player transform in the native desktop slot `saves/slot1.json` (F5/F9); browser persistence and multiplayer replication are not implemented.
 - Deer uses a named Walk/Trot glTF animation clip when one is present. Wolf is currently static geometry/model with movement AI, not skeletal animation.
 - Deer roam and flee when the player approaches. Wolf patrols and follows the player inside its alert radius. Combat and attacks are not implemented.
+- Day/night and clear/rain/fog weather cycles are local runtime effects. Current time and weather are not yet included in save slots; rain uses lightweight mesh particles and has no audio yet.
 - The new controller is not connected to the current authoritative multiplayer server.
 
 ## Validation

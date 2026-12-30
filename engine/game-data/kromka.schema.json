@@ -4,7 +4,7 @@
   "title": "Kromka Engine Game Configuration",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "window", "world", "rendering", "vegetation", "rocks"],
+  "required": ["version", "window", "world", "rendering", "vegetation", "rocks", "player"],
   "properties": {
     "version": { "const": 1 },
     "window": {
@@ -65,6 +65,15 @@
         "radius_max": { "type": "number", "minimum": 0 },
         "scale_min": { "type": "number", "exclusiveMinimum": 0 },
         "scale_max": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "walk_speed": { "type": "number", "exclusiveMinimum": 0 },
+        "sprint_speed": { "type": "number", "exclusiveMinimum": 0 },
+        "edge_margin": { "type": "number", "minimum": 0 }
       }
     }
   }

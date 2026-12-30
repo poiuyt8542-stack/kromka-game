@@ -75,6 +75,8 @@ pub struct PlayerConfig {
     pub walk_speed: f32,
     pub sprint_speed: f32,
     pub edge_margin: f32,
+    pub jump_speed: f32,
+    pub gravity: f32,
 }
 
 impl Default for EngineConfig {
@@ -137,7 +139,7 @@ impl Default for RockConfig {
 }
 impl Default for PlayerConfig {
     fn default() -> Self {
-        Self { walk_speed: 5.5, sprint_speed: 8.5, edge_margin: 18.0 }
+        Self { walk_speed: 5.5, sprint_speed: 8.5, edge_margin: 18.0, jump_speed: 6.4, gravity: 18.0 }
     }
 }
 
@@ -224,8 +226,10 @@ impl EngineConfig {
         if self.player.walk_speed <= 0.0
             || self.player.sprint_speed < self.player.walk_speed
             || self.player.edge_margin < 0.0
+            || self.player.jump_speed <= 0.0
+            || self.player.gravity <= 0.0
         {
-            return Err("player speeds must be positive and sprint_speed >= walk_speed".into());
+            return Err("player speeds, jump_speed and gravity must be positive; sprint_speed >= walk_speed".into());
         }
         Ok(())
     }
@@ -263,6 +267,13 @@ mod tests {
         config.apply_quality_profile();
         assert!(config.rendering.shadows);
         assert!(config.world.terrain_segments >= 192);
+    }
+
+    #[test]
+    fn rejects_invalid_player_physics() {
+        let mut config = EngineConfig::default();
+        config.player.gravity = 0.0;
+        assert!(config.validate().is_err());
     }
 
     #[test]

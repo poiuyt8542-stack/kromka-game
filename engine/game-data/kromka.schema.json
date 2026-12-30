@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kromka.local/schemas/kromka-engine-config-v1.schema.json",
+  "title": "Kromka Engine Game Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "window", "world", "rendering", "vegetation", "rocks"],
+  "properties": {
+    "version": { "const": 1 },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "width": { "type": "integer", "minimum": 640, "maximum": 7680 },
+        "height": { "type": "integer", "minimum": 360, "maximum": 4320 }
+      }
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seed": { "type": "integer", "minimum": 0 },
+        "island_half_extent": { "type": "number", "minimum": 32, "maximum": 1000 },
+        "terrain_segments": { "type": "integer", "minimum": 24, "maximum": 512 },
+        "shore_radius": { "type": "number", "exclusiveMinimum": 0 },
+        "inland_radius": { "type": "number", "exclusiveMinimum": 0 },
+        "base_height": { "type": "number" },
+        "hill_height": { "type": "number" },
+        "water_level": { "type": "number" }
+      }
+    },
+    "rendering": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "enum": ["low", "balanced", "high"] },
+        "ambient_brightness": { "type": "number", "minimum": 0 },
+        "sun_illuminance": { "type": "number", "minimum": 0 },
+        "shadows": { "type": "boolean" },
+        "water_opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "water_roughness": { "type": "number", "minimum": 0.02, "maximum": 1 },
+        "fog_color": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 3, "maxItems": 3 },
+        "fog_start": { "type": "number", "minimum": 0 },
+        "fog_end": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "vegetation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trees": { "type": "integer", "minimum": 0, "maximum": 20000 },
+        "radius_min": { "type": "number", "minimum": 0 },
+        "radius_max": { "type": "number", "minimum": 0 },
+        "scale_min": { "type": "number", "exclusiveMinimum": 0 },
+        "scale_max": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "rocks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 0, "maximum": 20000 },
+        "radius_min": { "type": "number", "minimum": 0 },
+        "radius_max": { "type": "number", "minimum": 0 },
+        "scale_min": { "type": "number", "exclusiveMinimum": 0 },
+        "scale_max": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

@@ -184,7 +184,7 @@ mod tests {
     }
 
     #[test]
-    fn save_round_trip_preserves_player_and_inventory() {
+    fn save_round_trip_preserves_player_inventory_and_survival() {
         let original = sample_save();
         let encoded = serde_json::to_string(&original).unwrap();
         let decoded = decode_save(&encoded).unwrap();

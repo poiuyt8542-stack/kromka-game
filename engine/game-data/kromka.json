@@ -43,6 +43,6 @@
   "player": {
     "walk_speed": 5.5,
     "sprint_speed": 8.5,
-    "edge_margin": 5.0
+    "edge_margin": 18.0
   }
 }

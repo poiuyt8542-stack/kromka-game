@@ -1,5 +1,6 @@
 mod camera;
 mod config;
+mod player;
 mod rendering;
 mod world;
 
@@ -28,12 +29,15 @@ fn main() {
         .add_systems(
             Startup,
             (
-                camera::spawn_editor_camera,
                 rendering::spawn_sun,
                 rendering::spawn_ocean,
                 world::build_island,
+                player::spawn_player,
             ),
         )
-        .add_systems(Update, camera::editor_camera_controls)
+        .add_systems(
+            Update,
+            (player::player_movement, player::follow_player),
+        )
         .run();
 }

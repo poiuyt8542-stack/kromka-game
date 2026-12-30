@@ -20,5 +20,9 @@ jobs:
         uses: actions/checkout@v4
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
+      - name: Run unit tests
+        working-directory: engine
+        run: cargo test
       - name: Check Kromka Engine
-        run: cargo check --manifest-path engine/Cargo.toml
+        working-directory: engine
+        run: cargo check

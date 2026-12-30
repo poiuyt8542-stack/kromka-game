@@ -4,10 +4,12 @@ use bevy::{
     prelude::*,
 };
 use crate::config::{EngineConfig, WorldConfig};
+use std::path::Path;
 
 pub fn build_island(
     mut commands: Commands,
     config: Res<EngineConfig>,
+    asset_server: Res<AssetServer>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
@@ -25,8 +27,8 @@ pub fn build_island(
         Transform::default(),
     ));
 
-    spawn_test_forest(&mut commands, &config, &mut meshes, &mut materials);
-    spawn_test_rocks(&mut commands, &config, &mut meshes, &mut materials);
+    spawn_test_forest(&mut commands, &config, &asset_server, &mut meshes, &mut materials);
+    spawn_test_rocks(&mut commands, &config, &asset_server, &mut meshes, &mut materials);
 
     let marker = meshes.add(Sphere::new(0.7));
     let marker_material = materials.add(StandardMaterial {
@@ -127,9 +129,13 @@ fn terrain_color(height: f32, x: f32, z: f32) -> [f32; 4] {
 fn spawn_test_forest(
     commands: &mut Commands,
     config: &EngineConfig,
+    asset_server: &AssetServer,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) {
+    let has_pine_model = Path::new("assets/models/pine-tree.glb").is_file();
+    let has_oak_model = Path::new("assets/models/oak-tree.glb").is_file();
+
     let trunk_mesh = meshes.add(Cylinder::new(0.22, 2.8));
     let crown_a = meshes.add(Cone::new(1.8, 3.7));
     let crown_b = meshes.add(Cone::new(1.35, 3.0));
@@ -160,6 +166,27 @@ fn spawn_test_forest(
 
         let scale = lerp(config.vegetation.scale_min, config.vegetation.scale_max, random01(&mut seed));
         let rotation = Quat::from_rotation_y(random01(&mut seed) * std::f32::consts::TAU);
+
+        let model_path = if has_oak_model && random01(&mut seed) > 0.62 {
+            Some("models/oak-tree.glb#Scene0")
+        } else if has_pine_model {
+            Some("models/pine-tree.glb#Scene0")
+        } else if has_oak_model {
+            Some("models/oak-tree.glb#Scene0")
+        } else {
+            None
+        };
+
+        if let Some(path) = model_path {
+            commands.spawn((
+                WorldAssetRoot(asset_server.load(path)),
+                Transform::from_xyz(x, ground, z)
+                    .with_rotation(rotation)
+                    .with_scale(Vec3::splat(scale)),
+            ));
+            continue;
+        }
+
         commands.spawn((
             Mesh3d(trunk_mesh.clone()),
             MeshMaterial3d(trunk_mat.clone()),
@@ -187,9 +214,11 @@ fn spawn_test_forest(
 fn spawn_test_rocks(
     commands: &mut Commands,
     config: &EngineConfig,
+    asset_server: &AssetServer,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) {
+    let has_rock_model = Path::new("assets/models/mossy-boulder.glb").is_file();
     let mesh = meshes.add(Sphere::new(1.0));
     let material = materials.add(StandardMaterial {
         base_color: Color::srgb(0.29, 0.30, 0.28),
@@ -212,7 +241,7 @@ fn spawn_test_rocks(
             Mesh3d(mesh.clone()),
             MeshMaterial3d(material.clone()),
             Transform::from_xyz(x, ground + scale.y * 0.62, z)
-                .with_rotation(Quat::from_rotation_y(random01(&mut seed) * 3.14))
+                .with_rotation(rotation)
                 .with_scale(scale),
         ));
     }

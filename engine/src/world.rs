@@ -6,6 +6,9 @@ use bevy::{
 use crate::config::{EngineConfig, WorldConfig};
 use std::path::Path;
 
+#[derive(Component, Clone, Copy)]
+pub struct WorldObstacle { pub radius: f32 }
+
 pub fn build_island(
     mut commands: Commands,
     config: Res<EngineConfig>,
@@ -197,6 +200,7 @@ fn spawn_test_forest(
                 Transform::from_xyz(x, ground, z)
                     .with_rotation(rotation)
                     .with_scale(Vec3::splat(scale)),
+                WorldObstacle { radius: 0.78 * scale },
             ));
             continue;
         }
@@ -204,6 +208,7 @@ fn spawn_test_forest(
         commands.spawn((
             Mesh3d(trunk_mesh.clone()),
             MeshMaterial3d(trunk_mat.clone()),
+            WorldObstacle { radius: 0.78 * scale },
             Transform::from_xyz(x, ground + 1.25 * scale, z)
                 .with_rotation(rotation)
                 .with_scale(Vec3::splat(scale)),
@@ -254,6 +259,7 @@ fn spawn_test_rocks(
         commands.spawn((
             Mesh3d(mesh.clone()),
             MeshMaterial3d(material.clone()),
+            WorldObstacle { radius: size * 0.85 },
             Transform::from_xyz(x, ground + scale.y * 0.62, z)
                 .with_rotation(rotation)
                 .with_scale(scale),

@@ -132,7 +132,7 @@ pub fn update_environment(
     mut clock: ResMut<EnvironmentClock>,
     mut clear_color: ResMut<ClearColor>,
     mut ambient: ResMut<GlobalAmbientLight>,
-    mut sun: Query<(&mut DirectionalLight, &mut Transform), With<SunLight>>,
+    mut sun: Query<(&mut DirectionalLight, &mut Transform), (With<SunLight>, Without<SkyCloud>, Without<RainParticle>, Without<PlayerCharacter>)>,
     mut fogs: Query<&mut DistanceFog>,
     players: Query<&Transform, With<PlayerCharacter>>,
     mut rain_particles: Query<(&mut Transform, &mut Visibility, &RainParticle), (Without<SkyCloud>, Without<PlayerCharacter>)>,

@@ -1,11 +1,11 @@
-use bevy::prelude::*;
+use bevy::{light::VolumetricLight, prelude::*};
 use crate::config::EngineConfig;
 
 #[derive(Component)]
 pub struct SunLight;
 
 pub fn spawn_sun(mut commands: Commands, config: Res<EngineConfig>) {
-    commands.spawn((
+    let mut sun = commands.spawn((
         SunLight,
         DirectionalLight {
             illuminance: config.rendering.sun_illuminance,
@@ -16,6 +16,10 @@ pub fn spawn_sun(mut commands: Commands, config: Res<EngineConfig>) {
             Quat::from_rotation_x(-0.88) * Quat::from_rotation_y(-0.42),
         ),
     ));
+
+    if config.rendering.style == "sky" && config.rendering.profile == "high" {
+        sun.insert(VolumetricLight);
+    }
 }
 
 pub fn spawn_ocean(

@@ -14,12 +14,26 @@ pub fn build_island(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let terrain = meshes.add(build_terrain_mesh(&config.world));
-    let terrain_material = materials.add(StandardMaterial {
+    let mut terrain_pbr = StandardMaterial {
         base_color: Color::WHITE,
         perceptual_roughness: 0.96,
         metallic: 0.0,
         ..default()
-    });
+    };
+
+    if Path::new("assets/textures/forest-ground-diff-4k.jpg").is_file() {
+        terrain_pbr.base_color_texture =
+            Some(asset_server.load("textures/forest-ground-diff-4k.jpg"));
+        info!("Kromka Engine: loaded forest ground base-color texture.");
+    }
+
+    if Path::new("assets/textures/forest-ground-normal-4k.jpg").is_file() {
+        terrain_pbr.normal_map_texture =
+            Some(asset_server.load("textures/forest-ground-normal-4k.jpg"));
+        info!("Kromka Engine: loaded forest ground normal map.");
+    }
+
+    let terrain_material = materials.add(terrain_pbr);
 
     commands.spawn((
         Mesh3d(terrain),

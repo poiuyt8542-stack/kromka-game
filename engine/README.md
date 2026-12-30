@@ -8,13 +8,14 @@ A configurable game runtime dedicated to the survival game Kromka. It is structu
 - Separate modules for configuration, camera, rendering and world generation.
 - A validated external JSON settings file at game-data/kromka.json.
 - A JSON Schema for editor/assistant tooling at game-data/kromka.schema.json.
+- Three graphics profiles: low, balanced and high.
 - Procedural island terrain with sand, grass and rock vertex colors.
 - PBR materials, shadow-capable sunlight, distance fog and a first-pass ocean.
-- Deterministic placeholder tree and rock scatter.
-- Unit tests for the shipped settings and validation rules.
-- Windows CI compile/test workflow.
+- Optional GLB model loading for pine trees, oak trees and mossy boulders; procedural fallbacks keep the scene runnable when files are absent.
+- Deterministic tree and rock placement.
+- Unit tests for game settings and validation rules.
 
-Trees and rocks are still temporary geometry in this milestone, not final photorealistic models. The current game's GLB models and PBR textures are not copied into the engine yet.
+Trees and rocks currently use procedural fallbacks until the existing GLB files are copied into engine/assets/models/. This milestone is the editable engine foundation, not the finished Kromka game.
 
 ## Run on Windows
 
@@ -38,7 +39,9 @@ The first build downloads and compiles Bevy and can take a while. A release buil
 
 ## Tune the world without editing Rust
 
-Edit game-data/kromka.json and restart the runtime. You can change the terrain dimensions and resolution, island height, water height, number and spread of trees/rocks, sunlight, shadows, water roughness and distance fog. The schema and limits are documented in game-data/kromka.schema.json.
+Edit game-data/kromka.json and restart the runtime. Change the rendering profile between low, balanced and high. You can also edit terrain dimensions and resolution, island height, water height, number and spread of trees/rocks, sunlight, shadows, water roughness and distance fog. The schema and limits are documented in game-data/kromka.schema.json.
+
+Low disables shadow maps and caps terrain mesh density. Balanced uses the settings in the JSON file as authored. High enables shadow maps and raises terrain mesh density. Tune the remaining fields to match the target PC.
 
 If the JSON is malformed or has unsupported values, the runtime logs a warning and uses built-in safe defaults.
 

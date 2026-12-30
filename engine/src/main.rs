@@ -1,11 +1,14 @@
 mod camera;
 mod config;
+mod creatures;
+mod interaction;
 mod player;
 mod rendering;
 mod world;
 
 use bevy::prelude::*;
 use config::EngineConfig;
+use interaction::ResourceInventory;
 
 fn main() {
     let config = EngineConfig::load();
@@ -18,6 +21,7 @@ fn main() {
             affects_lightmapped_meshes: true,
         })
         .insert_resource(config.clone())
+        .insert_resource(ResourceInventory::default())
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
                 title: config.window.title.clone(),
@@ -33,11 +37,22 @@ fn main() {
                 rendering::spawn_ocean,
                 world::build_island,
                 player::spawn_player,
+                interaction::spawn_pickups,
+                interaction::spawn_inventory_hud,
+                creatures::spawn_creatures,
             ),
         )
         .add_systems(
             Update,
-            (player::player_movement, player::follow_player),
+            (
+                player::player_movement,
+                player::follow_player,
+                interaction::collect_nearby,
+                interaction::update_pickup_respawns,
+                interaction::update_inventory_hud,
+                creatures::spawn_deer_when_ready,
+                creatures::move_wildlife,
+            ),
         )
         .run();
 }

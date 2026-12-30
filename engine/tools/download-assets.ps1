@@ -48,7 +48,7 @@ foreach ($Asset in $Assets) {
     $Temporary = "$Destination.download"
     try {
         Write-Host "[download] $($Asset.Name)"
-        Invoke-WebRequest -Uri $Asset.Url -OutFile $Temporary -UseBasicParsing
+        Invoke-WebRequest -Uri $Asset.Url -OutFile $Temporary -UseBasicParsing -TimeoutSec 90 -Headers @{ "User-Agent" = "Kromka-Engine-Asset-Downloader/0.2" }
 
         $Bytes = [System.IO.File]::ReadAllBytes($Temporary)
         if ($Asset.Kind -eq "glb") {

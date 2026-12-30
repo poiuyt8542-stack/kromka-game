@@ -1,0 +1,38 @@
+use bevy::prelude::*;
+use crate::config::EngineConfig;
+
+pub fn spawn_sun(mut commands: Commands, config: Res<EngineConfig>) {
+    commands.spawn((
+        DirectionalLight {
+            illuminance: config.rendering.sun_illuminance,
+            shadow_map_enabled: config.rendering.shadows,
+            ..default()
+        },
+        Transform::from_rotation(
+            Quat::from_rotation_x(-0.88) * Quat::from_rotation_y(-0.42),
+        ),
+    ));
+}
+
+pub fn spawn_ocean(
+    mut commands: Commands,
+    config: Res<EngineConfig>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let extent = config.world.island_half_extent * 1.7;
+    let water_mesh = meshes.add(Plane3d::new(Vec3::Y, Vec2::splat(extent)));
+    let water_material = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.035, 0.16, 0.22, config.rendering.water_opacity),
+        perceptual_roughness: config.rendering.water_roughness,
+        metallic: 0.08,
+        alpha_mode: AlphaMode::Blend,
+        ..default()
+    });
+
+    commands.spawn((
+        Mesh3d(water_mesh),
+        MeshMaterial3d(water_material),
+        Transform::from_xyz(0.0, config.world.water_level, 0.0),
+    ));
+}
